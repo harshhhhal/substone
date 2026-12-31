@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Substone: captions that pop, made on your PC</title>
+<meta name="description" content="Local caption studio for Windows 11.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdWJzdG9uZSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0idGlsZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJkMzAzNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBlMGYxMSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCN0aWxlKSIvPgo8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iNTA2IiBoZWlnaHQ9IjUwNiIgcng9IjExMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIiBzdHJva2Utd2lkdGg9IjYiLz4KPGcgZmlsbD0iI2ZmZDg0ZCI+CjxyZWN0IHg9IjY0IiB5PSIxOTIiIHdpZHRoPSIxOTYiIGhlaWdodD0iODgiIHJ4PSIzMCIvPgo8cmVjdCB4PSIxMTIiIHk9IjMwOCIgd2lkdGg9IjE0OCIgaGVpZ2h0PSI4OCIgcng9IjMwIi8+CjxyZWN0IHg9IjI3OCIgeT0iMTI4IiB3aWR0aD0iMjgiIGhlaWdodD0iMzEyIiByeD0iMTQiLz4KPHBhdGggZD0iTTI1NCA4MEgzMzBWMTE4TDI5MiAxNTRMMjU0IDExOFoiIHN0cm9rZT0iI2ZmZDg0ZCIgc3Ryb2tlLXdpZHRoPSIyMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L2c+CjxnIGZpbGw9IiM3NjdiODYiPgo8cmVjdCB4PSIzMjQiIHk9IjE5MiIgd2lkdGg9IjEyNCIgaGVpZ2h0PSI4OCIgcng9IjMwIi8+CjxyZWN0IHg9IjMyNCIgeT0iMzA4IiB3aWR0aD0iNzYiIGhlaWdodD0iODgiIHJ4PSIzMCIvPgo8L2c+Cjwvc3ZnPg==">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=DM+Sans:wght@400;500;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffd84d;--ink:#121316;--paper:#fbfaf4;--v:#6b4cff}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.logo{font-family:Unbounded,system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(28px,5vw,52px);line-height:1.15;margin-bottom:36px}
+a{color:inherit}:focus-visible{outline:3px solid var(--v);outline-offset:3px}
+.w{width:min(1100px,100% - 36px);margin-inline:auto}
+nav{position:fixed;top:14px;left:50%;translate:-50%;z-index:9;display:flex;gap:22px;align-items:center;background:var(--ink);color:#fff;padding:9px 24px 9px 10px;border-radius:99px;white-space:nowrap;font-size:15px}
+nav a{text-decoration:none}nav .get{background:var(--y);color:var(--ink);padding:8px 18px;border-radius:99px;font-weight:700}
+.hero{background:var(--y);padding:120px 0 80px;border-radius:0 0 40px 40px}
+.hero .w{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+h1{font-size:clamp(38px,6.4vw,80px);line-height:1.08}
+.roll{display:block;height:1.2em;overflow:hidden;color:var(--v)}.roll span{display:block;animation:roll 8s cubic-bezier(.8,0,.2,1) infinite}
+@keyframes roll{0%,18%{translate:0}25%,43%{translate:0 -100%}50%,68%{translate:0 -200%}75%,93%{translate:0 -300%}100%{translate:0 -400%}}
+.hero p{font-size:20px;margin:18px 0 28px;max-width:34ch}
+.btn{display:inline-block;padding:15px 26px;border-radius:99px;font-weight:700;text-decoration:none;border:2px solid var(--ink);margin:0 8px 8px 0;transition:.2s}
+.btn:hover{translate:0 -3px;box-shadow:0 5px 0 var(--ink)}.dark{background:var(--ink);color:#fff}.dark:hover{box-shadow:0 5px 0 var(--v)}
+.phone{justify-self:center;width:min(290px,100%);aspect-ratio:9/16;border:9px solid var(--ink);border-radius:42px;position:relative;overflow:hidden;background:linear-gradient(#ff9d6c,#7b3f8c 60%,#1c1a3a);rotate:3deg;box-shadow:-18px 22px 0 #00000022;animation:float 5s ease-in-out infinite alternate}
+@keyframes float{to{translate:0 -16px;rotate:1deg}}
+.sun{position:absolute;width:130px;height:130px;border-radius:50%;background:#ffe59a;left:50%;top:22%;translate:-50%;animation:sun 7s ease-in-out infinite alternate}@keyframes sun{to{top:34%}}
+.hill{position:absolute;inset:55% -20% 0;background:#17142e;border-radius:50% 50% 0 0}
+#cap{position:absolute;inset:auto 14px 17%;text-align:center;color:#fff;font:44px/1.15 Anton,sans-serif;text-transform:uppercase;text-shadow:0 3px 12px #000a}
+#cap span{display:inline-block;margin:0 5px;animation:pop .35s cubic-bezier(.2,2,.4,1) backwards}#cap .on{color:var(--y);scale:1.2}
+@keyframes pop{from{scale:.3;opacity:0}}
+section{padding:100px 0}
+.say{font:500 clamp(28px,4.6vw,54px)/1.35 Unbounded,system-ui,sans-serif;max-width:20em}.say span{opacity:.14;transition:opacity .25s}.say span.lit{opacity:1}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.box{grid-column:span 2;border-radius:28px;padding:26px;background:#fff;border:1px solid #e6e3d6;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;overflow:hidden;transition:translate .25s}
+.box:hover{translate:0 -6px}.wide{grid-column:span 4}.box h3{font-size:20px;line-height:1.3}.box p{font-size:15px;opacity:.7}
+.ink{background:var(--ink);color:#fff;border:0}.vio{background:var(--v);color:#fff;border:0}.yel{background:var(--y);border:0}
+.wave{display:flex;align-items:center;gap:5px;height:100px}.wave i{flex:1;height:100%;border-radius:9px;background:var(--y);animation:wave .8s ease-in-out infinite alternate}@keyframes wave{from{scale:1 .12}}
+.tl{position:relative;display:grid;gap:10px}.tl i{height:26px;border-radius:8px;background:#ffffff40;width:var(--w);margin-left:var(--l);animation:nudge 3s ease-in-out infinite alternate}@keyframes nudge{to{translate:28px}}
+.fix{font:800 26px Unbounded,sans-serif;text-align:center}.fix s{animation:bad 4s infinite}.fix b{display:block;color:var(--v);animation:good 4s infinite}
+@keyframes bad{0%,35%{opacity:1;text-decoration-color:transparent}45%,100%{opacity:.3}}@keyframes good{0%,40%{opacity:0;translate:0 14px}55%,92%{opacity:1;translate:0}100%{opacity:0}}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{border:2px solid var(--ink);border-radius:99px;padding:5px 14px;font-weight:700;animation:blink 5s infinite}@keyframes blink{0%,18%{background:var(--ink);color:var(--y)}22%,100%{background:transparent}}
+.lock{font:800 56px Unbounded,sans-serif;color:var(--y)}
+.studio{background:var(--ink);color:#fff;border-radius:40px}
+#view{height:260px;display:grid;place-items:center;text-align:center;font-size:clamp(40px,9vw,110px);line-height:1.15;background:#ffffff0a;border-radius:24px;padding:12px}
+#view span{animation:pop .5s cubic-bezier(.2,2,.4,1) backwards}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}button{font:700 15px "DM Sans",sans-serif;color:#fff;background:none;border:1px solid #ffffff40;border-radius:99px;padding:9px 18px;cursor:pointer}button[aria-pressed=true]{background:var(--y);color:var(--ink);border-color:var(--y)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.steps div{border-top:4px solid var(--ink);padding-top:18px}.steps b{font:800 56px Unbounded,sans-serif;color:var(--v)}.steps h3{margin:6px 0}
+.note{margin-top:28px;font-size:14px;opacity:.65}
+details{border-bottom:1px solid #d9d6c8;padding:18px 0}summary{cursor:pointer;font-weight:700;font-size:19px}details p{margin-top:8px;opacity:.75}
+.end{background:var(--y);text-align:center;border-radius:40px 40px 0 0;padding-bottom:36px}
+.by{display:inline-flex;align-items:center;gap:9px;margin-top:56px;font-size:14px;text-decoration:none;background:#0000000f;border-radius:99px;padding:5px 14px 5px 5px}.by img{width:28px;height:28px;border-radius:50%}
+@media(max-width:760px){nav a:not(.get,.logo){display:none}.hero .w{grid-template-columns:1fr}.box,.wide{grid-column:span 6}section{padding:68px 0}}
+.bar{position:fixed;inset:0 0 auto;height:4px;background:var(--v);transform-origin:0 0;transform:scaleX(0);z-index:10}
+.tour{display:grid;grid-template-columns:1fr 1.35fr;gap:48px}
+.act{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.22;transition:opacity .4s}.act.on{opacity:1}.act h3{font:800 34px/1.2 Unbounded,sans-serif;margin-bottom:10px}
+.win{position:sticky;top:18vh;height:420px;background:var(--ink);color:#fff;border-radius:26px;padding:14px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;box-shadow:0 30px 70px #12131640}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#ffffff30}
+.scr{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#32285c,#173540)}
+.scr>div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;opacity:0;scale:.92;transition:.45s}
+.win[data-a="0"] .scr>:nth-child(1),.win[data-a="1"] .scr>:nth-child(2),.win[data-a="2"] .scr>:nth-child(3),.win[data-a="3"] .scr>:nth-child(4){opacity:1;scale:1}
+.file{border:2px dashed var(--y);border-radius:16px;padding:22px 30px;animation:float 1.6s ease-in-out infinite alternate}
+.ln{background:#00000055;border-radius:9px;padding:8px 14px;animation:type 4s steps(24) infinite;white-space:nowrap;overflow:hidden;width:270px;max-width:100%;text-align:left}.ln:nth-child(2){animation-delay:.5s}.ln:nth-child(3){animation-delay:1s}@keyframes type{0%{clip-path:inset(0 100% 0 0)}40%,100%{clip-path:inset(0)}}
+.big{font:clamp(36px,5vw,62px) Anton,sans-serif}.big em{font-style:normal;color:var(--y);display:inline-block;animation:float .7s ease-in-out infinite alternate}
+.prog{width:240px;max-width:100%;height:14px;border-radius:9px;background:#ffffff25;overflow:hidden}.prog i{display:block;height:100%;background:var(--y);animation:fill 3s ease-in-out infinite}@keyframes fill{from{width:0}80%,to{width:100%}}
+.strip{display:flex;gap:4px}.strip i{height:34px;flex:var(--f);border-radius:8px;background:#ffffff22;transition:.4s}.strip i.on{background:var(--y)}
+input{width:100%;margin-bottom:14px;font:500 18px "DM Sans",sans-serif;color:#fff;background:#ffffff10;border:1px solid #ffffff40;border-radius:14px;padding:14px 18px}
+.box{position:relative}.box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px at var(--mx,-300px) var(--my,-300px),#8a6bff33,transparent)}
+.hero h1,.hero p,.hero .btn{animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}.hero p{animation-delay:.12s}.hero .btn{animation-delay:.22s}@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@media(max-width:760px){.tour{display:flex;flex-direction:column;gap:0}.win{order:-1;flex-shrink:0;height:280px;top:72px;z-index:2}.act{min-height:55vh;justify-content:flex-end;padding-bottom:8vh}}
+@media(prefers-reduced-motion:reduce){.act{opacity:1}}
+nav .logo{display:flex;align-items:center;gap:9px}
+@media(max-width:760px){nav a:not(.logo){display:none}}
+#features,#faq{scroll-margin-top:80px}
+.rv{opacity:0;translate:0 60px;scale:.94;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1),scale .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;translate:0;scale:1}
+.box.rv.in:hover{translate:0 -6px;transition-delay:0s}
+h2 .wd{display:inline-block;opacity:0;translate:0 .7em;rotate:6deg;transition:.6s cubic-bezier(.2,1.6,.4,1);transition-delay:var(--d)}h2.in .wd{opacity:1;translate:0;rotate:0deg}
+.run{overflow:hidden;background:var(--ink);color:var(--y);padding:18px 0;rotate:-2deg;width:110%;margin:10px 0 72px -5%;white-space:nowrap;font:800 clamp(30px,5vw,60px) Unbounded,sans-serif}.run div{display:inline-block;will-change:transform}
+.steps>div{position:relative}.steps>div::before{content:"";position:absolute;left:0;top:-4px;height:4px;width:0;background:var(--v);transition:width .9s;transition-delay:calc(var(--d,0s) + .5s)}.steps>.in::before{width:100%}
+@media(prefers-reduced-motion:reduce){.rv,h2 .wd{opacity:1;translate:0;scale:1;rotate:0deg}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}.stats b{display:block;font:800 clamp(44px,8vw,104px)/1.1 Unbounded,sans-serif;color:var(--v)}
+.ba{width:100%;position:relative;aspect-ratio:16/8;min-height:260px;border-radius:28px;overflow:hidden;background:linear-gradient(#ffb27d,#8b4a92 62%,#1c1a3a);--x:50%;touch-action:pan-y}
+.ba .sun{top:18%}.ba .sub2{position:absolute;inset:auto 10px 12%;text-align:center;color:#fff;font:clamp(28px,6vw,74px) Anton,sans-serif;clip-path:inset(-20% 0 -20% var(--x));text-shadow:0 4px 16px #000a}.sub2 em{font-style:normal;color:var(--y)}
+.ba::after{content:"‹ ›";position:absolute;top:0;bottom:0;left:var(--x);width:4px;background:#fff;translate:-50%;display:grid;place-items:center;font:700 22px/1 sans-serif;text-shadow:0 0 8px #000;white-space:nowrap;pointer-events:none}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.ba:focus-within{outline:3px solid var(--v)}
+.pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}.track{display:flex;gap:18px;width:max-content;padding:0 6vw}
+.tc{width:min(320px,72vw);height:380px;border-radius:30px;display:grid;grid-template-rows:1fr auto;place-items:center;padding:22px;text-align:center;color:#fff;font-size:44px;line-height:1.15;transition:translate .3s,rotate .3s}.tc:hover{translate:0 -12px;rotate:-2deg}.tc small{font:700 14px "DM Sans",sans-serif;opacity:.75}.tc b{font-weight:400;animation:float 2s ease-in-out infinite alternate}
+#view span{margin:0 .12em}.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.ctl .sw{width:34px;height:34px;padding:0;border:3px solid #ffffff55}.ctl .sw[aria-pressed=true]{border-color:#fff;background:var(--c)}.sw{background:var(--c)}
+#view.hl span:last-child{color:var(--hl)}#view[data-m=Rise] span{animation-name:rise}#view[data-m=Blur] span{animation-name:blur}#view[data-m=Flip] span{animation-name:flip}
+@keyframes blur{from{filter:blur(18px);opacity:0}}@keyframes flip{from{transform:perspective(400px) rotateX(90deg);opacity:0}}
+.btn{will-change:transform}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.pin{position:static;height:auto;overflow-x:auto;padding:60px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.say span{opacity:1}}
+</style>
+</head>
+<body>
+<nav><a class="logo" href="#top"><img id="mark" alt="" width="30" height="30">Substone</a><a href="#features">Features</a><a href="#styles">Styles</a><a href="#install">Install</a><a href="#faq">FAQ</a></nav>
+<div class="bar" id="bar"></div>
+<main id="top">
+<header class="hero"><div class="w">
+<div><h1>Captions that<span class="roll"><span>pop.</span><span>bounce.</span><span>glide.</span><span>hit.</span><span>pop.</span></span></h1>
+<p>Turn speech into animated subtitles, right on your own PC.</p>
+<a class="btn dark" href="https://github.com/harshhhhal/substone/archive/refs/heads/main.zip">Download for Windows 11</a><a class="btn" href="https://github.com/harshhhhal/substone">View on GitHub</a></div>
+<div class="phone" aria-hidden="true"><i class="sun"></i><i class="hill"></i><div id="cap"></div></div>
+</div></header>
+<section class="w"><p class="say" id="say">Drop in a video. Substone listens, writes every word, times it, and makes it move.</p></section>
+<section class="w stats" style="padding-top:0"><div><b data-n="19">19</b>caption templates</div><div><b data-n="25">25</b>language choices</div><div><b data-n="7">7</b>speech models</div><div><b data-n="0">0</b>uploads</div></section>
+<section class="w tour" style="padding-top:0"><div><div class="act on" data-i="0"><h3>Drop it in</h3><p>Video or audio, straight from your computer.</p></div><div class="act" data-i="1"><h3>Watch it listen</h3><p>Speech becomes timed words you can edit.</p></div><div class="act" data-i="2"><h3>Give it a look</h3><p>Apply a template to one line or all of them.</p></div><div class="act" data-i="3"><h3>Ship it</h3><p>Render the video or save a subtitle file.</p></div></div>
+<div class="win" id="win" data-a="0" aria-hidden="true"><div class="dots"><i></i><i></i><i></i></div>
+<div class="scr"><div><div class="file">interview.mp4</div></div><div><div class="ln">so here is the thing</div><div class="ln">nobody talks about</div><div class="ln">when you start out</div></div><div><div class="big">HERE IS THE <em>THING</em></div></div><div><div class="prog"><i></i></div><b>Rendering your video</b></div></div>
+<div class="strip" id="strip"><i class="on" style="--f:2"></i><i style="--f:3"></i><i style="--f:2"></i><i style="--f:1"></i></div></div></section>
+<section class="w"><h2>Drag to see the difference</h2><div class="ba" id="ba"><i class="sun"></i><i class="hill"></i><div class="sub2" aria-hidden="true">NOW THEY CAN <em>READ IT</em></div><input type="range" id="slide" min="0" max="100" value="50" aria-label="Compare without and with captions"></div><p class="note">Illustration: without captions on the left, with captions on the right.</p></section>
+<div class="run" aria-hidden="true"><div data-run="-1">Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ </div></div>
+<section class="w" id="features" style="padding-top:0"><h2>Everything in one studio</h2><div class="bento">
+<div class="box wide ink"><div class="wave" aria-hidden="true"><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.53s"></i><i style="animation-delay:-0.26s"></i><i style="animation-delay:-0.79s"></i><i style="animation-delay:-0.52s"></i><i style="animation-delay:-0.25s"></i><i style="animation-delay:-0.78s"></i><i style="animation-delay:-0.51s"></i><i style="animation-delay:-0.24s"></i><i style="animation-delay:-0.77s"></i><i style="animation-delay:-0.5s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.76s"></i><i style="animation-delay:-0.49s"></i><i style="animation-delay:-0.22s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-0.48s"></i><i style="animation-delay:-0.21s"></i><i style="animation-delay:-0.74s"></i><i style="animation-delay:-0.47s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.73s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.19s"></i><i style="animation-delay:-0.72s"></i><i style="animation-delay:-0.45s"></i><i style="animation-delay:-0.18s"></i><i style="animation-delay:-0.71s"></i><i style="animation-delay:-0.44s"></i><i style="animation-delay:-0.17s"></i></div><div><h3>Speech to text, on your machine</h3><p>Faster-Whisper with models from Tiny to Large-v3. Automatic picks one for your hardware.</p></div></div>
+<div class="box"><div class="fix" aria-hidden="true"><s>their</s><b>there</b></div><div><h3>Fix any word</h3><p>Double-click and type.</p></div></div>
+<div class="box vio"><div class="tl" aria-hidden="true"><i style="--w:55%;--l:0"></i><i style="--w:40%;--l:30%;animation-delay:-1s"></i><i style="--w:48%;--l:12%;animation-delay:-2s"></i></div><div><h3>Drag the timing</h3><p>Move and trim on a timeline.</p></div></div>
+<div class="box yel"><div class="tags"><span style="animation-delay:0s">MP4</span><span style="animation-delay:1s">Overlay</span><span style="animation-delay:2s">SRT</span><span style="animation-delay:3s">VTT</span><span style="animation-delay:4s">ASS</span></div><div><h3>Export how you like</h3><p>Burned-in video, transparent layer or subtitle file.</p></div></div>
+<div class="box ink"><div class="lock">0 uploads</div><div><h3>Private by design</h3><p>No account or API key. The local server refuses unknown websites.</p></div></div>
+</div></section>
+<section id="gal" style="padding:0"><div class="pin"><div class="w"><h2>All 19 looks</h2></div><div class="track" id="trk"><div class="tc" style="background:linear-gradient(160deg,#6b4cff,#2a1b6b)"><b style="font-family:'Anton',sans-serif;font-size:48px;animation-delay:-0.0s;color:#ffd84d">THIS CHANGES</b><small>Headliner, Creator</small></div><div class="tc" style="background:linear-gradient(160deg,#6b4cff,#2a1b6b)"><b style="font-family:'DM Sans',sans-serif;font-size:48px;animation-delay:-0.3s;background:#121316;border-radius:99px;padding:0 18px">every word</b><small>Studio Pill, Creator</small></div><div class="tc" style="background:linear-gradient(160deg,#6b4cff,#2a1b6b)"><b style="font-family:'Unbounded',sans-serif;font-size:34px;animation-delay:-0.6s;">EMPIRE</b><small>Tower, Creator</small></div><div class="tc" style="background:linear-gradient(160deg,#6b4cff,#2a1b6b)"><b style="font-family:'Unbounded',sans-serif;font-size:34px;animation-delay:-0.9s;">RIGHT NOW</b><small>Block Party, Creator</small></div><div class="tc" style="background:linear-gradient(160deg,#8a5a44,#2e1d17)"><b style="font-family:'Instrument Serif';font-size:48px;animation-delay:-1.2s;">quiet art</b><small>Magazine, Editorial</small></div><div class="tc" style="background:linear-gradient(160deg,#8a5a44,#2e1d17)"><b style="font-family:'Instrument Serif';font-size:48px;animation-delay:-1.5s;">it works</b><small>Two Voice, Editorial</small></div><div class="tc" style="background:linear-gradient(160deg,#8a5a44,#2e1d17)"><b style="font-family:'DM Sans',sans-serif;font-size:48px;animation-delay:-1.8s;background:#f2efe8;color:#141414;padding:0 10px">three things</b><small>Plate, Editorial</small></div><div class="tc" style="background:linear-gradient(160deg,#d9622b,#5c210c)"><b style="font-family:'Caveat';font-size:48px;animation-delay:-2.1s;background:#e8590c">real secret</b><small>Marker Notes, Handmade</small></div><div class="tc" style="background:linear-gradient(160deg,#d9622b,#5c210c)"><b style="font-family:'DM Sans',sans-serif;font-size:48px;animation-delay:-2.4s;">look here</b><small>Annotate, Handmade</small></div><div class="tc" style="background:linear-gradient(160deg,#d9622b,#5c210c)"><b style="font-family:'Caveat';font-size:48px;animation-delay:-2.7s;">little moments</b><small>Journal, Handmade</small></div><div class="tc" style="background:linear-gradient(160deg,#d9622b,#5c210c)"><b style="font-family:'Unbounded',sans-serif;font-size:34px;animation-delay:-3.0s;border-bottom:7px solid #ffd84d">one habit</b><small>Underlined, Handmade</small></div><div class="tc" style="background:linear-gradient(160deg,#1f4a5c,#0b151b)"><b style="font-family:'Instrument Serif';font-size:48px;animation-delay:-3.3s;">FAR AWAY</b><small>Title Card, Cinematic</small></div><div class="tc" style="background:linear-gradient(160deg,#1f4a5c,#0b151b)"><b style="font-family:'Instrument Serif';font-size:48px;animation-delay:-3.6s;">felt different</b><small>Dream Haze, Cinematic</small></div><div class="tc" style="background:linear-gradient(160deg,#1f4a5c,#0b151b)"><b style="font-family:'Anton',sans-serif;font-size:48px;animation-delay:-3.9s;">NEVER BACK</b><small>Afterimage, Cinematic</small></div><div class="tc" style="background:linear-gradient(160deg,#1f4a5c,#0b151b)"><b style="font-family:'Unbounded',sans-serif;font-size:34px;animation-delay:-4.2s;text-shadow:-4px 0 #0ff,4px 0 #f0f">THE FUTURE</b><small>Signal, Cinematic</small></div><div class="tc" style="background:linear-gradient(160deg,#c83c8c,#43104f)"><b style="font-family:'Unbounded',sans-serif;font-size:34px;animation-delay:-4.5s;color:#ff8fd0;text-shadow:0 6px #3b1d5e">oh wow</b><small>Bubblegum, Playful</small></div><div class="tc" style="background:linear-gradient(160deg,#c83c8c,#43104f)"><b style="font-family:'Unbounded',sans-serif;font-size:34px;animation-delay:-4.8s;color:#2bffb3;text-shadow:0 0 20px #2bffb3">LEVEL UP</b><small>Arcade, Playful</small></div><div class="tc" style="background:linear-gradient(160deg,#c83c8c,#43104f)"><b style="font-family:'Anton',sans-serif;font-size:48px;animation-delay:-5.1s;">STAND OUT</b><small>Pop Up 3D, Playful</small></div><div class="tc" style="background:linear-gradient(160deg,#c83c8c,#43104f)"><b style="font-family:'Anton',sans-serif;font-size:48px;animation-delay:-5.4s;">VOLUME UP</b><small>Neon Flood, Playful</small></div></div></div></section>
+<section class="studio" id="styles"><div class="w"><h2>Try your own words</h2><input id="own" maxlength="28" placeholder="Type a caption, up to 28 characters" aria-label="Your caption text"><div id="view" aria-live="polite"></div><div class="picks" id="picks"></div><div class="ctl" id="motion" role="group" aria-label="Motion"><button aria-pressed="true">Pop</button><button aria-pressed="false">Rise</button><button aria-pressed="false">Blur</button><button aria-pressed="false">Flip</button></div><div class="ctl" role="group" aria-label="Highlight color"><button class="sw" style="--c:#ffd84d" data-c="#ffd84d" aria-label="Yellow highlight" aria-pressed="false"></button><button class="sw" style="--c:#2bffb3" data-c="#2bffb3" aria-label="Mint highlight" aria-pressed="false"></button><button class="sw" style="--c:#ff8fd0" data-c="#ff8fd0" aria-label="Pink highlight" aria-pressed="false"></button><button class="sw" style="--c:#ff6a3d" data-c="#ff6a3d" aria-label="Orange highlight" aria-pressed="false"></button></div><p class="note">Browser previews of 6 of the 19 built-in templates. The app’s rendering differs.</p></div></section>
+<div class="run" aria-hidden="true"><div data-run="1">Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ </div></div>
+<section class="w" id="install"><h2>Set up in three steps</h2><div class="steps">
+<div><b>1</b><h3>Download</h3><p>Grab the ZIP below and extract it.</p></div>
+<div><b>2</b><h3>Double-click start.bat</h3><p>It installs what’s missing. Stay online.</p></div>
+<div><b>3</b><h3>Start captioning</h3><p>The editor opens in your browser.</p></div></div>
+<p style="margin-top:32px"><a class="btn dark" href="https://github.com/harshhhhal/substone/archive/refs/heads/main.zip">Download ZIP</a></p><p class="note">Windows may ask for admin approval. The launcher accepts package agreements automatically. Speech models download on first use.</p></section>
+<section class="w" id="faq" style="padding-top:0"><h2>Good to know</h2>
+<details><summary>Does it work offline?</summary><p>Yes, once setup is done and your model has downloaded.</p></details>
+<details><summary>Do I need a graphics card?</summary><p>No. A compatible NVIDIA GPU just speeds things up.</p></details>
+<details><summary>Which languages work?</summary><p>Auto detect and 25 choices, including English, Hindi, Hinglish, Marathi and Tamil. Accuracy varies.</p></details>
+<details><summary>Can I import my own subtitles?</summary><p>Yes, SRT and VTT files.</p></details></section>
+</main>
+<footer class="end"><section class="w" style="padding-bottom:0"><h2>Make your next video louder.</h2><a class="btn dark" href="https://github.com/harshhhhal/substone/archive/refs/heads/main.zip">Download Substone</a><br><a class="by" href="https://github.com/harshhhhal"><img src="https://github.com/harshhhhal.png?size=56" alt="" onerror="this.hidden=true">Built by harshhhhal</a></section></footer>
+<script>
+const safe=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=id=>document.getElementById(id),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const spans=t=>t.split(" ").map((w,i)=>`<span style="display:inline-block;animation-delay:${i*90}ms">${w}</span>`).join(" ");
+const lines=["wait for it","this is huge","watch every word"];let l=0,n=0;
+function cap(){$("cap").innerHTML=spans(lines[l]);mark()}
+function mark(){[...$("cap").children].forEach((e,i)=>e.className=i===n?"on":"")}
+cap();if(!still)setInterval(()=>{if(++n>=$("cap").children.length){n=0;l=(l+1)%lines.length;cap()}else mark()},550);
+const looks=[["Headliner","THIS CHANGES","font-family:Anton,sans-serif;color:#ffd84d"],["Magazine","the quiet art","font-family:'Instrument Serif';font-style:italic;color:#f4c7a1"],["Journal","little moments","font-family:Caveat,cursive;color:#ffd9a0"],["Arcade","LEVEL UP","font-family:Unbounded,sans-serif;font-weight:800;color:#2bffb3;text-shadow:0 0 24px #2bffb3"],["Bubblegum","oh wow","font-family:Unbounded,sans-serif;font-weight:800;color:#ff8fd0;text-shadow:0 8px #3b1d5e"],["Signal","THE FUTURE","font-family:Unbounded,sans-serif;font-weight:800;text-shadow:-5px 0 #0ff,5px 0 #f0f"]];
+let k=0,auto=!still;
+function pick(i){k=i;$("view").innerHTML=`<div style="${looks[i][2].replace(/"/g,"")}">${spans(safe($("own").value.trim())||looks[i][1])}</div>`;[...$("picks").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j))}
+looks.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x[0];b.onclick=()=>{auto=false;pick(i)};$("picks").append(b)});
+pick(0);setInterval(()=>{if(auto)pick((k+1)%looks.length)},2400);
+const say=$("say");say.innerHTML=say.textContent.split(" ").map(w=>`<span>${w}</span>`).join(" ");
+function light(){const r=say.getBoundingClientRect(),q=(innerHeight*.85-r.top)/(innerHeight*.45);[...say.children].forEach((e,i,a)=>e.classList.toggle("lit",i<q*a.length))}
+addEventListener("scroll",light,{passive:true});light();
+$("own").oninput=()=>{auto=false;pick(k)};
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const i=+e.target.dataset.i;$("win").dataset.a=i;document.querySelectorAll(".act").forEach(a=>a.classList.toggle("on",a===e.target));[...$("strip").children].forEach((s,j)=>s.classList.toggle("on",j===i))}),{rootMargin:"-55% 0px -40% 0px"});
+document.querySelectorAll(".act").forEach(a=>seen.observe(a));
+addEventListener("scroll",()=>{$("bar").style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
+document.querySelectorAll(".box").forEach(b=>b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.setProperty("--mx",e.clientX-r.left+"px");b.style.setProperty("--my",e.clientY-r.top+"px")});
+$("mark").src=document.querySelector("link[rel=icon]").href;
+if(!still&&"IntersectionObserver" in window){
+const enter=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");enter.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll("h2").forEach(t=>{t.innerHTML=t.textContent.split(" ").map((w,i)=>`<span class="wd" style="--d:${i*80}ms">${w}</span>`).join(" ");enter.observe(t)});
+document.querySelectorAll(".box,.steps>div,details,#view,.by").forEach(e=>{e.style.setProperty("--d",[...e.parentNode.children].indexOf(e)%3*.12+"s");e.classList.add("rv");enter.observe(e)});
+const phone=document.querySelector(".phone"),head=document.querySelector(".hero .w>div"),studio=document.querySelector(".studio"),runs=[...document.querySelectorAll("[data-run]")];
+function move(){const y=scrollY,vh=innerHeight;
+if(y<vh*1.2){phone.style.transform=`translateY(${y*.18}px) rotate(${y*.015}deg)`;head.style.transform=`translateY(${y*.08}px)`}
+runs.forEach(r=>{const d=+r.dataset.run,t=r.parentNode.getBoundingClientRect().top;r.style.transform=`translateX(${(d<0?0:-900)+d*(vh-t)*.6}px)`});
+const q=Math.min(1,Math.max(0,(vh-studio.getBoundingClientRect().top)/(vh*.7)));studio.style.scale=.9+q*.1}
+addEventListener("scroll",move,{passive:true});move()}
+$("slide").oninput=e=>$("ba").style.setProperty("--x",e.target.value+"%");
+$("motion").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("view").dataset.m=b.textContent;[...$("motion").children].forEach(x=>x.setAttribute("aria-pressed",x===b));pick(k)};
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{$("view").classList.add("hl");$("view").style.setProperty("--hl",b.dataset.c);document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+if(!still){
+const gal=$("gal"),trk=$("trk");let dist=0;
+const slideGal=()=>{trk.style.transform=`translateX(${-Math.min(dist,Math.max(0,-gal.getBoundingClientRect().top))}px)`};
+const size=()=>{dist=Math.max(0,trk.scrollWidth-document.documentElement.clientWidth);gal.style.height=innerHeight+dist+"px";slideGal()};
+addEventListener("scroll",slideGal,{passive:true});addEventListener("resize",size);size();document.fonts.ready.then(size);
+const count=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;count.unobserve(e.target);const el=e.target,n=+el.dataset.n,t0=performance.now();(function step(t){const q=Math.min(1,Math.max(0,(t-t0)/1200));el.textContent=Math.round(n*(1-(1-q)**3));if(q<1)requestAnimationFrame(step)})(t0)}));
+document.querySelectorAll("[data-n]").forEach(e=>count.observe(e));
+document.querySelectorAll(".btn").forEach(b=>{b.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`};b.onpointerleave=()=>b.style.transform=""})}
+let last=0;const nav=document.querySelector("nav");nav.style.transition="translate .3s";
+addEventListener("scroll",()=>{nav.style.translate=scrollY>last&&scrollY>300?"-50% -90px":"-50% 0";last=scrollY},{passive:true});
+nav.addEventListener("focusin",()=>nav.style.translate="-50% 0");
+</script>
+</body>
+</html>
