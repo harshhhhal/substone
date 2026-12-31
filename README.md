@@ -1,163 +1,101 @@
 # Substone
 
-A subtitle and animated caption editor that runs entirely on your computer: a React interface and a
-Python backend that transcribes with [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper).
-No accounts, API keys or uploads. The internet is only needed to install and to download models.
+Substone turns speech into timed subtitles and animated captions on your computer. Drop in a video or audio file, review the transcript, and choose how the words appear on screen. You can export a finished video, a transparent caption layer, or a separate subtitle file.
 
-## Start on Windows 11 (x64)
+Substone opens in your browser and processes your media locally with [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper). You don’t need an account or an API key. Once setup is complete and your chosen speech model has downloaded, you can work offline.
 
-Extract the project into a writable folder and double-click **`start.bat`**. Use the same file
-on the first run and every later run. Keep its window open while working. Press Ctrl+C to stop
-the services that window started. Already running services are reused.
+[Install Substone](#install-substone) · [How to use Substone](#how-to-use-substone) · [Export options](#export-options) · [Troubleshooting](#troubleshooting)
 
-On first use, connect to the internet and allow any Windows installer prompts. The launcher
-uses [Windows Package Manager](https://learn.microsoft.com/windows/package-manager/winget/install)
-to install missing Python 3.11, Node.js LTS, the Visual C++ runtime, FFmpeg with FFprobe, and
-Chrome if a supported browser is absent. It accepts WinGet source and package agreements for
-these installs. If WinGet is missing, the launcher attempts to register App Installer or repair
-WinGet using Microsoft's PowerShell module. Managed PCs may require administrator assistance.
+## Install Substone
 
-The launcher checks the local Python environment, web interface and rendering packages on
-each run. On PCs with NVIDIA drivers it also checks the CUDA library and can use the CPU if
-GPU support is unavailable. Speech models download on demand. Optional WhisperX alignment
-is a separate installation. See [troubleshooting](docs/TROUBLESHOOTING.md) for setup errors.
+The Windows launcher supports **Windows 11, 64-bit**. You can transcribe on a CPU or use a compatible NVIDIA GPU to speed things up.
 
-Once both services respond, the browser opens at http://127.0.0.1:5173. For a command-line
-check without installing or starting anything, run `start.bat --check`. Use `--setup-only` to
-install and verify dependencies without launching, or `--no-browser` to skip opening a tab.
+1. [Download Substone as a ZIP](https://github.com/harshhhhal/substone/archive/refs/heads/main.zip) and extract it to a folder you can write to. If you already cloned the repository, open the cloned folder.
+2. Connect to the internet and double-click `start.bat`. Review any Windows installation prompts.
+3. Wait for Substone to open in your browser at [127.0.0.1:5173](http://127.0.0.1:5173). Keep the terminal window open while you work.
 
-## Your first transcription
+The first launch can take a few minutes. The launcher uses Windows Package Manager to install missing tools, including Python 3.11, Node.js, FFmpeg, the Visual C++ runtime, and Chrome if needed. It accepts package and source agreements automatically. Some installations may require administrator approval.
 
-Drop a video on the dashboard, choose the language (or leave **Auto**) and press **Transcribe**.
-The first use of a model downloads it once, and the progress line shows how much has arrived.
-To download beforehand: `backend\download_models.bat small medium`.
+**Every time you return**, double-click `start.bat` in the same folder. To stop Substone, finish any running jobs, save your work, and press **Ctrl+C** in the terminal.
 
-New downloads go directly into `backend\models\<model-name>`. If interrupted, select the same model
-again to resume. The app and the command-line downloader share a lock for each model. When moving
-to another PC, use the updated project with `start.bat` and copy the complete model folders if you
-want to reuse the downloaded files.
+## How to use Substone
 
-## Background activity
+Want to explore the editor first? Select **Try the demo** on the dashboard to practice with a sample project.
 
-Click the pulse icon in any header to see imports, preview conversions, model downloads, transcriptions and renders. Download percentages are estimates. You can cancel supported jobs started in this tab and download recent renders from the panel.
+### 1. Import your recording
 
-Switch pages freely. Keep the tab and backend open until work finishes so the app can save results. If you change captions or replace media while transcription runs, your edits take priority.
+Drag a file onto the dashboard or select **Import video**. You can use an audio recording too.
 
-## Models
+| Media | Supported formats |
+| --- | --- |
+| Video | MP4, MOV, MKV, AVI, WebM |
+| Audio | MP3, WAV, AAC, M4A, FLAC, OGG |
 
-| Model | Download | GPU memory with int8_float16 (approx.) | Use it for |
-|---|---|---|---|
-| Tiny | 75 MB | under 1 GB | Quick drafts, weak computers |
-| Base | 145 MB | about 1 GB | Drafts on a CPU |
-| Small | 485 MB | about 1.5 GB | Good CPU choice |
-| Medium | 1.5 GB | about 2.5 GB | Default for a 6 GB GPU |
-| Large (large-v3) | 3.1 GB | about 3.5 GB | Best accuracy, slower |
+If your browser can’t play the original file, Substone creates a local preview copy. Your original file stays unchanged.
 
-**Automatic** picks: large for GPUs with 10 GB or more, medium for 6 GB (such as an RTX 3050 laptop),
-small for 4 GB; on a CPU, small with 8 or more threads, otherwise base or tiny. The memory figures are
-estimates, apart from large-v2 with INT8 (2.9 GB in the Faster-Whisper benchmarks). Large does fit on
-6 GB with `int8_float16` if you choose it yourself. To make "Large" mean `large-v3-turbo` (faster,
-smaller), set `SS_LARGE_MODEL` in `backend\.env`.
+### 2. Create your captions
 
-## NVIDIA GPU (CUDA)
+Choose the starting point that matches your project.
 
-What is needed, for the pinned CTranslate2 4.9.5:
+- **Generate captions from speech.** Leave **Language** on **Auto** or choose the spoken language. Set **Model** to **Automatic** and select **Transcribe**. Substone downloads the model on first use. When transcription finishes, review the result in the editor.
+- **Use an existing subtitle file.** Select **Go to editor**, open **Captions**, and choose **Import SRT or VTT**.
+- **Write captions by hand.** Select **Go to editor**, move the playhead to where the first line should appear, and choose **Add caption at playhead** in **Captions**.
 
-- a current NVIDIA driver (528 or newer), and
-- cuBLAS for CUDA 12, installed by `pip install -r requirements-gpu.txt` (setup does this).
+For a quick first pass on a slower computer, try **Base** or **Small**. If the transcript needs too many corrections, try a larger model on a short clip before processing the full recording.
 
-You do **not** need the CUDA Toolkit, cuDNN, or PyTorch. Installing a CUDA build of PyTorch does not
-enable Faster-Whisper. `backend\diagnose.bat` and the Settings page show what is detected.
+### 3. Fix the text and timing
 
-## CPU fallback
+Play the recording and follow the transcript in **Captions**. Double-click a word to correct it. Check names, numbers, and phrases that are hard to hear.
 
-Without a usable GPU the backend runs on the CPU with INT8 and tells you why. If a GPU run fails it
-retries with less memory (`int8`), then on the CPU. CPU transcription works but is much slower, so
-prefer Small or Base.
+On the timeline, drag a caption block to move the whole line earlier or later. Drag either edge to change when it appears or disappears. Replay the section to check that each line stays visible long enough to read.
 
-## Languages
+### 4. Style and animate the captions
 
-Auto-detect, or choose one. The menu lists English, Hindi, Marathi, Malayalam, Tamil, Telugu, Kannada,
-Bengali, Gujarati, Punjabi, Urdu and common international languages; the backend accepts all of
-Whisper's language codes. One language is used per file.
+Select a caption and open **Templates** to preview a style over your footage. Choose **This caption** to change one line or **Apply to all** for a consistent look across the project.
 
-- **Hinglish** is not a Whisper language. It is handled as Hindi with a Roman-script hint, so output
-  may mix Roman and Devanagari. Try `SS_HINGLISH_LANGUAGE=en` if the other suits your recordings.
-- **Marathi-English:** choose Marathi. English words may come out in either script.
-- Accuracy on mixed speech is limited by the model, and larger models do better.
+Open **Motion** to preview animations. You can apply an effect to selected words, a single caption, or the whole project. To emphasize one word, select it and enable **Keyword** in the properties panel.
 
-## Optional: finer word timing (WhisperX)
+Press **Ctrl+S** to save. You can reopen the project from the dashboard.
 
-    cd backend
-    .venv\Scripts\python.exe -m pip install -r requirements-whisperx.txt
-    download_models.bat --align en hi
+### 5. Export your work
 
-A "Refine word timing" switch then appears under Advanced on the setup screen. It is a large install
-and **has not been run** in testing. If it fails, the normal word timings are kept and you are told.
-The standard Windows PyTorch build runs this step on the CPU.
+For a video you can share right away, select **Export**, choose **Video** and **MP4**, and enable **Burn captions into the video**. Keep the original resolution and frame rate unless you need a specific size.
 
-## Supported files
+Select **Add to render queue**. Keep the browser tab and terminal open until the render finishes, then choose **Download video** under **Queue and history**.
 
-Video: MP4, MOV, MKV, AVI, WebM. Audio: MP3, WAV, AAC, M4A, FLAC, OGG. If the browser can't play a
-file (AVI, some MKV and MOV), the backend makes an MP4 preview copy. Your original is never changed.
+## Export options
 
-## Where your data is
+| What you want | What to choose |
+| --- | --- |
+| A finished video with animated captions always visible | **Video** with **Burn captions into the video** enabled |
+| Animated captions to layer over footage in another editor | **Transparent overlay** |
+| Subtitles viewers can turn on and off in a compatible player | **SRT** or **VTT** under **Subtitle files** |
+| Subtitles that retain fonts, colors, and positioning | **ASS** or **SSA** under **Subtitle files** |
 
-| What | Where |
-|---|---|
-| Projects | The browser (IndexedDB) **and** `backend\data\subtitle_studio.db` |
-| Media copies | The browser and `backend\data\media\` (one copy per distinct file) |
-| Fonts and custom presets | The browser only |
-| Models | `backend\models\` |
-| Logs | `backend\logs\backend.log` |
+Subtitle files download immediately without rendering a video. To preserve motion effects, export a video or transparent overlay. See the [rendering guide](docs/RENDERING.md) for format and codec details.
 
-Clearing browser data keeps projects that reached the backend; they are restored on the next start.
-Deleting a project in the app removes its media from the backend. Media no project uses is removed
-after 7 days.
+## Where your work is saved
 
-## Settings
+Substone stores projects and media locally in your browser and in `backend/data/`. Downloaded speech models live in `backend/models/`, and rendered files go to `backend/exports/`.
 
-Copy `backend\.env.example` to `backend\.env` to change the port, upload limit (8 GB), folders or
-models. The server listens on `127.0.0.1` only and rejects requests from other web pages. If you change
-the port, restart the launcher so it passes the new address to Vite. For frontend-only demo mode,
-remove `VITE_API_URL` from the root `.env` and run `npm run dev` directly.
+Custom fonts and presets live only in your browser. Use the same browser profile when you return, and avoid clearing its site data if you want to keep them. Before deleting the Substone folder, back up your project data and save a copy of any finished exports elsewhere.
 
-## What works and what doesn't
+## Troubleshooting
 
-| Area | State |
-|---|---|
-| Import, metadata, audio extraction, preview copies | Done |
-| Faster-Whisper transcription, word timestamps, language detection | Done |
-| Background jobs, progress, cancel | Done |
-| GPU detection and CPU fallback | Done; the GPU path itself is untested |
-| Project storage in SQLite with restore | Done |
-| SRT, VTT, ASS, SSA export | Done (made by the interface) |
-| WhisperX refinement | Written, not run |
-| **Video rendering (MP4, MOV, WebM, overlay)** | Local animated caption rendering in Chrome or Edge with FFmpeg. See [docs/RENDERING.md](docs/RENDERING.md) |
-| Speaker identification | Not built. You get a warning if you ask for it |
-| Punctuation correction and rewriting | Not built. The interface's simple rules remain |
+| Problem | What to try |
+| --- | --- |
+| The browser didn’t open | Check the launcher window for errors. If it says Substone is ready, open [the local app](http://127.0.0.1:5173). |
+| A model download stopped | Reconnect to the internet and select the same model to resume the download. |
+| Transcription seems stuck | Open the pulse icon in the header to check download and transcription progress. |
+| The editor feels cramped | Maximize the browser window. The editor needs at least 900 pixels of width. |
+| The GPU isn’t being used | Open **Settings** to see which device Substone detected. Run `backend\diagnose.bat` for more detail. |
 
-## Using the editor
+For installation errors, run `start.bat --check` from a terminal in the project folder to check dependencies without installing anything. See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for more help.
 
-- **Templates** (left rail): try a look on your video, then apply it to one caption or all.
-- **Motion**: the same for animation. The *Motion* tab has duration, intensity, stagger and easing.
-- **Keywords**: templates pick the longest meaningful word. To choose, select a word and tick *Keyword*.
-- Built-in animation presets are read-only; changing one creates your own copy.
-- ASS/SSA exports keep fonts, colours and position, not animations.
-- Indic and Arabic-script text animates word by word so that letters stay joined.
-- The bundled fonts don't cover every script; Windows fonts are used for the others.
-- Chinese and Japanese words are shown with spaces between them.
-- Audio files over 400 MB have no waveform. The editor needs a window at least 900 px wide.
+## Development
 
-## For developers
+The editor uses React and TypeScript. A local Python service handles transcription, media processing, and rendering.
 
-    src/                  interface (types.ts is the data schema)
-    src/services/api.ts   backend client          src/lib/sync.ts   project sync
-    backend/app/api/      HTTP routes             backend/app/services/   jobs, media, FFmpeg, GPU
-    backend/app/services/transcription/   engine.py (Faster-Whisper), align.py (WhisperX), pipeline.py
-    docs/                 API contract, testing, troubleshooting, video rendering
-
-Tests: `npm test` and `npm run build`; in `backend`:
-`.venv\Scripts\python.exe -m pip install -r requirements-dev.txt` then
-`.venv\Scripts\python.exe -m pytest`. The real-speech tests run once a tiny, base or small model is
-downloaded. `backend\tests\e2e_browser.py` drives the whole app in a headless browser.
+- [Backend API](docs/BACKEND_CONTRACT.md)
+- [Rendering pipeline](docs/RENDERING.md)
+- [Testing guide](docs/TESTING.md)
