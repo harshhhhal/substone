@@ -1,0 +1,125 @@
+import { useRef, useState } from 'react';
+import type { TranscriptionSettings } from '../types';
+import { useEditor } from '../store/editor';
+import { useApp, mediaKey } from '../store/app';
+import { transcribe } from '../services/transcription';
+import { active, taskProgress, useActivity } from '../store/activity';
+import { MediaPreview } from '../components/MediaPreview';
+import { Spinner } from '../components/Activity';
+import { ArrowRight, AudioLines, Cpu, Film, Upload } from 'lucide-react';
+import { db } from '../lib/db';
+import { isMediaFile } from '../lib/media';
+import { loadMedia } from '../services/media';
+import { LANGUAGES } from '../lib/styles';
+import { stamp } from '../lib/util';
+import { Button, Disclosure, Select, Toggle } from '../components/ui';
+import { Shell, useStatus } from '../components/Shell';
+
+/** Approximate GPU memory for Faster-Whisper with int8_float16. */
+const VRAM = { tiny: 'under 1 GB', base: 'about 1 GB', small: 'about 1.5 GB', medium: 'about 2.5 GB', large: 'about 3.5 GB' };
+
+export function Setup() {
+  const project = useEditor((s) => s.project)!;
+  const { mediaBlob, patch, edit, save } = useEditor();
+  const notify = useApp((s) => s.notify);
+  const status = useStatus();
+  const task = useActivity(s => s.tasks.find(t => t.kind === 'transcription' && t.projectId === project.id));
+  const progress = task && active(task) ? taskProgress(task) : null;
+  const [busy, setBusy] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const t = project.transcription;
+  const m = project.media;
+  const set = (p: Partial<TranscriptionSettings>) => patch({ transcription: { ...t, ...p } });
+
+  const replaceMedia = async (f: File) => {
+    if (!isMediaFile(f)) return notify(`${f.name} isn't a video or audio file.`);
+    setBusy(true);
+    try {
+      const { info: media, blob } = await loadMedia(f);
+      await db.put('blobs', mediaKey(project.id), blob);
+      const old = useEditor.getState().mediaUrl;
+      if (old) URL.revokeObjectURL(old);
+      useEditor.setState({ mediaBlob: blob, mediaUrl: URL.createObjectURL(blob), time: 0 });
+      patch({ media, duration: media.duration || 30 });
+      await save();
+    } catch (e) { notify((e as Error).message); }
+    finally { setBusy(false); }
+  };
+
+  const start = () => {
+    if (project.captions.some(c => c.edited) && !confirm('Replace the current captions, including manual corrections?')) return;
+    void transcribe(project, mediaBlob);
+  };
+
+  const info: [string, string][] = m ? [
+    ['Length', stamp(m.duration).slice(m.duration >= 3600 ? 0 : 3, 8)], ['Resolution', m.width ? `${m.width} × ${m.height}` : 'Audio only'],
+    ['Frame rate', m.fps ? `${m.fps} fps` : 'Not detected'], ['Audio', m.hasAudio === null ? 'Not checked' : m.hasAudio ? 'Found' : 'Not found'],
+  ] : [];
+
+  const backendInfo = status?.info;
+  const useGpu = !!backendInfo?.name && t.device !== 'cpu';
+  const recommended = backendInfo?.recommended?.model;
+  const models: [TranscriptionSettings['model'], string][] = [
+    ['auto', recommended ? `Automatic (${recommended})` : 'Automatic (recommended)'],
+    ...(Object.keys(VRAM) as (keyof typeof VRAM)[]).map((k): [TranscriptionSettings['model'], string] => [k, `${k[0].toUpperCase()}${k.slice(1)} (${VRAM[k]} VRAM)`]),
+  ];
+
+  return (
+    <Shell>
+      <div className="workspace-title">
+        <div><div className="workspace-path"><a href="#/">Projects</a><span>/</span>Setup</div>
+          <h1 title={project.name}>{project.name}</h1></div>
+        <Button disabled={busy} onClick={() => { location.hash = '#/editor/' + project.id; }}>Go to editor <ArrowRight size={15} /></Button>
+      </div>
+      <div className="workspace-columns">
+        <section className="studio-card">
+          <div className="card-heading"><Film /><h2>Source media</h2>
+            <Button disabled={busy || !!progress} onClick={() => picker.current!.click()}>{busy ? <Spinner /> : <Upload size={14} />}{busy ? 'Reading file…' : m ? 'Replace media' : 'Import video or audio'}</Button>
+          </div>
+          <MediaPreview key={project.media?.name + String(mediaBlob?.size)} project={project} />
+          {m ? <>
+            <p className="mt-4 truncate font-medium" title={m.name}>{m.name}</p>
+            <dl className="source-specs">{info.map(([k,v]) => <div key={k}><dt>{k}</dt><dd data-testid={'meta-' + k}>{v}</dd></div>)}</dl>
+            {m.hasAudio === false && <p className="mt-3 text-bad">No readable audio track. Transcription needs audio.</p>}
+          </> : <p className="mt-4 text-mute">Import a video or audio file, or open the editor to write captions or import subtitles.</p>}
+          <input ref={picker} type="file" accept="video/*,audio/*,.mkv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void replaceMedia(f); }} />
+        </section>
+
+        <section className="studio-card options-card">
+          <div className="card-heading"><AudioLines /><h2>Transcription</h2></div>
+          <fieldset disabled={!!progress || busy} className="space-y-3">
+            <Select label="Language" value={t.language} options={LANGUAGES} onChange={(v) => set({ language: v })} />
+            <Select label="Model" value={t.model} options={models} onChange={(v) => set({ model: v })} />
+            {!status && <div className="engine-note"><Spinner />Checking transcription engine</div>}
+            {backendInfo?.processing_mode && <div className="engine-note" data-testid="run-on">
+              <Cpu size={18} /><div><strong>{useGpu ? backendInfo.name : 'CPU processing'}</strong>
+              <p>New models download once and stay on this computer.</p></div></div>}
+ <div className="-mx-4"><Disclosure title="Advanced">
+            <Select label="Device" value={t.device} options={[['cuda', 'NVIDIA GPU (CUDA)'], ['cpu', 'CPU']]} onChange={(v) => set({ device: v, computeType: v === 'cpu' ? 'int8' : 'int8_float16' })} />
+            <Select label="Compute type" value={t.computeType} options={t.device === 'cpu' ? ['int8'] : ['float16', 'int8_float16', 'int8']} onChange={(v) => set({ computeType: v })} />
+            <Toggle label="Word timestamps" value={t.wordTimestamps} onChange={(v) => set({ wordTimestamps: v })} />
+            <Toggle label="Skip silence (VAD filter)" value={t.vadFilter} onChange={(v) => set({ vadFilter: v })} />
+            <Toggle label="Identify speakers" value={t.diarization} onChange={(v) => set({ diarization: v })} />
+            {backendInfo?.alignment?.available && <Toggle label="Refine word timing (WhisperX)" value={!!t.align} onChange={(v) => set({ align: v })} />}
+            <label className="block text-mute">Custom vocabulary<textarea className="mt-1 w-full text-ink" rows={3} value={t.initialPrompt} onChange={(e) => set({ initialPrompt: e.target.value })} placeholder="Names and terms the model should spell correctly" /></label>
+            </Disclosure></div>
+          </fieldset>
+          {status && !status.configured && <p className="my-3 text-cue">Demo mode uses sample captions instead of your audio.</p>}
+          {status?.configured && !status.connected && <p className="my-3 text-cue">{status.message}</p>}
+          {task?.status === 'failed' && <p role="alert" className="my-3 text-bad">{task.stage}</p>}
+          {progress ? (
+            <div className="task-inline" role="status">
+              <div className="flex items-center gap-2"><Spinner />{progress.download ? 'Downloading model' : progress.stage}
+                <span className="ml-auto">{progress.percent > 0 && progress.percent + '%'}</span></div>
+              {progress.download && <p>{progress.stage}</p>}
+              <progress aria-label="Transcription progress" max={100} value={progress.percent || undefined} />
+              <div className="flex items-center justify-between gap-2"><p>You can switch pages. Keep this tab open.</p><Button onClick={task?.cancel}>Cancel</Button></div>
+            </div>
+          ) : <Button className="studio-primary" variant="primary" disabled={busy || !status || (status.configured && (!status.connected || !m || m.hasAudio === false))} onClick={start}>
+            {busy || !status ? <Spinner /> : <AudioLines size={17} />}{!status ? 'Checking engine…' : status.configured ? 'Transcribe' : 'Run sample transcription'}
+          </Button>}
+        </section>
+      </div>
+    </Shell>
+  );
+}

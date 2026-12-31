@@ -1,0 +1,2 @@
+# Optional: finer word timing. Large download (PyTorch and more). The app works fully without it.
+whisperx==3.8.6

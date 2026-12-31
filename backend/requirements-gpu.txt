@@ -1,0 +1,3 @@
+# NVIDIA GPU support on Windows: CUDA 12 cuBLAS. You also need a current NVIDIA driver.
+# CTranslate2 4.6.3 and later do not need cuDNN, and PyTorch is not involved.
+nvidia-cublas-cu12==12.9.2.10

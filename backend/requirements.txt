@@ -1,0 +1,15 @@
+# Core backend. Versions are the ones the test suite was run with (Python 3.11).
+fastapi==0.170.5
+uvicorn==0.58.0
+python-multipart==0.0.37
+pydantic==2.14.4
+pydantic-settings==2.16.4
+faster-whisper==1.2.1
+ctranslate2==4.9.5
+# Used by faster-whisper; kept to ranges so the optional WhisperX install can resolve them.
+numpy>=1.26,<3
+huggingface-hub>=0.21
+filelock>=3.12
+onnxruntime>=1.14,<2
+av>=11
+tokenizers>=0.13,<1
