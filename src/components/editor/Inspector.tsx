@@ -11,12 +11,12 @@ import { Button, Color, Disclosure, IconButton, Num, Segmented, Select, Slider, 
 export function Inspector({ onBrowseMotion, onClose }: { onBrowseMotion: () => void; onClose: () => void }) {
   const [tab, setTab] = useState<'design' | 'motion'>('design');
   return (
-    <aside className="flex w-[280px] shrink-0 flex-col border-l border-line bg-panel max-xl:w-[256px]" aria-label="Properties">
+    <aside className="flex w-[300px] shrink-0 flex-col border-l border-line bg-panel max-xl:w-[256px]" aria-label="Properties">
       <div className="flex items-center gap-1 p-2">
         <Segmented className="flex-1" label="Properties" value={tab} onChange={setTab} options={[{ id: 'design', text: 'Design' }, { id: 'motion', text: 'Motion' }]} />
         <IconButton icon="closeRight" label="Hide properties" onClick={onClose} />
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">{tab === 'design' ? <Design /> : <Motion onBrowse={onBrowseMotion} />}</div>
+      <div key={tab} className="property-body min-h-0 flex-1 overflow-auto">{tab === 'design' ? <Design /> : <Motion onBrowse={onBrowseMotion} />}</div>
     </aside>
   );
 }
@@ -46,14 +46,14 @@ function Design() {
   const fav = favoriteFonts.includes(s.fontFamily);
 
   return <>
-    <div className="space-y-3 px-4 pt-1 pb-4">
+    <div className="design-controls space-y-3 px-4 pt-1 pb-4">
       <div>
-        <p className="mb-2 truncate text-sm font-semibold" data-testid="style-name">{s.name}</p>
-        <Segmented label="Changes apply to" value={own ? 'selection' : 'style'} onChange={(v) => { if (v === 'selection' && !selected.length) notify('Select a caption first.'); setScope(v); }}
+        <div className="style-label"><span>Style</span><strong data-testid="style-name" title={s.name}>{s.name}</strong></div>
+        <Segmented label="Changes apply to" value={own ? 'selection' : 'style'} onChange={(v) => { if (v === 'selection' && !selected.length) return notify('Select a caption first.'); setScope(v); }}
           options={[{ id: 'style', text: 'Whole style' }, { id: 'selection', text: selected.length > 1 ? `Selected (${selected.length})` : 'Selected only' }]} />
         {caption?.styleOverride && <button type="button" className="mt-1.5 text-mute underline hover:text-ink" onClick={() => edit((d) => ({ captions: d.captions.map((c) => (c.id === caption.id || selected.includes(c.id) ? { ...c, styleOverride: undefined } : c)) }))}>Remove caption overrides</button>}
       </div>
-      <div className="flex gap-1">
+      <div className="font-row flex gap-1">
         <select aria-label="Family" className="flex-1" style={{ fontFamily: `"${s.fontFamily}"` }} value={s.fontFamily} onChange={(e) => set({ fontFamily: e.target.value })}>
           {ordered.map((f) => <option key={f} value={f}>{favoriteFonts.includes(f) ? `★ ${f}` : f}</option>)}
         </select>
@@ -68,7 +68,7 @@ function Design() {
       </div>
       <Segmented label="Position" value={s.y < 30 ? 'top' : s.y > 68 ? 'bottom' : 'middle'} onChange={(anchor) => set({ x: 50, y: { top: 14, middle: 50, bottom: 86 }[anchor], anchor })}
         options={[{ id: 'top', icon: 'top', title: 'Top' }, { id: 'middle', icon: 'middle', title: 'Middle' }, { id: 'bottom', icon: 'bottom', title: 'Bottom' }]} />
-      <div className="flex justify-between px-1">
+      <div className="color-row flex justify-between px-1">
         <Swatch label="Text" value={s.color} onChange={(v) => set({ color: v, inactiveColor: v })} />
         <Swatch label="Keyword" value={kw.color ?? s.activeColor} onChange={(v) => setKw({ color: v })} />
         <Swatch label="Spoken" value={s.activeColor} onChange={(v) => set({ activeColor: v })} />
@@ -80,7 +80,7 @@ function Design() {
       <Select label="Weight" value={s.fontWeight} onChange={(v) => set({ fontWeight: v })} options={[[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]} />
       {num('Letter spacing', 'letterSpacing', -5, 30, 0.5)}{num('Line spacing', 'lineHeight', 0.8, 2.4, 0.05)}{num('Maximum lines', 'maxLines', 1, 5)}
       {toggle('Wrap text', 'wrap')}
-      <Select label="Layout" value={s.layout ?? 'lines'} options={[['lines', 'Lines'], ['stack', 'Stacked keywords']]} onChange={(layout) => set({ layout })} />
+      <Select label="Layout" value={s.layout ?? 'lines'} options={[['lines', 'Lines'], ['subtitle', 'Balanced subtitles'], ['stack', 'Stacked keywords']]} onChange={(layout) => set({ layout })} />
       {num('Word tilt', 'tilt', 0, 10, 0.5)}
       {fonts.map((f) => <div key={f.id} className="flex items-center justify-between"><span className="truncate">{f.family}</span><IconButton icon="trash" size={13} label={`Remove ${f.family}`} onClick={() => void deleteFont(f.id)} /></div>)}
     </Disclosure>
@@ -96,6 +96,7 @@ function Design() {
     <Disclosure title="Colour, outline and background">
       {toggle('Highlight spoken word', 'highlightActive')}{color('Unspoken words', 'inactiveColor')}
       {num('Outline width', 'strokeWidth', 0, 24, 0.5)}
+      {s.artwork && <Toggle label="Template artwork" value={!s.hideArtwork} onChange={(visible) => set({ hideArtwork: !visible })} />}
       {toggle('Background', 'background')}
       {s.background && <>{color('Background colour', 'backgroundColor')}{num('Background opacity', 'backgroundOpacity', 0, 1, 0.05)}{num('Corners', 'backgroundRadius', 0, 60)}{num('Background blur', 'backgroundBlur', 0, 40)}</>}
     </Disclosure>

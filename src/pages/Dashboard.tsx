@@ -49,11 +49,11 @@ export function Dashboard() {
           ))}
         </svg>
         <div className="relative">
-          <h1>{over ? 'Drop to import' : 'Create captions'}<span className="text-cue">.</span></h1>
-          <p>Drop a video or audio file here to start.</p>
+          <h1>{over ? <>Drop to <em>import.</em></> : <>Create <em>captions.</em></>}</h1>
+          <p>Drop a video or audio file here to get started.</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Button variant="primary" className="!px-4 !py-2.5" disabled={busy} onClick={() => picker.current!.click()}>{busy ? <Spinner /> : <Icon name="upload" />}{busy ? 'Reading file…' : 'Import video'}</Button>
-            <Button className="border border-white/15 !bg-white/5 !px-4 !py-2.5 hover:!bg-white/10" onClick={async () => { location.hash = `#/editor/${await createDemo()}`; }}><Icon name="play" size={13} />Try the demo</Button>
+            <Button className="try-demo !px-4 !py-2.5" onClick={async () => { location.hash = `#/editor/${await createDemo()}`; }}><Icon name="play" size={13} />Try the demo</Button>
           </div>
           {projects[0] && <a href={'#/editor/' + projects[0].id} className="resume-project">
             <History size={14} />Continue editing <strong>{projects[0].name}</strong><ArrowUpRight size={14} />
@@ -82,9 +82,9 @@ export function Dashboard() {
       {!shown.length ? (
         <div className="project-empty">
           {projects.length ? <Search size={28} /> : <FolderOpen size={32} />}
-          <h3>{projects.length ? 'No matching projects' : 'Your first project starts here'}</h3>
+          <h3>{projects.length ? 'No matching projects' : 'Ready for your first clip?'}</h3>
           {projects.length ? <Button variant="quiet" onClick={() => setQuery('')}>Clear search</Button>
-            : <p>Import a file, try the demo, or create a blank project.</p>}
+            : <><p>Start with a video or audio file. Your projects will appear here.</p><Button disabled={busy} onClick={() => picker.current?.click()}><Icon name="plus" size={15} />Choose a file</Button></>}
         </div>
       ) : (
         <ul className={'project-library ' + layout}>
@@ -131,7 +131,7 @@ export function Dashboard() {
         <Modal title="New project" onClose={() => setCreating(false)}>
           <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); location.hash = `#/setup/${await createProject(name)}`; }}>
             <input autoFocus aria-label="Project name" className="w-full" value={name} onChange={(e) => setName(e.target.value)} placeholder="Project name" />
-            <div className="flex justify-end"><button type="submit" className="rounded-lg bg-cue px-4 py-1.5 font-semibold text-ground">Create project</button></div>
+            <div className="flex justify-end"><button type="submit" className="studio-button rounded-full bg-cue px-4 py-2 font-semibold text-[#121316]">Create project</button></div>
           </form>
         </Modal>
       )}

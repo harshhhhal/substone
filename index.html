@@ -5,9 +5,58 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Substone</title>
+    <!-- Render immediately, before the app bundle and workspace data are ready. -->
+    <script>
+      try {
+        if (localStorage.getItem('studio.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch { /* Use the default light theme when storage is unavailable. */ }
+    </script>
+    <style>
+      #startup {
+        position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+        background: #fbfaf4; color: #121316; font: 500 14px/1.5 system-ui, sans-serif;
+        text-align: center; padding: 24px; --accent: #6442ed;
+      }
+      [data-theme="dark"] #startup { color: #fbfaf4; background: #101014; --accent: #bcaeff; }
+      #root:not(:empty) + #startup { display: none; }
+      #startup strong {
+        display: flex; align-items: center; gap: 14px; font: 900 clamp(32px, 8vw, 42px)/1.1 Arial, sans-serif;
+        letter-spacing: -.055em;
+      }
+      #startup img { width: 1.4em; height: 1.4em; }
+      #startup .track {
+        display: flex; gap: 4px; position: relative; width: 224px; margin: 34px 0 18px;
+        background: #121316; border: 1px solid #ffffff33; border-radius: 12px; padding: 10px;
+      }
+      #startup i { height: 15px; border-radius: 4px; flex: 2; background: #53478a; }
+      #startup i:nth-child(2) { flex: 3; background: #967fff; }
+      #startup i:nth-child(3) { flex: 1; }
+      #startup .track::after {
+        content: ""; position: absolute; inset: 4px auto 4px 6%; width: 10px;
+        background: radial-gradient(circle at 50% 5px, #ffd84d 4px, transparent 5px),
+                    linear-gradient(#ffd84d 0 0) center / 2px 100% no-repeat;
+        animation: playhead 2s ease-in-out infinite alternate;
+      }
+      @keyframes playhead { to { left: 90%; } }
+      @media (prefers-reduced-motion: reduce) { #startup .track::after { animation: none; left: 48%; } }
+      #startup span { opacity: .76; }
+      #startup button { color: var(--accent); font: inherit; border: none; background: none; cursor: pointer; text-decoration: underline; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="startup">
+      <strong><img src="/logo.svg" alt="" width="56" height="56" />Substone</strong>
+      <div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span role="status">Opening your workspace…</span>
+      <button type="button" hidden>Taking too long? Reload</button>
+      <noscript>Enable JavaScript to open Substone.</noscript>
+    </div>
+    <script>
+      const retry = document.querySelector('#startup button');
+      retry.onclick = () => location.reload();
+      setTimeout(() => { retry.hidden = false; }, 15000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

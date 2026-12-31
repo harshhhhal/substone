@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useEditor, styleOf, focusCaption } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
@@ -22,7 +23,7 @@ function AuditionBar() {
     endAudition();
   };
   return (
-    <div role="toolbar" aria-label="Preview" className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-line bg-panel/95 p-1.5 shadow-2xl backdrop-blur">
+    <div role="toolbar" aria-label="Preview" className="audition flex shrink-0 flex-wrap items-center justify-center gap-1 border-t border-line bg-panel p-1.5">
       <span className="px-2 whitespace-nowrap"><span className="text-mute">Previewing </span><strong>{tpl?.name ?? anim?.name}</strong></span>
       {anim && selectedWords.length > 0 && <Button onClick={() => { edit((d) => ({ captions: withWordAnimation(d.captions, audition.id, selectedWords) })); endAudition(); }}>Selected words</Button>}
       <Button onClick={() => apply(one)}>{selected.length > 1 ? `${selected.length} captions` : 'This caption'}</Button>
@@ -42,6 +43,8 @@ export function Stage() {
   const area = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const [original, setOriginal] = useState(false);
+  useEffect(() => { if (audition) setOriginal(false); }, [audition]);
   const [rate, setRate] = useState(1);
   const [waiting, setWaiting] = useState(!!mediaUrl);
   const [muted, setMuted] = useState(false);
@@ -119,29 +122,33 @@ export function Stage() {
   const frame = 1 / (project.media?.fps || 30);
 
   return (
-    <div ref={root} className="flex min-h-0 flex-1 flex-col bg-ground">
-      <div className="relative min-h-0 flex-1">
+    <div ref={root} className="stage flex min-h-0 flex-1 flex-col">
+      <div className="stage-bed relative min-h-0 flex-1">
+        {original && <button className="original-label" onClick={() => setOriginal(false)}>Original · Show captions</button>}
         <div ref={area} className="absolute inset-4 flex items-center justify-center">
           <div data-testid="frame" className="absolute overflow-hidden rounded-lg bg-black shadow-2xl" style={{ width: w, height: h }} onPointerDown={() => select([])}>
             {mediaUrl && <video ref={video} src={mediaUrl} muted={muted} playsInline preload="auto" className={`h-full w-full object-contain ${audioOnly ? 'invisible' : ''}`} onWaiting={() => setWaiting(true)} onCanPlay={() => setWaiting(false)} onError={() => setWaiting(false)} onLoadedMetadata={(e) => { e.currentTarget.currentTime = useEditor.getState().time; }} />}
             {mediaUrl && waiting && <span className="preview-loading z-10" role="status"><Spinner />Loading media</span>}
             {(!mediaUrl || audioOnly) && <div className="checker absolute inset-0 flex items-start justify-center p-3 text-[11px] text-mute">{audioOnly ? 'Audio only' : 'No video'}</div>}
-            {settings.showSafeMargins && <div className="pointer-events-none absolute border border-dashed border-pick/50" style={{ inset: `${margin}%` }} />}
-            {visible.map((c) => (
+            {!original && settings.showSafeMargins && <div className="pointer-events-none absolute border border-dashed border-pick/50" style={{ inset: `${margin}%` }} />}
+            {!original && visible.map((c) => (
               <CaptionView key={`${c.id}:${c.styleId}:${c.animationId}`} caption={c} style={styleOf(shown.styles, c)} animations={animations} time={time} k={k} maxChars={shown.grouping.maxChars} selected={selected.includes(c.id) && !playing} onPointerDown={drag(c.id)} />
             ))}
           </div>
         </div>
-        <AuditionBar />
       </div>
-      <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pb-2">
+      <AuditionBar />
+      <div className="transport">
         <span className="truncate whitespace-nowrap"><span className="font-medium" data-testid="timecode" title={stamp(time)}>{stamp(time).slice(3, 11)}</span><span className="text-mute"> / {shortTime(project.duration)}</span></span>
         <div className="flex items-center gap-1">
           <IconButton icon="back" label="Previous frame" onClick={() => seek(time - frame)} />
           <button type="button" aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => setPlaying(!playing)} className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-ground"><Icon name={playing ? 'pause' : 'play'} size={15} /></button>
           <IconButton icon="next" label="Next frame" onClick={() => seek(time + frame)} />
         </div>
-        <div className="flex items-center justify-end">
+        <div className="view-tools flex items-center justify-end">
+          {mediaUrl && !audioOnly && !audition && <button type="button" aria-pressed={original}
+            className="show-source" aria-label="Show original video" title={original ? 'Show project captions' : 'Show original video without project captions'}
+            onClick={() => setOriginal(!original)}>{original ? <EyeOff size={16} /> : <Eye size={16} />}</button>}
           <select aria-label="Playback speed" className="w-14 !bg-transparent !px-1 text-mute" value={rate} onChange={(e) => setRate(Number(e.target.value))}>{[0.25, 0.5, 1, 1.5, 2].map((r) => <option key={r} value={r}>{r}×</option>)}</select>
           {mediaUrl && <IconButton icon={muted ? 'muted' : 'sound'} label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted(!muted)} />}
           <IconButton icon="safe" label="Safe area" aria-pressed={settings.showSafeMargins} onClick={() => setSettings({ showSafeMargins: !settings.showSafeMargins })} />

@@ -45,9 +45,12 @@ export function Timeline() {
   const [collapsed, setCollapsed] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [zoom, setZoom] = useState(60); // px per second
+  const [manualZoom, setZoom] = useState<number | null>(null);
   const [view, setView] = useState({ left: 0, width: 800 });
   const { duration } = project;
+  // Fit short clips automatically without crushing long projects into tiny blocks.
+  const fitZoom = clamp((view.width - LABEL * 2) / Math.max(duration, 0.1), 4, 240);
+  const zoom = manualZoom ?? Math.max(36, fitZoom);
   const width = Math.max(1, duration * zoom);
   const frames = useFilmstrip(mediaUrl, project.media?.width ? project.media.duration : 0);
 
@@ -81,7 +84,8 @@ export function Timeline() {
     const w = Math.max(1, Math.min(view.width, Math.ceil(duration * zoom)));
     c.width = w; c.height = 34;
     const g = c.getContext('2d')!;
-    g.fillStyle = '#9eabc5aa';
+    if (!wave.length) return;
+    g.fillStyle = '#bba9ffcc';
     for (let x = 0; x < w; x += 2) {
       const t = (Math.max(0, view.left - LABEL) + x) / zoom;
       if (t > duration) break;
@@ -133,7 +137,7 @@ export function Timeline() {
   };
 
   return (
-    <div className={`flex shrink-0 flex-col border-t border-line bg-panel ${collapsed ? 'h-10' : 'h-52 max-[780px]:h-44'}`}>
+    <div className={`timeline flex shrink-0 flex-col border-t border-line bg-panel ${collapsed ? 'h-10' : 'timeline-open'}`}>
       <div className="flex h-10 shrink-0 items-center gap-2 px-3">
         <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)} className="flex items-center gap-1.5 font-medium">
           <span className={collapsed ? '-rotate-90' : ''}><Icon name="down" size={14} /></span>Timeline
@@ -141,18 +145,18 @@ export function Timeline() {
         <span className="text-mute">{project.captions.length} captions</span>
         <span className="flex-1" />
         {!collapsed && <>
-          <input type="range" aria-label="Timeline zoom" className="w-28" min={4} max={240} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
-          <Button variant="quiet" onClick={() => setZoom(clamp((view.width - LABEL * 2) / duration, 4, 240))}>Fit</Button>
+          <span className="text-xs text-mute">Zoom</span><input type="range" aria-label="Timeline zoom" className="w-28" min={4} max={240} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+          <Button variant="quiet" onClick={() => setZoom(fitZoom)}>Fit</Button>
         </>}
       </div>
       {!collapsed && (
         <div ref={scroller} className="min-h-0 flex-1 overflow-auto select-none" data-testid="timeline">
           <div className="relative h-full" style={{ width: width + LABEL * 2 }}>
             <div className="relative ml-4" style={{ width }}>
-              <div className="relative h-6 cursor-text" onPointerDown={scrub}>
-                {ticks.map((t) => <span key={t} className="absolute top-1 text-[10.5px] text-mute/70" style={{ left: t * zoom }}>{shortTime(t).slice(0, step < 1 ? 7 : 5)}</span>)}
+              <div className="time-ruler relative h-6 cursor-text" onPointerDown={scrub}>
+                {ticks.filter(t => (duration - t) * zoom > 38).map((t) => <span key={t} className="absolute top-1 text-[10.5px] text-mute" style={{ left: t * zoom }}>{shortTime(t).slice(0, step < 1 ? 7 : 5)}</span>)}
               </div>
-              <div className="relative h-14" onPointerDown={scrub}>
+              <div className="relative h-11" onPointerDown={scrub}>
                 {project.captions.filter((c) => c.end >= from - 1 && c.start <= to + 1).map((c) => {
                   const on = selected.includes(c.id);
                   const live = time >= c.start && time < c.end;
@@ -167,14 +171,14 @@ export function Timeline() {
                   );
                 })}
               </div>
-              <div className="relative mt-1 overflow-hidden rounded-lg bg-ground" onPointerDown={scrub}>
-                {frames === null ? <div role="status" className="flex h-10 items-center gap-2 px-3 text-xs text-muted"><Spinner size={13} />Loading frames…</div> : frames.length > 0 && <div className="flex h-10 opacity-70">{frames.map((f, i) => <span key={i} className="h-full flex-1 bg-cover bg-center" style={{ backgroundImage: `url(${f})` }} />)}</div>}
+              <div className="dark-surface relative mt-1 overflow-hidden rounded-lg bg-ground" onPointerDown={scrub}>
+                {frames === null ? <div role="status" className="flex h-10 items-center gap-2 px-3 text-xs text-mute"><Spinner size={13} />Loading frames…</div> : frames.length > 0 && <div className="flex h-8 opacity-85">{frames.map((f, i) => <span key={i} className="h-full flex-1 bg-cover bg-center" style={{ backgroundImage: `url(${f})` }} />)}</div>}
                 <div className="relative h-[34px]">
                   <canvas ref={canvas} className="absolute top-0" style={{ left: Math.max(0, view.left - LABEL) }} />
                   {!wave.length && <span className="sticky left-4 block pt-2 text-[11px] text-mute">No audio waveform</span>}
                 </div>
               </div>
-              <div className="pointer-events-none absolute inset-y-0 z-10 w-px bg-cue" style={{ left: time * zoom }}><div className="h-2.5 w-2.5 -translate-x-[4.5px] rounded-full bg-cue" /></div>
+              <div className="playhead pointer-events-none absolute inset-y-0 z-10 w-px bg-cue" style={{ left: time * zoom }}><div className="h-2.5 w-2.5 -translate-x-[4.5px] rounded-full bg-cue" /></div>
             </div>
           </div>
         </div>

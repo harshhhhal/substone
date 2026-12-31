@@ -1,5 +1,6 @@
 /** Left panel: templates, the motion library and media details. */
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Search, Star } from 'lucide-react';
 import type { AnimationLevel, AnimationPreset, CaptionStyle } from '../../types';
 import { useEditor, focusCaption, styleOf } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
@@ -13,7 +14,7 @@ import { Button, IconButton, Segmented } from '../ui';
 
 function Chips({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex shrink-0 flex-wrap gap-1 px-3 pb-2" role="group" aria-label="Category">
+    <div className="categories flex shrink-0 flex-wrap gap-1 px-3 pb-2" role="group" aria-label="Category">
       {options.map((o) => <button key={o} type="button" aria-pressed={o === value} onClick={() => onChange(o)} className={`shrink-0 rounded-full px-2.5 py-1 ${o === value ? 'bg-ink text-ground' : 'text-mute hover:bg-raised hover:text-ink'}`}>{o}</button>)}
     </div>
   );
@@ -23,14 +24,14 @@ function Card({ title, badge, active, testid, onTry, thumb, tools }: { title: st
   // Cards rest while the video plays, so the preview stays smooth.
   const playing = useEditor((s) => s.playing);
   return (
-    <div data-testid={testid} className="group card-cv relative">
+    <div data-testid={testid} className="group card-cv relative" data-current={active}>
       <button type="button" aria-label={`Preview ${title}`} onClick={onTry}
         className={`block w-full overflow-hidden rounded-[10px] border p-px ${active ? 'border-ink' : 'border-line hover:border-white/30'}`}>{thumb(playing ? false : undefined)}</button>
-      <div className="mt-1 flex items-center justify-between gap-1 px-0.5">
+      <div className="sample-name mt-1 flex items-center justify-between gap-1 px-0.5">
         <span className="truncate" title={title}>{title}</span>
         {badge && <span className="shrink-0 text-[10.5px] text-mute">{badge}</span>}
       </div>
-      {tools && <div className="absolute top-1 right-1 flex rounded-md bg-panel/90 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">{tools}</div>}
+      {tools && <div className="card-tools absolute top-1 right-1 flex rounded-md bg-panel/90 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">{tools}</div>}
     </div>
   );
 }
@@ -38,9 +39,22 @@ function Card({ title, badge, active, testid, onTry, thumb, tools }: { title: st
 export function TemplateLibrary() {
   const project = useEditor((s) => s.project)!;
   const { selected, time, edit, tryOn, audition } = useEditor();
-  const { styles: saved, saveStyle, deleteStyle, notify } = useApp();
+  const { styles: saved, saveStyle, deleteStyle, notify, favoriteTemplates, toggleTemplateFavorite } = useApp();
   const animations = useAnimations();
+  const [collection, setCollection] = useState<'all' | 'favorites' | 'mine'>('all');
   const [cat, setCat] = useState('All');
+  const [query, setQuery] = useState('');
+  const groups = useMemo(() => {
+    const terms = query.toLowerCase().trim().split(/\s+/);
+    return TEMPLATE_CATEGORIES.filter(category => cat === 'All' || category === cat).map(category => ({
+      category,
+      templates: TEMPLATES.filter(t => {
+        if (t.category !== category || (collection === 'favorites' && !favoriteTemplates.includes(t.id))) return false;
+        const keywords = [t.name, t.category, t.tags, t.style.fontFamily, t.sample].join(' ').toLowerCase();
+        return terms.every(term => keywords.includes(term));
+      }),
+    })).filter(group => group.templates.length);
+  }, [cat, collection, favoriteTemplates, query]);
   const caption = focusCaption(project, selected, time);
   const current = styleOf(project.styles, caption);
   const applyStyle = (s: CaptionStyle) => edit((d) => withStyle(d, s, selected.length ? selected : 'all'));
@@ -55,16 +69,54 @@ export function TemplateLibrary() {
 
   return (
     <>
-      <Chips options={['All', ...TEMPLATE_CATEGORIES, 'My styles']} value={cat} onChange={setCat} />
-      <div className="min-h-0 flex-1 overflow-auto px-3 pb-3">
-        {cat !== 'My styles' ? (
-          <div className="grid grid-cols-2 gap-2.5">
-            {TEMPLATES.filter((t) => cat === 'All' || t.category === cat).map((t) => (
-              <Card key={t.id} testid="template-card" title={t.name} active={audition ? audition.id === t.id : current.id === t.id} onTry={() => tryOn('template', t.id)}
-                thumb={(play) => <Thumb style={t.style} anim={findAnimation(animations, t.animationId)} text={t.sample} play={play} />} />
-            ))}
-          </div>
-        ) : (
+      <div className="template-filters">
+        <Segmented label="Template library" value={collection} onChange={value => {
+          setCollection(value);
+          setCat('All');
+          setQuery('');
+        }} options={[
+          { id: 'all', text: 'All' },
+          { id: 'favorites', text: favoriteTemplates.length ? `Favorites (${favoriteTemplates.length})` : 'Favorites', title: 'Favorites' },
+          { id: 'mine', text: 'My styles' },
+        ]} />
+        {collection !== 'mine' && <div className="template-search">
+          <label><Search size={14} /><input type="search" aria-label="Search templates" placeholder="Search looks" value={query} onChange={e => setQuery(e.target.value)} /></label>
+          <select aria-label="Template category" value={cat} onChange={e => setCat(e.target.value)}>
+            <option value="All">All categories</option>
+            {TEMPLATE_CATEGORIES.map(category => <option key={category}>{category}</option>)}
+          </select>
+        </div>}
+      </div>
+      <div key={collection + ':' + cat + ':' + query} className="min-h-0 flex-1 overflow-auto px-3 pb-3">
+        {collection !== 'mine' ? <>
+          {!groups.length && <div className="template-empty" role="status">
+            {collection === 'favorites' && !favoriteTemplates.length ? <>
+              <Star size={24} /><strong>No favorites yet</strong>
+              <p>Use the star on a template to save it here.</p>
+              <Button onClick={() => { setCollection('all'); setCat('All'); setQuery(''); }}>Browse templates</Button>
+            </> : <>
+              <strong>No matching templates</strong>
+              <Button onClick={() => { setCat('All'); setQuery(''); }}>Clear filters</Button>
+            </>}
+          </div>}
+          {groups.map(({ category, templates }) => (
+            <section key={category} className="template-section" data-category={category}>
+              <h3>{category} <span>{templates.length}</span></h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                {templates.map(t => {
+                  const favorite = favoriteTemplates.includes(t.id);
+                  const label = favorite ? `Remove ${t.name} from favorites` : `Add ${t.name} to favorites`;
+                  return <Card key={t.id} testid="template-card" title={t.name} active={audition ? audition.id === t.id : current.id === t.id} onTry={() => tryOn('template', t.id)}
+                    thumb={play => <Thumb style={t.style} anim={findAnimation(animations, t.animationId)} text={t.sample} play={play} />}
+                    tools={<button type="button" className="favorite-star" aria-label={label} title={label} aria-pressed={favorite}
+                      onClick={() => toggleTemplateFavorite(t.id)}>
+                      <Star size={15} fill={favorite ? 'currentColor' : 'none'} />
+                    </button>} />;
+                })}
+              </div>
+            </section>
+          ))}
+        </> : (
           <>
             <Button className="mb-3 w-full" onClick={() => { const name = prompt('Name this style', `${current.name} copy`)?.trim(); if (name) { saveStyle({ ...current, id: uid('style'), name }); notify(`Saved “${name}”.`); } }}>Save current style</Button>
             <p className="mb-2 text-mute">Click a style to apply it to {selected.length ? 'the selection' : 'all captions'}. Motion stays as it is.</p>

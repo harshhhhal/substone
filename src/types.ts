@@ -39,7 +39,16 @@ export interface KeywordStyle {
   plate?: string;
 }
 
+export type CaptionArtwork =
+  | 'ransom' | 'notebook' | 'valentine' | 'stamp'
+  | 'terminal' | 'desktop' | 'chat' | 'tape'
+  | 'ticket' | 'postcard' | 'sign' | 'compass'
+  | 'finish' | 'varsity' | 'combo' | 'score'
+  | 'equalizer' | 'vinyl' | 'wristband' | 'orbit';
+
 export interface CaptionStyle {
+  artwork?: CaptionArtwork;
+  hideArtwork?: boolean;
   id: string;
   name: string;
   fontFamily: string;
@@ -76,8 +85,8 @@ export interface CaptionStyle {
   y: number; // % of frame height
   anchor: Anchor;
   width: number; // % of frame width
-  /** 'stack' gives keywords their own line. */
-  layout?: 'lines' | 'stack';
+  /** 'subtitle' balances wrapped lines. 'stack' gives keywords their own line. */
+  layout?: 'lines' | 'subtitle' | 'stack';
   /** Alternating word rotation in degrees. */
   tilt?: number;
   /** Treat the strongest word as the keyword when none is marked by hand. */

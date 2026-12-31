@@ -66,14 +66,14 @@ export function Setup() {
 
   return (
     <Shell>
-      <div className="workspace-title">
-        <div><div className="workspace-path"><a href="#/">Projects</a><span>/</span>Setup</div>
-          <h1 title={project.name}>{project.name}</h1></div>
+      <div className="workspace-title export-title">
+        <div><div className="workspace-path"><a href="#/">Projects</a><span>/</span><span className="truncate" title={project.name}>{project.name}</span></div>
+          <h1>Set up captions</h1></div>
         <Button disabled={busy} onClick={() => { location.hash = '#/editor/' + project.id; }}>Go to editor <ArrowRight size={15} /></Button>
       </div>
-      <div className="workspace-columns">
-        <section className="studio-card">
-          <div className="card-heading"><Film /><h2>Source media</h2>
+      <div className="workspace-columns setup-layout">
+        <section className="studio-card source-card">
+          <div className="card-heading"><Film /><h2>Your clip</h2>
             <Button disabled={busy || !!progress} onClick={() => picker.current!.click()}>{busy ? <Spinner /> : <Upload size={14} />}{busy ? 'Reading file…' : m ? 'Replace media' : 'Import video or audio'}</Button>
           </div>
           <MediaPreview key={project.media?.name + String(mediaBlob?.size)} project={project} />
@@ -87,18 +87,19 @@ export function Setup() {
 
         <section className="studio-card options-card">
           <div className="card-heading"><AudioLines /><h2>Transcription</h2></div>
+          <p className="mb-4 text-mute">Choose the language or let Substone detect it. Automatic picks a speech model for your PC.</p>
           <fieldset disabled={!!progress || busy} className="space-y-3">
             <Select label="Language" value={t.language} options={LANGUAGES} onChange={(v) => set({ language: v })} />
             <Select label="Model" value={t.model} options={models} onChange={(v) => set({ model: v })} />
-            {!status && <div className="engine-note"><Spinner />Checking transcription engine</div>}
+            {!status && <div className="engine-note"><Spinner />Getting ready to listen</div>}
             {backendInfo?.processing_mode && <div className="engine-note" data-testid="run-on">
               <Cpu size={18} /><div><strong>{useGpu ? backendInfo.name : 'CPU processing'}</strong>
-              <p>New models download once and stay on this computer.</p></div></div>}
+              <p>The first time you use a model, Substone downloads it to your PC.</p></div></div>}
  <div className="-mx-4"><Disclosure title="Advanced">
             <Select label="Device" value={t.device} options={[['cuda', 'NVIDIA GPU (CUDA)'], ['cpu', 'CPU']]} onChange={(v) => set({ device: v, computeType: v === 'cpu' ? 'int8' : 'int8_float16' })} />
             <Select label="Compute type" value={t.computeType} options={t.device === 'cpu' ? ['int8'] : ['float16', 'int8_float16', 'int8']} onChange={(v) => set({ computeType: v })} />
             <Toggle label="Word timestamps" value={t.wordTimestamps} onChange={(v) => set({ wordTimestamps: v })} />
-            <Toggle label="Skip silence (VAD filter)" value={t.vadFilter} onChange={(v) => set({ vadFilter: v })} />
+            <Toggle label="Skip silent parts" value={t.vadFilter} onChange={(v) => set({ vadFilter: v })} />
             <Toggle label="Identify speakers" value={t.diarization} onChange={(v) => set({ diarization: v })} />
             {backendInfo?.alignment?.available && <Toggle label="Refine word timing (WhisperX)" value={!!t.align} onChange={(v) => set({ align: v })} />}
             <label className="block text-mute">Custom vocabulary<textarea className="mt-1 w-full text-ink" rows={3} value={t.initialPrompt} onChange={(e) => set({ initialPrompt: e.target.value })} placeholder="Names and terms the model should spell correctly" /></label>
@@ -116,7 +117,7 @@ export function Setup() {
               <div className="flex items-center justify-between gap-2"><p>You can switch pages. Keep this tab open.</p><Button onClick={task?.cancel}>Cancel</Button></div>
             </div>
           ) : <Button className="studio-primary" variant="primary" disabled={busy || !status || (status.configured && (!status.connected || !m || m.hasAudio === false))} onClick={start}>
-            {busy || !status ? <Spinner /> : <AudioLines size={17} />}{!status ? 'Checking engine…' : status.configured ? 'Transcribe' : 'Run sample transcription'}
+            {busy || !status ? <Spinner /> : <AudioLines size={17} />}{!status ? 'Getting ready…' : status.configured ? 'Transcribe' : 'Run sample transcription'}
           </Button>}
         </section>
       </div>

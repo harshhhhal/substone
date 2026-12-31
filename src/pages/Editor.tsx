@@ -1,3 +1,4 @@
+import { ThemeButton } from '../components/ThemeButton';
 import { useEffect, useState } from 'react';
 import { useEditor } from '../store/editor';
 import { Stage } from '../components/editor/Stage';
@@ -56,10 +57,10 @@ export function Editor() {
   useEffect(() => () => useEditor.getState().endAudition(), []);
 
   return (
-    <div className="studio-editor flex h-full min-w-[900px] flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
+    <div className="studio-editor flex h-full min-w-[760px] flex-col">
+      <header className="studio-bar dark-surface flex h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
         <Navigation />
-        <a href="#/" aria-label="All projects" title="All projects" className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-mute hover:bg-raised hover:text-ink"><img src="/logo.svg" alt="" width="26" height="26" />Projects</a>
+        <a href="#/" aria-label="All projects" title="All projects" className="project-link flex h-8 items-center gap-1.5 rounded-lg px-2"><img src="/logo.svg" alt="" width="26" height="26" />Projects</a>
         <Film size={15} className="ml-1 text-mute" />
         <input aria-label="Project name" className="w-52 min-w-0 !bg-transparent font-semibold lg:w-64" key={project.id} defaultValue={project.name} onBlur={(e) => { const name = e.target.value.trim(); if (name) patch({ name }); else e.target.value = project.name; }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         <span className={`text-[11px] ${saveState === 'error' ? 'text-bad' : 'text-mute'}`} data-testid="save-state">{saveState === 'saving' ? <Spinner size={13} /> : saveState === 'saved' ? <Check size={13} /> : null}{{ saved: 'Saved', unsaved: 'Unsaved', saving: 'Saving…', error: 'Not saved' }[saveState]}</span>
@@ -67,8 +68,9 @@ export function Editor() {
         <IconButton icon="undo" label="Undo (Ctrl+Z)" disabled={!past.length} onClick={() => { endAudition(); undo(); }} />
         <IconButton icon="redo" label="Redo (Ctrl+Y)" disabled={!future.length} onClick={() => { endAudition(); redo(); }} />
         <IconButton icon="save" label="Save (Ctrl+S)" onClick={() => void save()} />
+        <ThemeButton />
         <ActivityButton />
-        {!inspector && <IconButton icon="openRight" label="Show properties" onClick={() => setInspector(true)} />}
+        {!inspector && <IconButton icon="openRight" label="Show properties" onClick={() => { if (innerWidth < 1020) pick(null); setInspector(true); }} />}
         <Button variant="primary" className="ml-1 !px-4" onClick={() => { location.hash = `#/export/${project.id}`; }}>Export <ArrowUpRight size={15} /></Button>
       </header>
       {recovered && (
@@ -78,17 +80,17 @@ export function Editor() {
           <Button variant="quiet" onClick={discardRecovery}>Discard</Button>
         </div>
       )}
-      <div className="flex min-h-0 flex-1">
+      <div className="editor-body flex min-h-0 flex-1">
         <nav aria-label="Tools" className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
           {TOOLS.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={tool === id} onClick={() => pick(tool === id ? null : id)}
+            <button key={id} type="button" aria-pressed={tool === id} onClick={() => { if (innerWidth < 1020) setInspector(false); pick(tool === id ? null : id); }}
               className={`flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-[10.5px] ${tool === id ? 'bg-raised text-ink' : 'text-mute hover:text-ink'}`}>
               <Icon name={id} size={18} />{label}
             </button>
           ))}
         </nav>
         {tool && (
-          <aside className="flex w-[320px] shrink-0 flex-col border-r border-line bg-panel max-xl:w-[280px]" aria-label="Library">
+          <aside key={tool} className="flex w-[320px] shrink-0 flex-col border-r border-line bg-panel max-xl:w-[280px]" aria-label="Library">
             <div className="flex shrink-0 items-center justify-between py-2 pr-2 pl-4"><h2 className="text-sm font-semibold">{TOOLS.find((t) => t[0] === tool)![1]}{tool === 'captions' && <span className="studio-count">{project.captions.length}</span>}</h2><IconButton icon="closeLeft" label="Hide panel" onClick={() => pick(null)} /></div>
             {tool === 'captions' && <Transcript />}
             {tool === 'templates' && <TemplateLibrary />}
@@ -97,7 +99,7 @@ export function Editor() {
           </aside>
         )}
         <main className="flex min-w-0 flex-1 flex-col"><Stage /></main>
-        {inspector && <Inspector onBrowseMotion={() => pick('motion')} onClose={() => setInspector(false)} />}
+        {inspector && <Inspector onBrowseMotion={() => { if (innerWidth < 1020) setInspector(false); pick('motion'); }} onClose={() => setInspector(false)} />}
       </div>
       <Timeline />
     </div>

@@ -24,6 +24,7 @@ interface AppState {
   animations: AnimationPreset[];
   fonts: LocalFont[];
   favoriteFonts: string[];
+  favoriteTemplates: string[];
   settings: Settings;
   toast: string | null;
   notify: (m: string) => void;
@@ -38,6 +39,7 @@ interface AppState {
   deleteAnimation: (id: string) => void;
   importFont: (f: File) => Promise<string>;
   deleteFont: (id: string) => Promise<void>;
+  toggleTemplateFavorite: (id: string) => void;
   toggleFavorite: (family: string) => void;
   setSettings: (s: Partial<Settings>) => void;
 }
@@ -69,7 +71,7 @@ function blank(name: string, media: MediaInfo | null, settings: Settings): Proje
 }
 
 export const useApp = create<AppState>((set, get) => ({
-  ready: false, projects: [], styles: [], animations: [], fonts: [], favoriteFonts: [], settings: SETTINGS, toast: null,
+  ready: false, projects: [], styles: [], animations: [], fonts: [], favoriteFonts: [], favoriteTemplates: [], settings: SETTINGS, toast: null,
   notify: (m) => {
     set({ toast: m });
     // Longer messages, such as backend errors, stay up long enough to be read.
@@ -77,10 +79,11 @@ export const useApp = create<AppState>((set, get) => ({
   },
   init: async () => {
     await db.reconcile().catch(() => undefined);
-    const [styles, animations, fonts, favoriteFonts, settings] = await Promise.all(['styles', 'animations', 'fonts', 'favorites', 'settings'].map((k) => db.get('kv', k)));
+    const [styles, animations, fonts, favoriteFonts, settings, favoriteTemplates] = await Promise.all(['styles', 'animations', 'fonts', 'favorites', 'settings', 'favoriteTemplates'].map((k) => db.get('kv', k)));
     const list = (fonts as LocalFont[]) ?? [];
     await Promise.all(list.map((f) => loadFont(f.id, f.family).catch(() => undefined)));
-    set({ styles: (styles as CaptionStyle[]) ?? [], animations: (animations as AnimationPreset[]) ?? [], fonts: list, favoriteFonts: (favoriteFonts as string[]) ?? [], settings: { ...SETTINGS, ...(settings as Settings) } });
+    set({ favoriteTemplates: Array.isArray(favoriteTemplates) ? favoriteTemplates.filter(id => TEMPLATES.some(t => t.id === id)) : [],
+      styles: (styles as CaptionStyle[]) ?? [], animations: (animations as AnimationPreset[]) ?? [], fonts: list, favoriteFonts: (favoriteFonts as string[]) ?? [], settings: { ...SETTINGS, ...(settings as Settings) } });
     await get().refresh();
     set({ ready: true });
   },
@@ -151,6 +154,12 @@ export const useApp = create<AppState>((set, get) => ({
     set({ fonts });
     persist('fonts', fonts);
     await db.del('blobs', `font:${id}`);
+  },
+  toggleTemplateFavorite: (id) => {
+    const current = get().favoriteTemplates;
+    const favoriteTemplates = current.includes(id) ? current.filter(x => x !== id) : [id, ...current];
+    set({ favoriteTemplates });
+    persist('favoriteTemplates', favoriteTemplates);
   },
   toggleFavorite: (family) => {
     const f = get().favoriteFonts;

@@ -8,6 +8,7 @@ import { Export } from './pages/Export';
 import { Settings } from './pages/Settings';
 import { Loading } from './components/Activity';
 import './studio.css';
+import './workspace.css';
 
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
@@ -36,9 +37,11 @@ export default function App() {
     else void useEditor.getState().close();
   }, [ready, Page, id]);
 
+  // Leave the static startup screen visible until the first view or an error can render.
+  if (!ready && !failed) return null;
+
   let view;
   if (failed === 'storage') view = <p className="p-8">This browser is blocking local storage. Open the app in a normal (not private) window of Chrome or Edge.</p>;
-  else if (!ready) view = <Loading>Loading your workspace</Loading>;
   else if (Page && failed === id) view = <p className="p-8">That project no longer exists. <a className="text-pick underline" href="#/">Back to projects</a></p>;
   else if (Page) view = openId === id ? <Page key={id} /> : <Loading>Opening project</Loading>;
   else if (page === 'settings') view = <Settings />;

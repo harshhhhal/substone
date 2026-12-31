@@ -85,7 +85,7 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
             <input key={w.id} dir="auto" autoFocus aria-label="Word" className="!py-0" style={{ width: `${Math.max(4, editing.text.length + 2)}ch` }} value={editing.text} onChange={(e) => setEditing({ word: w.id, text: e.target.value })} onBlur={commit} onKeyDown={keys} />
           ) : (
             <button key={w.id} type="button" data-word-btn title={`${stamp(w.start)} to ${stamp(w.end)}. Double-click to edit.`}
-              className={`rounded-md px-1 ${selectedWords.includes(w.id) ? 'bg-pick text-ground' : w.id === activeWord ? 'bg-cue text-ground' : w.highlight ? 'text-cue' : 'hover:bg-hover'}`}
+              className={`rounded-md px-1 ${selectedWords.includes(w.id) ? 'bg-pick text-ground' : w.id === activeWord ? 'bg-cue text-[#121316]' : w.highlight ? 'text-cue' : 'hover:bg-hover'}`}
               onClick={(e) => { const words = e.ctrlKey || e.metaKey || e.shiftKey ? (selectedWords.includes(w.id) ? selectedWords.filter((x) => x !== w.id) : [...selectedWords, w.id]) : [w.id]; select([c.id], words); seek(w.start + Math.min(0.24, (w.end - w.start) * 0.9)); }}
               onDoubleClick={(e) => { e.stopPropagation(); open(w.id, w.text); }}>{w.text}</button>
           ))}

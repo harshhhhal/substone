@@ -1,14 +1,16 @@
+import { useTheme } from '../components/ThemeButton';
 import { Cpu, Keyboard, SlidersHorizontal } from 'lucide-react';
 import { Spinner } from '../components/Activity';
 import { useApp } from '../store/app';
 import { LANGUAGES } from '../lib/styles';
-import { Select, Toggle } from '../components/ui';
+import { Segmented, Select, Toggle } from '../components/ui';
 import { Shell, useStatus } from '../components/Shell';
 
 const KEYS = [['Space', 'Play or pause'], ['Left / Right', 'Move 1 second (Shift: 5 seconds)'], ['Home / End', 'Start or end'], ['Ctrl+Z', 'Undo'], ['Ctrl+Y or Ctrl+Shift+Z', 'Redo'], ['Ctrl+S', 'Save'], ['Delete', 'Delete selected captions'], ['Esc', 'Clear selection']];
 
 export function Settings() {
   const { settings, setSettings } = useApp();
+  const { dark, setDark } = useTheme();
   const status = useStatus();
   const info = status?.info;
   const hardware: [string, string][] = info?.processing_mode ? [
@@ -26,9 +28,13 @@ export function Settings() {
       <div className="workspace-columns settings-layout">
         <section className="studio-card space-y-3">
           <div className="card-heading"><SlidersHorizontal /><h2>Editor</h2></div>
+          <div className="appearance"><span>Appearance</span>
+            <Segmented label="Appearance" value={dark ? 'dark' : 'light'} options={[{ id: 'light', text: 'Light' }, { id: 'dark', text: 'Dark' }]} onChange={value => setDark(value === 'dark')} />
+          </div>
           <Toggle label="Autosave" value={settings.autosave} onChange={(autosave) => setSettings({ autosave })} />
           <Toggle label="Show safe area in preview" value={settings.showSafeMargins} onChange={(showSafeMargins) => setSettings({ showSafeMargins })} />
-          <h2 className="pt-4 text-base font-semibold">New projects</h2>
+          <h2 className="border-t border-line pt-5 text-base font-semibold">New projects</h2>
+          <p className="text-mute">These defaults apply to projects you create from now on.</p>
           <Select label="Language" value={settings.defaultLanguage} options={LANGUAGES} onChange={(defaultLanguage) => setSettings({ defaultLanguage })} />
           <Select label="Model" value={settings.defaultModel} options={[['auto', 'Automatic'], 'tiny', 'base', 'small', 'medium', 'large']} onChange={(defaultModel) => setSettings({ defaultModel })} />
           <Select label="Device" value={settings.defaultDevice} options={[['cuda', 'NVIDIA GPU (CUDA)'], ['cpu', 'CPU']]} onChange={(defaultDevice) => setSettings({ defaultDevice })} />
@@ -39,7 +45,7 @@ export function Settings() {
           {!!hardware.length && <dl className="grid grid-cols-2 gap-x-4 gap-y-1" data-testid="hardware">{hardware.map(([k, v]) => <div key={k} className="contents"><dt className="text-mute">{k}</dt><dd>{v}</dd></div>)}</dl>}
           {info?.issues?.map((x) => <p key={x} className="text-cue">{x}</p>)}
           <p className="text-mute">{status?.configured
-            ? 'Projects are stored in this browser and in the backend database. Fonts and presets are stored in this browser only.'
+            ? 'Substone saves projects in this browser and in its local database. Fonts and presets stay in this browser.'
             : 'Projects, media copies, fonts and presets are stored in this browser on this computer. Clearing site data removes them.'}</p>
         </section>
         <section className="studio-card keyboard-card">

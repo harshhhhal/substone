@@ -1,3 +1,4 @@
+import './caption-art.css';
 import { memo, useLayoutEffect, useRef, useState, useEffect, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import type { AnimationPreset, Caption, CaptionStyle } from '../types';
 import { applyExit, DRAWN, ease, emphasize, entranceFrame, isJoinedScript, rest, sweep, UNIT_EXITS, type Accent, type Frame } from '../lib/animation';
@@ -73,8 +74,12 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
   const anim = find(caption.animationId) ?? find('clean') ?? animations[0];
   const keys = keywordIds(caption, s);
   const lines = rows(caption, s, keys, maxChars);
+  const balanced = s.layout === 'subtitle' && s.wrap;
   const n = caption.words.length;
   const kw = s.keyword ?? {};
+  const artwork = s.hideArtwork ? undefined : s.artwork;
+  const elapsed = Math.max(0, time - caption.start);
+  const progress = clamp(elapsed / Math.max(0.01, caption.end - caption.start), 0, 1);
 
   const textRef = useRef<HTMLDivElement>(null);
   const wordRefs = useRef(new Map<string, HTMLSpanElement>());
@@ -114,6 +119,8 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const on = time >= w.start && time < w.end;
 
     let color = s.highlightActive ? (on ? s.activeColor : s.inactiveColor) : s.color;
+    const contrast = artwork === 'ransom' && !isKey && i % 2 === 1;
+    if (contrast) color = '#ffffff';
     if (isKey) color = kw.color ?? (w.highlight ? s.activeColor : color);
     if (a.emphasis === 'Glide Pill' && on) color = s.activeColor;
     if (accent.color && accent.fill === undefined && !accent.outline) color = accent.color;
@@ -147,8 +154,8 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     );
 
     return (
-      <span key={w.id} data-word={w.id} data-key={isKey || undefined} ref={(el) => { if (el) wordRefs.current.set(w.id, el); else wordRefs.current.delete(w.id); }}
-        style={{ display: 'inline-block', position: 'relative', whiteSpace: 'pre', clipPath: frame.mask, textTransform: textCase,
+      <span key={w.id} data-word={w.id} data-contrast={contrast || undefined} data-key={isKey || undefined} ref={(el) => { if (el) wordRefs.current.set(w.id, el); else wordRefs.current.delete(w.id); }}
+        style={{ display: 'inline-block', position: 'relative', whiteSpace: balanced ? 'pre-wrap' : 'pre', maxWidth: balanced ? '100%' : undefined, overflowWrap: balanced ? 'anywhere' : undefined, clipPath: frame.mask, textTransform: textCase,
           fontFamily: isKey && kw.font ? `"${kw.font}",${FONT_FALLBACK}` : undefined, fontWeight: isKey ? kw.weight : undefined,
           fontStyle: isKey && kw.italic ? 'italic' : undefined, fontSize: isKey && kw.scale ? `${kw.scale}em` : undefined,
           margin: a.emphasis === 'Keyword Swell' && isKey ? `0 ${0.12 * a.intensity}em` : undefined,
@@ -222,8 +229,14 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     <div style={{ position: 'absolute', left: `${left}%`, width: `${s.width}%`, top: `${top}%`, height: s.height ? `${s.height}%` : undefined, transform: `translateY(${translateY})`, display: 'flex', flexDirection: 'column', justifyContent: flexY, alignItems: justify, pointerEvents: 'none' }}>
       <div
         data-caption={caption.id}
+        data-art={artwork}
         onPointerDown={onPointerDown}
         style={{
+          ...(artwork ? {
+            '--turn': `${elapsed * 125}deg`,
+            '--blink': Math.floor(elapsed * 2) % 2 ? 0.42 : 1,
+            '--meter': `${Math.ceil(progress * 10) * 10}%`,
+          } : {}),
           ...css(block, k), pointerEvents: onPointerDown ? 'auto' : 'none', cursor: onPointerDown ? 'move' : undefined, isolation: 'isolate',
           maxWidth: '100%', padding: s.padding * k, textAlign: s.align,
           fontFamily: `"${s.fontFamily}",${FONT_FALLBACK}`, fontWeight: s.fontWeight, fontSize: s.fontSize * k, letterSpacing: s.letterSpacing * k, lineHeight: s.lineHeight,
@@ -234,6 +247,11 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
           outline: selected ? '1px solid rgba(255,255,255,.35)' : undefined,
         }}
       >
+        {artwork === 'equalizer' && <span aria-hidden className="soundcheck-bars">
+          {Array.from({ length: 21 }, (_, i) => (
+            <i key={i} style={{ height: (22 + 72 * Math.abs(Math.sin(i * 1.68 + elapsed * 6) * Math.cos(i * .2 - elapsed * 4))) + '%' }} />
+          ))}
+        </span>}
         <div ref={textRef} style={{ position: 'relative', isolation: 'isolate', opacity: s.opacity, filter: s.blur ? `blur(${s.blur * k}px)` : undefined }}>
           {drawn && marks()}
           {lines.map((ids, li) => {
@@ -244,8 +262,11 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
             return (
               <div key={li} style={{ display: 'flex', justifyContent: justify }}>
                 <div style={{ position: drawn ? undefined : 'relative', minWidth: 0 }}>
-                  <div style={{ display: 'flex', direction: rtl ? 'rtl' : undefined, justifyContent: rowJustify, alignItems: 'baseline', flexWrap: s.wrap ? 'wrap' : 'nowrap', columnGap: '0.26em', clipPath: sw?.textClip }}>
-                    {ids.map(word)}
+                  {/* Allow the browser to balance actual glyph widths when a cue wraps on a narrow frame. */}
+                  <div dir={rtl ? 'rtl' : undefined} style={balanced
+                    ? { textWrap: 'balance', clipPath: sw?.textClip }
+                    : { display: 'flex', justifyContent: rowJustify, alignItems: 'baseline', flexWrap: s.wrap ? 'wrap' : 'nowrap', columnGap: '0.26em', clipPath: sw?.textClip }}>
+                    {balanced ? ids.flatMap((id, i) => i ? [' ', word(id)] : [word(id)]) : ids.map(word)}
                   </div>
                   {sw?.bar && <span style={{ position: 'absolute', top: '4%', bottom: '4%', left: `${sw.bar.left}%`, width: `${sw.bar.width}%`, background: anim.accent }} />}
                 </div>

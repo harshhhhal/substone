@@ -1,39 +1,54 @@
 @import "tailwindcss";
 
-/* Neutral charcoal so footage keeps its colour. Yellow is reserved for the playhead and the one primary action. */
 @theme {
-  --color-ground: #0e0f11;
-  --color-panel: #151619;
-  --color-raised: #202226;
-  --color-hover: #2a2c31;
-  --color-line: #ffffff12;
-  --color-ink: #ededef;
-  --color-mute: #8d9098;
+  --color-ground: #fbfaf4;
+  --color-panel: #ffffff;
+  --color-raised: #f2f0e8;
+  --color-hover: #e5e2d9;
+  --color-line: #dedbd2;
+  --color-ink: #121316;
+  --color-mute: #605e6a;
   --color-cue: #ffd84d;
-  --color-pick: #a9c7ff;
-  --color-bad: #ff8585;
-  --font-sans: "Inter", "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, sans-serif;
+  --color-violet: #6b4cff;
+  --color-pick: #5936de;
+  --color-bad: #b32640;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, sans-serif;
 }
 
+/* Keep the canvas, timeline and navigation dark in either workspace. */
+:root[data-theme="dark"], .dark-surface, .media-preview {
+  color-scheme: dark;
+  --color-ground: #101014;
+  --color-panel: #19191f;
+  --color-raised: #282831;
+  --color-hover: #383742;
+  --color-line: #393842;
+  --color-ink: #fbfaf4;
+  --color-mute: #b4b2c0;
+  --color-pick: #bcaeff;
+  --color-bad: #ff8b9c;
+  color: var(--color-ink);
+}
 @layer base {
   html, body, #root { height: 100%; }
-  body { margin: 0; background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); font-size: 12.5px; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); font-size: 13px; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
   :focus-visible { outline: 2px solid var(--color-pick); outline-offset: 1px; }
   input, select, textarea { background: var(--color-raised); border: 1px solid transparent; border-radius: 7px; padding: 5px 9px; color: inherit; font: inherit; min-width: 0; }
   input:hover, select:hover, textarea:hover { border-color: var(--color-line); }
   select { cursor: pointer; }
   input[type="range"] { appearance: none; padding: 0; border: 0; background: transparent; height: 16px; cursor: pointer; }
   input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--color-hover); }
-  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: var(--color-ink); }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: var(--color-pick); }
   input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--color-hover); }
-  input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--color-ink); }
-  input[type="checkbox"] { accent-color: var(--color-cue); width: 14px; height: 14px; }
+  input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--color-pick); }
+  input[type="checkbox"] { accent-color: var(--color-pick); width: 14px; height: 14px; }
   input[type="color"] { padding: 0; border: 0; width: 26px; height: 26px; cursor: pointer; background: none; border-radius: 50%; }
   input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-  input[type="color"]::-webkit-color-swatch { border-radius: 50%; border: 1px solid #ffffff2e; }
+  input[type="color"]::-webkit-color-swatch { border-radius: 50%; border: 1px solid var(--color-line); }
   button { cursor: pointer; }
   button:disabled { cursor: default; opacity: .35; }
-  * { scrollbar-width: thin; scrollbar-color: var(--color-hover) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-mute) 52%, transparent) transparent; }
 }
 
 .checker { background: repeating-conic-gradient(#1a1b1f 0 25%, #16171a 0 50%) 0 0 / 28px 28px; }
@@ -41,3 +56,35 @@
 .card-cv { content-visibility: auto; contain-intrinsic-size: auto 116px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+.studio-button { border-radius: 999px; font-weight: 700; }
+.segmented {
+  --pad: 2px;
+  --segment: var(--color-violet);
+  --selected: white;
+  position: relative;
+  padding: var(--pad);
+  isolation: isolate;
+}
+.segmented::before {
+  content: '';
+  position: absolute;
+  left: var(--pad);
+  inset-block: var(--pad);
+  width: calc((100% - 2 * var(--pad)) / var(--items));
+  translate: calc(100% * var(--index)) 0;
+  background: var(--segment);
+  box-shadow: 0 1px 4px #12131620;
+  border-radius: 8px;
+  z-index: -1;
+}
+.segmented:not(:has([aria-pressed=true]))::before { display: none; }
+.segmented button { min-width: 0; }
+.segmented [aria-pressed=true] { color: var(--selected); }
+.text-cue { color: var(--color-pick); }
+input[role=switch]:checked { box-shadow: inset 0 0 0 1px #12131629; }
+input[type=range]::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--color-panel); }
+input[type=range]:hover::-webkit-slider-thumb { scale: 1.15; }
+dialog { border-radius: 22px; box-shadow: 0 20px 70px #0003; }
+dialog h2 { font-family: var(--font-display); }
+[role=status].fixed { background: #121316; color: white; border-radius: 24px; box-shadow: 0 5px 20px #0002; }
