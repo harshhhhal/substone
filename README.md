@@ -4,19 +4,49 @@ Substone turns speech into timed subtitles and animated captions on your compute
 
 Substone opens in your browser and processes your media locally with [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper). You don’t need an account or an API key. Once setup is complete and your chosen speech model has downloaded, you can work offline.
 
-[Install Substone](#install-substone) · [How to use Substone](#how-to-use-substone) · [Export options](#export-options) · [Troubleshooting](#troubleshooting)
+**[Download for Windows](https://github.com/harshhhhal/substone/archive/refs/heads/main.zip)** · [Installation](#install-substone) · [First project](#how-to-use-substone) · [Troubleshooting](#troubleshooting)
+
+## Choose a workflow
+
+| I want to… | Where to start | What to export |
+| --- | --- | --- |
+| Add subtitles to an interview | [Generate captions](#2-create-your-captions) and group them by sentence | SRT or VTT |
+| Make a short video with animated words | [Style the captions](#4-style-and-animate-the-captions) and preview the motion | MP4 with captions burned in |
+| Correct an existing subtitle file | [Import SRT or VTT](#2-create-your-captions) and adjust the timing | A new subtitle file |
+| Add captions in another video editor | Match the source resolution and frame rate | [Transparent overlay](#transparent-overlays) |
+
+**Reference** · [Speech models](#speech-models) · [Editing tools](#editing-tools) · [Keyboard shortcuts](#keyboard-shortcuts) · [Export options](#export-options) · [Local storage](#where-your-work-is-saved)
 
 ## Install Substone
 
 The Windows launcher supports **Windows 11, 64-bit**. You can transcribe on a CPU or use a compatible NVIDIA GPU to speed things up.
 
+### First launch
+
 1. [Download Substone as a ZIP](https://github.com/harshhhhal/substone/archive/refs/heads/main.zip) and extract it to a folder you can write to. If you already cloned the repository, open the cloned folder.
 2. Connect to the internet and double-click `start.bat`. Review any Windows installation prompts.
 3. Wait for Substone to open in your browser at [127.0.0.1:5173](http://127.0.0.1:5173). Keep the terminal window open while you work.
 
+<details>
+<summary>What the launcher installs and how to use Git instead</summary>
+
+If you prefer Git, open PowerShell in the folder where you keep your projects and run these commands.
+
+```powershell
+git clone https://github.com/harshhhhal/substone.git
+cd substone
+.\start.bat
+```
+
 The first launch can take a few minutes. The launcher uses Windows Package Manager to install missing tools, including Python 3.11, Node.js, FFmpeg, the Visual C++ runtime, and Chrome if needed. It accepts package and source agreements automatically. Some installations may require administrator approval.
 
-**Every time you return**, double-click `start.bat` in the same folder. To stop Substone, finish any running jobs, save your work, and press **Ctrl+C** in the terminal.
+The launcher prepares the Python environment and installs the web app dependencies. Speech models download separately when you first use them. No configuration file is required for the default setup.
+
+</details>
+
+### Start and stop
+
+Double-click `start.bat` in the same folder. To stop Substone, finish any running jobs, save your work, and press **Ctrl+C** in the terminal.
 
 ## How to use Substone
 
@@ -38,16 +68,20 @@ If your browser can’t play the original file, Substone creates a local preview
 Choose the starting point that matches your project.
 
 - **Generate captions from speech.** Leave **Language** on **Auto** or choose the spoken language. Set **Model** to **Automatic** and select **Transcribe**. Substone downloads the model on first use. When transcription finishes, review the result in the editor.
-- **Use an existing subtitle file.** Select **Go to editor**, open **Captions**, and choose **Import SRT or VTT**.
+- **Use an existing subtitle file.** Select **Go to editor**, open **Captions**, and choose **Import SRT or VTT**. If the project already has captions, Substone asks before replacing them. You can undo the import with **Ctrl+Z**.
 - **Write captions by hand.** Select **Go to editor**, move the playhead to where the first line should appear, and choose **Add caption at playhead** in **Captions**.
 
-For a quick first pass on a slower computer, try **Base** or **Small**. If the transcript needs too many corrections, try a larger model on a short clip before processing the full recording.
+Use the pulse icon in the header to follow downloads and transcription. You can switch pages inside Substone while a job runs. Keep the tab and terminal open until it finishes.
 
 ### 3. Fix the text and timing
 
 Play the recording and follow the transcript in **Captions**. Double-click a word to correct it. Check names, numbers, and phrases that are hard to hear.
 
 On the timeline, drag a caption block to move the whole line earlier or later. Drag either edge to change when it appears or disappears. Replay the section to check that each line stays visible long enough to read.
+
+If the lines feel too long, open **Captions → Grouping**. Try **Sentence** for an interview or **Three words** for short, animated phrases. Check a fast section and a slow section before settling on a word count.
+
+> **Tip:** Regroup before styling. **Regroup captions** moves words between captions and resets individual caption styles. **Apply timing only** keeps the current word groups.
 
 ### 4. Style and animate the captions
 
@@ -63,6 +97,64 @@ For a video you can share right away, select **Export**, choose **Video** and **
 
 Select **Add to render queue**. Keep the browser tab and terminal open until the render finishes, then choose **Download video** under **Queue and history**.
 
+## Speech models
+
+Start with **Automatic** to let Substone recommend a model based on your hardware. If you want to choose one yourself, try a short clip with the same speakers and background noise as your full recording.
+
+| Model | Approximate download | When to try it |
+| --- | ---: | --- |
+| Tiny | 75 MB | Check a recording quickly on a slower computer |
+| Base | 145 MB | Make a first draft on a CPU |
+| Small | 485 MB | Balance speed and accuracy on a CPU |
+| Medium | 1.5 GB | Try a more detailed transcript if Small misses words |
+| Large | 3.1 GB | Prioritize accuracy when you have more time and memory |
+
+Open **Settings → System** to see the recommended model, available GPU memory, and which device handled the last transcription. Under **New projects**, you can set the default language, model, and device for future recordings.
+
+### Prepare for offline editing
+
+While connected to the internet, transcribe a short clip with the model you plan to use. You can also download models ahead of time from PowerShell in the Substone folder after setup.
+
+```powershell
+.\backend\download_models.bat small medium
+```
+
+This downloads both models. Omit either name if you need only one. When you go offline, select a model you already downloaded.
+
+## Editing tools
+
+### Text and timing
+
+| Task | How to do it |
+| --- | --- |
+| Correct a recurring name | Open **Captions → Search and replace**, enter both spellings, check the match count, then choose **Replace all**. |
+| Split a long caption | Select the first word of the new line and choose **Split before selected word**. |
+| Join two short captions | Select the earlier caption and choose **Merge with next**. |
+| Set precise timing | Edit **Start time** and **End time** on the caption. Select a word to adjust its own timing. |
+| Control reading speed | In **Grouping**, adjust characters per line, minimum and maximum duration, and the gap between captions. |
+
+### Appearance and motion
+
+- **Readability.** In the properties panel, adjust the font, text color, and outline. Preview both light and dark scenes to make sure the words stay visible.
+- **Emphasis.** Use **Spoken** for the word currently being said and **Keyword** for a word you want to stand out. Select words and choose **Selected words** in the motion preview to animate just those words.
+- **Placement.** Enable **Settings → Show safe area in preview** to check how close captions sit to the edges of the frame.
+- **Custom fonts.** Use **Import TTF or OTF** to try a font in the editor. Install the same font in Windows before rendering so the exported video can use it.
+
+### Keyboard shortcuts
+
+Click outside a text field before using playback or selection shortcuts.
+
+| Action | Shortcut |
+| --- | --- |
+| Play or pause | `Space` |
+| Move one second backward or forward | `←` or `→` |
+| Move five seconds backward or forward | `Shift+←` or `Shift+→` |
+| Jump to the start or end | `Home` or `End` |
+| Save | `Ctrl+S` |
+| Undo or redo | `Ctrl+Z` or `Ctrl+Y` |
+| Delete selected captions | `Delete` |
+| Cancel a preview or clear the selection | `Esc` |
+
 ## Export options
 
 | What you want | What to choose |
@@ -74,11 +166,38 @@ Select **Add to render queue**. Keep the browser tab and terminal open until the
 
 Subtitle files download immediately without rendering a video. To preserve motion effects, export a video or transparent overlay. See the [rendering guide](docs/RENDERING.md) for format and codec details.
 
+### Video settings
+
+For a first export, try **MP4** with **H.264**. Keep **Burn captions into the video** enabled if you want the words to appear permanently. Turning it off produces a video without the caption layer.
+
+| Setting | Available choices |
+| --- | --- |
+| Format and codec | MP4 or MOV with H.264 or H.265, WebM with VP9 |
+| Resolution | Original, 720p, 1080p, 4K, or custom width and height |
+| Frame rate | Original, 24, 25, 30, 50, or 60 fps |
+
+Resolution presets use the shorter side of the frame. For example, 1080p gives a 9:16 portrait video a frame size of 1080 × 1920. A custom size fits the source inside the chosen canvas.
+
+### Transparent overlays
+
+1. In **Export**, set **Output** to **Transparent overlay**.
+2. Choose **MOV** with ProRes 4444 or **WebM** with VP9, depending on which transparency format your video editor supports.
+3. Match the source resolution and frame rate, then select **Add to render queue**.
+4. Download the overlay and place it on a track above your original video. Align both clips at the start. The overlay contains only animated captions, so keep the original audio track.
+
 ## Where your work is saved
 
-Substone stores projects and media locally in your browser and in `backend/data/`. Downloaded speech models live in `backend/models/`, and rendered files go to `backend/exports/`.
+Enable **Settings → Autosave** to save edits as you work. To resume, reopen Substone and choose **Continue editing** or find the project by name on the dashboard.
 
-Custom fonts and presets live only in your browser. Use the same browser profile when you return, and avoid clearing its site data if you want to keep them. Before deleting the Substone folder, back up your project data and save a copy of any finished exports elsewhere.
+| Content | Location |
+| --- | --- |
+| Projects and imported media | Browser storage and `backend/data/` |
+| Custom fonts and presets | Current browser profile |
+| Downloaded speech models | `backend/models/` |
+| Rendered files | A separate job folder under `backend/exports/` |
+| Diagnostic log | `backend/logs/backend.log` |
+
+Use the same browser profile when you return, and avoid clearing its site data if you want to keep them. Before deleting the Substone folder, back up your project data and save a copy of any finished exports elsewhere.
 
 ## Troubleshooting
 
@@ -87,10 +206,25 @@ Custom fonts and presets live only in your browser. Use the same browser profile
 | The browser didn’t open | Check the launcher window for errors. If it says Substone is ready, open [the local app](http://127.0.0.1:5173). |
 | A model download stopped | Reconnect to the internet and select the same model to resume the download. |
 | Transcription seems stuck | Open the pulse icon in the header to check download and transcription progress. |
+| The properties panel is missing | Select **Show properties** near **Export**. The panel hides automatically on narrower windows. |
+| Rendering takes longer than playback | Video encoding uses the CPU. Try 720p for a draft before rendering the final version at full resolution. |
 | The editor feels cramped | Maximize the browser window. The editor needs at least 900 pixels of width. |
 | The GPU isn’t being used | Open **Settings** to see which device Substone detected. Run `backend\diagnose.bat` for more detail. |
 
 For installation errors, run `start.bat --check` from a terminal in the project folder to check dependencies without installing anything. See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for more help.
+
+<details>
+<summary>Launcher commands for setup and diagnostics</summary>
+
+Run these commands individually from PowerShell in the Substone folder.
+
+| Command | Purpose |
+| --- | --- |
+| `.\start.bat --check` | Check the current installation without changing it |
+| `.\start.bat --setup-only` | Install and verify dependencies without starting the app |
+| `.\start.bat --no-browser` | Start the services without opening a browser tab |
+
+</details>
 
 ## Development
 
