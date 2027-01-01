@@ -27,7 +27,7 @@ The Windows launcher supports **Windows 11, 64-bit**. You can transcribe on a CP
 
 The small online installer downloads the latest published Substone version. No extraction is needed.
 
-1. Open [GitHub Releases](https://github.com/harshhhhal/substone/releases) and look under **Assets** for `Substone-Setup.exe` or the unsigned preview `Substone-Setup-UNSIGNED.exe`. If neither is available yet, choose npm or the source ZIP below.
+1. [Download Substone-Setup.exe](https://github.com/harshhhhal/substone/releases/download/windows-installer/Substone-Setup.exe). This preview is **unsigned**. If Windows blocks it, stop and keep protection enabled. [Release notes and checksum](https://github.com/harshhhhal/substone/releases/tag/windows-installer).
 2. Close Substone, double-click the installer and press **Enter** to continue. Setup uses Windows Package Manager to install Node.js LTS if needed, then installs Substone from npm and GitHub.
 3. Wait for the browser to open. Next time, use the **Substone** shortcut on your Desktop or Start menu. You can delete the downloaded installer afterward.
 

@@ -55,4 +55,4 @@ For signed builds use a clean reviewed commit, Windows SDK SignTool, a trusted c
 
 Test the download on a clean Windows 11 machine with Smart App Control on. Verify any signatures, check first setup, shortcuts, updates, transcription and export. If a component is blocked, investigate before release.
 
-Upload the tested EXE and matching .sha256 from dist/windows to a GitHub release tagged `windows-installer`. Use `Substone-Setup.exe` for a signed build or `Substone-Setup-UNSIGNED.exe` for the preview. Replace those assets only when changing the installer itself.
+The public release tagged `windows-installer` uses `Substone-Setup.exe` and `Substone-Setup.exe.sha256`. The preview workflow keeps the unsigned suffix on local builds but removes it for the download and writes a matching checksum. Keep the unsigned warning on the release and website until a signed build has been verified. Replace the assets only when changing the installer itself.
