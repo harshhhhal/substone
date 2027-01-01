@@ -1,6 +1,6 @@
 import { useTheme } from '../components/ThemeButton';
 import { useEffect, useState } from 'react';
-import { Cpu, Keyboard, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, Cpu, Keyboard, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { backend, type SystemStatus } from '../services/api';
 import { Spinner } from '../components/Activity';
 import { useApp } from '../store/app';
@@ -105,6 +105,13 @@ export function Settings() {
           <dl className="mt-2 divide-y divide-line">{KEYS.map(([k, v]) => <div key={k} className="flex justify-between py-1.5"><dt><kbd className="rounded-md bg-raised px-1.5 py-0.5 font-sans">{k}</kbd></dt><dd className="text-mute">{v}</dd></div>)}</dl>
         </section>
       </div>
+      <footer className="flex items-center justify-center gap-1 py-5 text-xs text-mute">
+        Built by
+        <a href="https://harshhhhal.vercel.app/" target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-0.5 font-semibold hover:text-pick hover:underline">
+          harshhhhal <ArrowUpRight size={13} aria-hidden />
+        </a>
+      </footer>
     </Shell>
   );
 }
