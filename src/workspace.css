@@ -7,7 +7,8 @@
   background: color-mix(in srgb, var(--color-ground) 95%, var(--color-ink));
 }
 .studio-editor > .studio-bar { border-radius: 18px; min-height: 48px; }
-.project-link { font: 600 12px var(--font-display); }
+.studio-bar .nav-home:is([aria-current], :hover) { background: var(--color-cue); color: #121316; }
+.studio-bar nav :focus-visible { outline: 2px solid var(--color-cue); outline-offset: 2px; }
 .studio-bar [aria-label="Project name"] { font-size: 14px; }
 .studio-bar [aria-label="Project name"]:hover { border-color: #ffffff55; }
 .editor-body { gap: var(--gutter); }
@@ -166,7 +167,6 @@ dialog[open] input { padding: 12px 14px; border-radius: 12px; }
   .studio-editor .studio-bar { gap: 4px; }
   .studio-editor input[aria-label="Project name"] { width: 145px; }
   .editor-body [aria-label=Library], .editor-body [aria-label=Properties] { width: 265px; }
-  .project-link { font-size: 11px; }
 }
 @media (max-width: 480px) {
   .export-preview .card-heading { padding: 12px; gap: 6px; }

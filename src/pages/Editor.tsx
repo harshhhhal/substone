@@ -60,7 +60,6 @@ export function Editor() {
     <div className="studio-editor flex h-full min-w-[760px] flex-col">
       <header className="studio-bar dark-surface flex h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
         <Navigation />
-        <a href="#/" aria-label="All projects" title="All projects" className="project-link flex h-8 items-center gap-1.5 rounded-lg px-2"><img src="/logo.svg" alt="" width="26" height="26" />Projects</a>
         <Film size={15} className="ml-1 text-mute" />
         <input aria-label="Project name" className="w-52 min-w-0 !bg-transparent font-semibold lg:w-64" key={project.id} defaultValue={project.name} onBlur={(e) => { const name = e.target.value.trim(); if (name) patch({ name }); else e.target.value = project.name; }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         <span className={`text-[11px] ${saveState === 'error' ? 'text-bad' : 'text-mute'}`} data-testid="save-state">{saveState === 'saving' ? <Spinner size={13} /> : saveState === 'saved' ? <Check size={13} /> : null}{{ saved: 'Saved', unsaved: 'Unsaved', saving: 'Saving…', error: 'Not saved' }[saveState]}</span>

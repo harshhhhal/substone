@@ -5,7 +5,7 @@ import type { AnimationLevel, AnimationPreset, CaptionStyle } from '../../types'
 import { useEditor, focusCaption, styleOf } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
 import { CATEGORIES } from '../../lib/animation';
-import { byMotion, TEMPLATES, TEMPLATE_CATEGORIES } from '../../lib/templates';
+import { byMotion, templateMotion, TEMPLATES, TEMPLATE_CATEGORIES } from '../../lib/templates';
 import { BUILT_IN_STYLES } from '../../lib/styles';
 import { withStyle } from '../../lib/apply';
 import { uid, shortTime } from '../../lib/util';
@@ -168,7 +168,12 @@ export function MotionLibrary() {
         <div className="grid grid-cols-2 gap-2.5">
           {list.map((a) => (
             <Card key={a.id} testid="anim-card" title={a.name} badge={LEVEL[a.level]} active={audition ? audition.id === a.id : current === a.id} onTry={() => tryOn('animation', a.id)}
-              thumb={(play) => <Thumb style={styleFor(a)} anim={a} text="Make it move" play={play} />}
+              thumb={(play) => {
+                const example = a.builtIn && TEMPLATES.find(t => t.animationId === a.id && !t.style.artwork && templateMotion(t.style, a) === a);
+                return example
+                  ? <Thumb style={example.style} anim={a} text={example.sample} play={play} />
+                  : <Thumb style={styleFor(a)} anim={a} text="Make it move" play={play} />;
+              }}
               tools={<>
                 <IconButton icon="copy" size={13} label={`Duplicate ${a.name}`} onClick={() => { saveAnimation({ ...a, id: uid('anim'), name: `${a.name} copy` }); setCat('Yours'); }} />
                 {!a.builtIn && <IconButton icon="trash" size={13} label={`Delete ${a.name}`} onClick={() => confirm(`Delete “${a.name}”? Captions using it will show no motion.`) && removeMotion(a.id)} />}

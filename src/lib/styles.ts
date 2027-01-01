@@ -5,8 +5,26 @@ export const styleOf = (styles: CaptionStyle[], c?: Caption): CaptionStyle => {
   return c?.styleOverride ? { ...base, ...c.styleOverride } : base;
 };
 
-export const BUILT_IN_FONTS = ['Montserrat', 'Inter', 'Poppins', 'Anton', 'Bebas Neue', 'IBM Plex Sans', 'DM Sans', 'Space Grotesk', 'Archivo Black', 'Unbounded', 'Instrument Serif', 'Caveat', 'Permanent Marker', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans Tamil', 'Noto Sans Telugu'];
+export const BUILT_IN_FONTS = ['Montserrat', 'Inter', 'Poppins', 'Anton', 'Bebas Neue', 'IBM Plex Sans', 'DM Sans', 'Space Grotesk', 'Archivo Black', 'Unbounded', 'Instrument Serif', 'Caveat', 'Permanent Marker',
+  'Playfair Display', 'Cormorant Garamond', 'Abril Fatface', 'Roboto Condensed', 'Great Vibes', 'Space Mono', 'Lora', 'Open Sans',
+  'Raleway', 'Nunito', 'Quicksand', 'Libre Baskerville', 'Barlow Condensed', 'Lilita One', 'Press Start 2P', 'Bodoni Moda',
+  'Khand', 'Tiro Devanagari Marathi', 'Kalam', 'Baloo 2',
+  'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans Tamil', 'Noto Sans Telugu'];
 export const FONT_FALLBACK = '"Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Telugu",sans-serif';
+
+// Pick a matching Devanagari face before a Latin family with incidental script coverage.
+const devanagari = new Map<string, string>();
+for (const [face, families] of Object.entries({
+  'Tiro Devanagari Marathi': ['Instrument Serif', 'Playfair Display', 'Bodoni Moda', 'Cormorant Garamond', 'Abril Fatface', 'Lora', 'Libre Baskerville'],
+  Khand: ['Bebas Neue', 'Anton', 'Barlow Condensed', 'Roboto Condensed'],
+  Kalam: ['Great Vibes', 'Caveat', 'Permanent Marker'],
+  'Baloo 2': ['Lilita One', 'Quicksand', 'Nunito', 'Archivo Black'],
+})) for (const family of families) devanagari.set(family, face);
+
+export function captionFont(family: string, text = '') {
+  const match = /[\u0900-\u097f]/.test(text) && devanagari.get(family);
+  return (match ? `"${match}",` : '') + `"${family}",${FONT_FALLBACK}`;
+}
 
 const base: CaptionStyle = {
   id: 'bold_white', name: 'Bold White', fontFamily: 'Montserrat', fontWeight: 800, fontSize: 72, letterSpacing: 0, lineHeight: 1.2,

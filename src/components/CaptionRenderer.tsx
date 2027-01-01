@@ -5,7 +5,8 @@ import type { AnimationPreset, Caption, CaptionStyle } from '../types';
 import { applyExit, DRAWN, ease, emphasize, entranceFrame, isJoinedScript, rest, sweep, UNIT_EXITS, type Accent, type Frame } from '../lib/animation';
 import { captionRows } from '../lib/captions';
 import { keywordIds } from '../lib/keywords';
-import { FONT_FALLBACK } from '../lib/styles';
+import { captionFont } from '../lib/styles';
+import { templateMotion } from '../lib/templates';
 import { clamp } from '../lib/util';
 
 export const rgba = (hex: string, a: number) => {
@@ -15,8 +16,8 @@ export const rgba = (hex: string, a: number) => {
 
 const css = (f: Frame, k: number): CSSProperties => ({
   opacity: f.opacity,
-  transform: f.x || f.y || f.scale !== 1 || f.sx !== 1 || f.sy !== 1 || f.rotate || f.flip
-    ? `translate(${f.x * k}px,${f.y * k}px) rotate(${f.rotate}deg) perspective(${600 * k}px) rotateX(${f.flip}deg) scale(${f.scale * f.sx},${f.scale * f.sy})` : undefined,
+  transform: f.x || f.y || f.scale !== 1 || f.sx !== 1 || f.sy !== 1 || f.rotate || f.flip || f.hinge || f.shear
+    ? `translate(${f.x * k}px,${f.y * k}px) rotate(${f.rotate}deg) perspective(${600 * k}px) rotateX(${f.flip}deg) rotateY(${f.hinge ?? 0}deg) skewX(${f.shear ?? 0}deg) scale(${f.scale * f.sx},${f.scale * f.sy})` : undefined,
   transformOrigin: f.origin,
   filter: f.blur > 0.05 ? `blur(${f.blur * k}px)` : undefined,
   clipPath: f.clip,
@@ -56,7 +57,7 @@ const segmenter = new Intl.Segmenter();
 
 export const CaptionView = memo(function CaptionView({ caption, style: s, animations, time, k, maxChars, selected, onPointerDown }: RenderProps) {
   const find = (id?: string) => id ? animations.find(a => a.id === id) : undefined;
-  const preset = find(caption.animationId) ?? find('clean') ?? animations[0];
+  const preset = templateMotion(s, find(caption.animationId) ?? find('clean') ?? animations[0]);
   const keys = keywordIds(caption, s);
   const rows = captionRows(caption, s, keys, maxChars, time);
   const balanced = s.layout === 'subtitle' && s.wrap;
@@ -79,9 +80,13 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     return { glyphs, offsets, count };
   }, [caption.words]);
   const duration = caption.end - caption.start;
-  const units = preset.entrance === 'Sweep Bar' ? lines.length : preset.timing === 'spoken' || preset.level === 'caption'
+  const lineSweep = preset.entrance === 'Sweep Bar' && preset.timing !== 'spoken';
+  const units = lineSweep ? lines.length : preset.timing === 'spoken' || preset.level === 'caption'
     ? 1 : preset.level === 'character' ? count : n;
+  const lastStart = caption.words.at(-1)?.start ?? caption.start;
   const anim = fitMotion(preset, duration, units);
+  const blockMotion = anim.timing === 'spoken' && anim.exit !== 'None'
+    ? { ...anim, exitDuration: Math.min(anim.exitDuration, (caption.end - lastStart) * .24) } : anim;
   const motionFor = (i: number) => {
     const w = caption.words[i];
     const override = find(w.animationId);
@@ -93,6 +98,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     return fitMotion(a, length, units);
   };
   const elapsed = Math.max(0, time - caption.start);
+  const betweenWords = !caption.words.some(w => w.start <= time && time < w.end);
   const progress = clamp(elapsed / Math.max(0.01, caption.end - caption.start), 0, 1);
 
   const textRef = useRef<HTMLDivElement>(null);
@@ -109,8 +115,12 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
   }, [layoutKey]);
 
   const blockFrame = anim.level === 'caption' ? entranceFrame(anim, time, caption.start) : rest();
-  const block = UNIT_EXITS.includes(anim.exit) ? blockFrame : applyExit(anim, blockFrame, time, caption.end);
+  const block = UNIT_EXITS.includes(anim.exit) ? blockFrame : applyExit(blockMotion, blockFrame, time, caption.end);
+  const ink = s.finishColor ?? '#ffd84d';
   const shadows = [
+    s.finish === 'relief' && extrusion(9, k, ink),
+    s.finish === 'press' && `-.045em 0 0 ${ink}, .045em .02em 0 ${s.strokeColor}`,
+    s.finish === 'speed' && [-3, -6, -9, -12].map(x => `${x * k}px ${-x * k}px 0 ${ink}`).join(','),
     s.shadow && `${s.shadowX * k}px ${s.shadowY * k}px ${s.shadowBlur * k}px ${s.shadowColor}`,
     s.glow && `0 0 ${s.glowBlur * k}px ${s.glowColor}`,
     s.glow && `0 0 ${s.glowBlur * 2 * k}px ${s.glowColor}`,
@@ -123,14 +133,15 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const startAt = a.timing === 'spoken' ? w.start : caption.start + (a.level === 'character' ? offsets[i] : i) * a.stagger;
     const joined = isJoinedScript(w.text);
     const split = !joined && (a.level === 'character' || a.emphasis === 'Wave' || a.exit === 'Letter Fall');
+    const face = isKey && kw.font ? kw.font : s.fontFamily;
     const unit = { i, n, keyword: isKey };
     const override = !!find(w.animationId);
-    const wordSweep = override && a.entrance === 'Sweep Bar' ? sweep(a, time, startAt) : null;
+    const wordSweep = (override || !lineSweep) && a.entrance === 'Sweep Bar' ? sweep(a, time, startAt) : null;
     let frame = a.level === 'word' || (a.level === 'character' && !split) || (override && a.level === 'caption')
       ? entranceFrame(a, time, startAt, unit) : rest();
     if ((!split && UNIT_EXITS.includes(a.exit)) || (override && !UNIT_EXITS.includes(a.exit))) frame = applyExit(a, frame, time, caption.end, unit);
     const isTarget = a.target === 'keyword' ? isKey : true;
-    const accent: Accent = emphasize(a, frame, time, w.start, w.end, isTarget);
+    const accent: Accent = emphasize(a, frame, time, w.start, w.end, isTarget && !(betweenWords && a.emphasis === 'Viewfinder'));
     const on = time >= w.start && time < w.end;
 
     let color = s.highlightActive ? (on ? s.activeColor : s.inactiveColor) : s.color;
@@ -152,6 +163,13 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
         const env = Math.sin(Math.PI * clamp((time - w.start) / Math.max(0.1, w.end - w.start), 0, 1));
         lf.y += Math.sin((time - w.start) * 14 - j * 0.8) * 16 * a.intensity * env;
       }
+      if (a.entrance === 'Split Flap') return (
+        <span key={j} className="split-flap" style={css(lf, k)}>
+          <span style={{ visibility: 'hidden' }}>{ch}</span>
+          <span>{lf.glyph ?? ch}</span>
+          <span aria-hidden style={{ transform: `perspective(5em) rotateX(${lf.flap ?? 0}deg)` }}>{ch}</span>
+        </span>
+      );
       return (
         <span key={j} style={{ display: 'inline-block', position: 'relative', clipPath: lf.mask }}>
           <span style={{ display: 'inline-block', position: 'relative', ...css(lf, k) }}>
@@ -165,24 +183,30 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const content: ReactNode = split ? letterNodes() : (frame.glyph && !joined ? w.text.replace(/./g, frame.glyph) : w.text);
     const layer = (l: NonNullable<Frame['layers']>[number], j: number) => (
       <span key={j} aria-hidden style={{ position: 'absolute', inset: 0, textAlign: 'center', opacity: l.opacity, clipPath: l.clip, transform: `translate(${l.x * k}px,${l.y * k}px)`, zIndex: l.front ? 1 : -1,
-        color: l.outline ? 'transparent' : l.color ?? color, WebkitTextStroke: l.outline ? `${Math.max(1, 2.5 * k)}px ${l.outline}` : undefined, textShadow: 'none', mixBlendMode: l.color ? 'screen' : undefined }}>{w.text}</span>
+        color: l.outline ? 'transparent' : l.color ?? color, WebkitTextStroke: l.outline ? `${Math.max(1, 2.5 * k)}px ${l.outline}` : undefined, textShadow: 'none', mixBlendMode: l.color && !l.front ? 'screen' : undefined }}>{w.text}</span>
     );
 
     return (
       <span key={w.id} data-word={w.id} data-contrast={contrast || undefined} data-key={isKey || undefined} ref={(el) => { if (el) wordRefs.current.set(w.id, el); else wordRefs.current.delete(w.id); }}
         style={{ display: 'inline-block', position: 'relative', whiteSpace: 'pre', flexShrink: 0, clipPath: frame.mask, textTransform: textCase,
-          fontFamily: isKey && kw.font ? `"${kw.font}",${FONT_FALLBACK}` : undefined, fontWeight: isKey ? kw.weight : undefined,
+          fontFamily: joined || face !== s.fontFamily ? captionFont(face, w.text) : undefined, fontWeight: isKey ? kw.weight : undefined,
+          letterSpacing: joined ? 'normal' : isKey && kw.letterSpacing !== undefined ? kw.letterSpacing * k : undefined,
+          lineHeight: joined ? Math.max(1.38, s.lineHeight) : undefined,
           gridRow: numbered && i === 0 ? `1 / span ${lines.length}` : undefined,
           WebkitTextStroke: isKey && kw.strokeWidth !== undefined ? `${kw.strokeWidth * 2 * k}px ${kw.strokeColor ?? s.strokeColor}` : undefined,
           fontStyle: (isKey ? kw.italic ?? s.italic : s.italic) ? 'italic' : undefined, fontSize: isKey && kw.scale ? `${kw.scale}em` : undefined,
-          margin: a.emphasis === 'Keyword Swell' && isKey ? `0 ${0.12 * a.intensity}em` : undefined,
+          margin: a.emphasis === 'Keyword Swell' && isKey ? `0 ${0.12 * a.intensity}em`
+            : isKey && kw.plate ? '0 .11em' : undefined,
           rotate: s.tilt ? `${(i % 2 ? 1 : -1) * s.tilt}deg` : undefined }}>
         {wordSweep?.bar && <span aria-hidden style={{ position: 'absolute', top: '4%', bottom: '4%', left: wordSweep.bar.left + '%', width: wordSweep.bar.width + '%', background: a.accent }} />}
         <span data-motion style={{ display: 'inline-block', position: 'relative', color, textShadow: depth ? [depth, shadows].filter(Boolean).join(',') : undefined, ...css(frame, k), clipPath: wordSweep?.textClip ?? frame.clip }}>
           {accent.box && <span style={{ position: 'absolute', inset: '0 -0.14em', background: accent.box, borderRadius: 8 * k, zIndex: -1 }} />}
           {isKey && kw.plate && <span style={{ position: 'absolute', inset: '0 -0.14em', background: kw.plate, borderRadius: 6 * k, zIndex: -1 }} />}
+          {a.emphasis === 'Viewfinder' && isTarget && on && <span aria-hidden className="focus-corners"
+            style={{ color: a.accent, transform: `scale(${1 + .18 * (1 - ease('back', clamp((time - w.start) / .14, 0, 1)))})` }} />}
           {frame.layers?.map(layer)}
-          <span style={frame.ghost ? { visibility: 'hidden' } : accent.outline ? { color: 'transparent', textShadow: 'none', WebkitTextStroke: `${Math.max(1, 2.5 * k)}px ${s.color}` } : undefined}>{content}</span>
+          <span style={frame.ghost ? { visibility: 'hidden' } : accent.outline ? { color: 'transparent', textShadow: 'none', WebkitTextStroke: `${Math.max(1, 2.5 * k)}px ${s.color}` }
+            : isKey && kw.plate ? { textShadow: 'none' } : undefined}>{content}</span>
           {accent.fill !== undefined && accent.fill > 0 && (
             <span aria-hidden style={{ position: 'absolute', inset: 0, color: accent.color, clipPath: `inset(-20% ${(1 - accent.fill) * 100}% -20% -5%)`, textShadow: 'none' }}>{w.text}</span>
           )}
@@ -279,6 +303,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
       <div
         data-caption={caption.id}
         data-art={artwork}
+        data-finish={s.finish}
         onPointerDown={onPointerDown}
         style={{
           ...(artwork ? {
@@ -288,7 +313,10 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
           } : {}),
           ...css(block, k), pointerEvents: onPointerDown ? 'auto' : 'none', cursor: onPointerDown ? 'move' : undefined, isolation: 'isolate',
           flexShrink: 0, minWidth: 'min-content', maxWidth: '100%', width: spread ? '100%' : undefined, padding: s.padding * k, textAlign: s.align,
-          fontFamily: `"${s.fontFamily}",${FONT_FALLBACK}`, fontWeight: s.fontWeight, fontSize: s.fontSize * k, letterSpacing: s.letterSpacing * k, lineHeight: s.lineHeight,
+          fontFamily: captionFont(s.fontFamily), fontWeight: s.fontWeight, fontSize: s.fontSize * k, letterSpacing: s.letterSpacing * k, lineHeight: s.lineHeight,
+          borderBlock: s.finish === 'rules' ? `.032em solid ${ink}` : undefined,
+          borderInlineStart: s.finish === 'margin' ? `.095em solid ${ink}` : undefined,
+          boxShadow: s.finish === 'plinth' ? `.08em .1em 0 ${ink}` : undefined,
           textTransform: s.textCase, textShadow: shadows || undefined,
           WebkitTextStroke: s.strokeWidth ? `${s.strokeWidth * 2 * k}px ${s.strokeColor}` : undefined, paintOrder: 'stroke fill',
           background: s.background ? rgba(s.backgroundColor, s.backgroundOpacity) : undefined, borderRadius: s.backgroundRadius * k,
@@ -305,7 +333,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
           {drawn && marks()}
           {numbered && word(0)}
           {lines.map((ids, li) => {
-            const sw = anim.entrance === 'Sweep Bar' ? sweep(anim, time, caption.start + li * anim.stagger) : null;
+            const sw = lineSweep ? sweep(anim, time, caption.start + li * anim.stagger) : null;
             // Urdu, Arabic and Hebrew read right to left, so the words of a line are laid out that way.
             const rtl = ids.some((i) => /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(caption.words[i].text));
             const rowJustify = rtl && s.align !== 'center' ? (s.align === 'left' ? 'flex-end' : 'flex-start') : justify;

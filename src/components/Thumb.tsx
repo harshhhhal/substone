@@ -45,7 +45,7 @@ export const Thumb = memo(function Thumb({ style, anim, text, play, className = 
       {size.w > 0 && <CaptionView
         caption={caption}
         style={{ ...style, x: 50, y, anchor: subtitle ? style.anchor : 'middle', width: style.artwork || subtitle ? 89 : 96, height: 0, safeMargin: 4, padding: style.artwork ? style.padding : Math.min(style.padding, 12), fontSize: Math.min(style.fontSize, 92) }}
-        animations={[running ? anim : { ...anim, entrance: 'None', exit: 'None' }, ...animations]} time={time} k={k} maxChars={subtitle ? 32 : 14} />}
+        animations={[running ? anim : { ...anim, entrance: anim.entrance === 'Split Flap' ? 'Split Flap' : 'None', exit: 'None' }, ...animations]} time={time} k={k} maxChars={subtitle ? 32 : 14} />}
     </div>
   );
 });

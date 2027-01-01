@@ -3,6 +3,7 @@ import type { AnimationPreset, CaptionStyle, KeywordStyle } from '../../types';
 import { useEditor, focusCaption, styleOf } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
 import { BUILT_IN_ANIMATIONS, EASINGS, EMPHASES, ENTRANCES, EXITS } from '../../lib/animation';
+import { templateMotion } from '../../lib/templates';
 import { BUILT_IN_FONTS } from '../../lib/styles';
 import { uid } from '../../lib/util';
 import { Thumb } from '../Thumb';
@@ -81,6 +82,9 @@ function Design() {
     <Disclosure title="Typography">
       <Select label="Weight" value={s.fontWeight} onChange={(v) => set({ fontWeight: v })} options={[[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]} />
       {num('Letter spacing', 'letterSpacing', -5, 30, 0.5)}{num('Line spacing', 'lineHeight', 0.8, 2.4, 0.05)}{num('Maximum lines', 'maxLines', 1, 5)}
+      <Select label="Print effect" value={s.finish ?? ''} options={[['', 'None'], ['relief', 'Raised type'], ['press', 'Offset ink'], ['speed', 'Speed lines'], ['rules', 'Fine rules'], ['margin', 'Margin line'], ['plinth', 'Hard shadow']]}
+        onChange={v => set({ finish: v || undefined })} />
+      {s.finish && <Color label="Effect colour" value={s.finishColor ?? '#ffd84d'} onChange={finishColor => set({ finishColor })} />}
       {toggle('Wrap text', 'wrap')}
       {toggle('Italic', 'italic')}
       <Select label="Layout" value={s.layout ?? 'lines'} options={[
@@ -98,6 +102,8 @@ function Design() {
         onChange={v => setKw({ endingWords: v < 0 ? undefined : v })} />}
       <Select label="Font" value={kw.font ?? ''} options={[['', 'Same as text'], ...all.map((f): [string, string] => [f, f])]} onChange={(font) => setKw({ font: font || undefined })} />
       <Slider label="Keyword size" value={kw.scale ?? 1} min={0.6} max={2.6} step={0.05} onChange={(scale) => setKw({ scale })} />
+      <Toggle label="Separate spacing" value={kw.letterSpacing !== undefined} onChange={on => setKw({ letterSpacing: on ? s.letterSpacing : undefined })} />
+      {kw.letterSpacing !== undefined && <Slider label="Keyword spacing" value={kw.letterSpacing} min={-5} max={30} step={.5} onChange={letterSpacing => setKw({ letterSpacing })} />}
       <Select label="Keyword weight" value={kw.weight ?? 0} options={[[0, 'Same as text'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]}
         onChange={weight => setKw({ weight: weight || undefined })} />
       <Select label="Keyword case" value={kw.textCase ?? 'inherit'} options={[['inherit', 'Same as text'], ['none', 'As typed'], ['uppercase', 'Uppercase'], ['lowercase', 'Lowercase']]}
@@ -168,8 +174,8 @@ function Motion({ onBrowse }: { onBrowse: () => void }) {
   const animations = useAnimations(project.motionPresets);
   const caption = focusCaption(project, selected, time);
   if (!caption) return <p className="px-4 text-mute">Add a caption to edit its motion.</p>;
-  const a = findAnimation(animations, caption.animationId);
   const style = styleOf(project.styles, caption);
+  const a = templateMotion(style, findAnimation(animations, caption.animationId));
   const targets = selected.length ? selected : project.captions.filter((c) => c.animationId === caption.animationId).map((c) => c.id);
 
   // A selection gets its own editable copy if anyone else uses this motion.

@@ -152,3 +152,24 @@
 [data-art=wristband]::after { left: auto; right: 0; }
 [data-art=orbit]::before { inset: -.18em -.25em; border: .028em solid #ffd8fe; border-radius: 50%; rotate: -8deg; }
 [data-art=orbit]::after { top: .04em; right: 8%; width: .65em; height: .65em; background: white; rotate: var(--turn); clip-path: polygon(50% 0,61% 38%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 38%); }
+.split-flap {
+  display: inline-block;
+  position: relative;
+  padding: 0 .045em;
+  margin: 0 .025em;
+  background: #15161a;
+  border-radius: .07em;
+}
+.split-flap > span + span { position: absolute; inset: 0; text-align: center; clip-path: inset(0 0 51%); }
+.split-flap > span:last-child { clip-path: inset(51% 0 0); background: #24252b; border-radius: inherit; }
+.focus-corners {
+  position: absolute;
+  inset: -.06em -.14em;
+  --line: linear-gradient(currentColor 0 0);
+  background:
+    var(--line) left top, var(--line) left bottom, var(--line) right top, var(--line) right bottom,
+    var(--line) left top, var(--line) left bottom, var(--line) right top, var(--line) right bottom;
+  background-size: .29em max(1px,.075em), .29em max(1px,.075em), .29em max(1px,.075em), .29em max(1px,.075em),
+    max(1px,.075em) .29em, max(1px,.075em) .29em, max(1px,.075em) .29em, max(1px,.075em) .29em;
+  background-repeat: no-repeat;
+}

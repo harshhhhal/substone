@@ -5,8 +5,9 @@
 import type { AnimationCategory, AnimationPreset, Easing, Emphasis, Entrance, Exit } from '../types';
 import { clamp } from './util';
 
-export const ENTRANCES: Entrance[] = ['None', 'Slam', 'Toss', 'Jelly', 'Mask Rise', 'Sweep Bar', 'Iris', 'Ink Write', 'Cascade', 'Liquid', 'Tracking', 'Shutter', 'Decode', 'Cursor Type', 'Split Join', 'Echo Trail', 'Chroma Snap', 'Depth Build', 'Fade', 'Pop', 'Rise and Pop', 'Bounce', 'Slide Up', 'Slide Down', 'Zoom In', 'Zoom Out', 'Typewriter', 'Blur Reveal', 'Flip', 'Split Reveal'];
-export const EMPHASES: Emphasis[] = ['None', 'Glide Pill', 'Marker', 'Scribble Circle', 'Scribble Underline', 'Focus Pull', 'Keyword Swell', 'Outline Fill', 'Lift', 'Wave', 'Punch', 'Shake', 'Elastic', 'Color Shift', 'Karaoke', 'Highlight Box', 'Underline'];
+export const ENTRANCES: Entrance[] = ['None', 'Slam', 'Toss', 'Jelly', 'Mask Rise', 'Sweep Bar', 'Iris', 'Ink Write', 'Cascade', 'Liquid', 'Tracking', 'Shutter', 'Decode', 'Cursor Type', 'Split Join', 'Echo Trail', 'Chroma Snap', 'Depth Build', 'Fade', 'Pop', 'Rise and Pop', 'Bounce', 'Slide Up', 'Slide Down', 'Zoom In', 'Zoom Out', 'Typewriter', 'Blur Reveal', 'Flip', 'Split Reveal',
+  'Tape Tear', 'Echo Stack', 'Split Flap', 'Rubber Type', 'Arch', 'Dot Matrix', 'Drop Set', 'Whip Pan', 'Rolling Label', 'Fold In', 'Ink Lens', 'Spring Track'];
+export const EMPHASES: Emphasis[] = ['None', 'Glide Pill', 'Marker', 'Scribble Circle', 'Scribble Underline', 'Focus Pull', 'Keyword Swell', 'Outline Fill', 'Lift', 'Wave', 'Punch', 'Shake', 'Elastic', 'Color Shift', 'Karaoke', 'Highlight Box', 'Underline', 'Viewfinder'];
 export const EXITS: Exit[] = ['None', 'Mask Drop', 'Letter Fall', 'Wipe Out', 'Dissolve Up', 'Collapse', 'Fade Out', 'Slide Out', 'Zoom Out', 'Blur Out', 'Scale Down'];
 export const EASINGS: Easing[] = ['linear', 'easeIn', 'easeOut', 'easeInOut', 'back', 'elastic', 'bounce'];
 export const CATEGORIES: AnimationCategory[] = ['Kinetic', 'Letters', 'Reveals', 'Highlights', 'Hand-drawn', 'Layered', 'Basics'];
@@ -38,6 +39,9 @@ export interface Layer { x: number; y: number; opacity: number; color?: string; 
 export interface Frame {
   opacity: number; x: number; y: number; scale: number; sx: number; sy: number; rotate: number; flip: number; blur: number;
   clip?: string;
+  hinge?: number;
+  shear?: number;
+  flap?: number;
   /** Clip applied to the unmoving box around the unit, so motion reads as coming from behind a mask. */
   mask?: string;
   origin?: string;
@@ -91,6 +95,56 @@ export function entranceFrame(a: AnimationPreset, t: number, startAt: number, un
   const fadeIn = clamp(a.opacity + (1 - a.opacity) * raw * 3, 0, 1);
   const [vx, vy] = vec[a.direction];
   switch (a.entrance) {
+    case 'Tape Tear': {
+      // One shared time slice per scan band. Seeking backwards reproduces the same tear.
+      const tick = Math.floor(raw * 11);
+      const layers = Array.from({ length: 7 }, (_, i) => {
+        const x = (hash(tick, i + unit.i) % 101 - 50) * k * (1 - raw) ** 2;
+        const clip = `inset(${i ? i * 14 - .2 : -20}% -25% ${i === 6 ? -20 : 86 - i * 14}% -25%)`;
+        return { x, y: 0, clip, opacity: 1 };
+      });
+      return { ...f, ghost: true, opacity: fadeIn, layers: layers.flatMap((band, i) => [
+        { ...band, x: band.x * 1.5, color: i % 2 ? a.accent : '#ff235c', opacity: 1 - raw }, band,
+      ]) };
+    }
+    case 'Echo Stack':
+      return { ...f, opacity: fadeIn, sy: 1 - .45 * inv, layers: [-2, -1, 1, 2].map(n => ({
+        x: 0, y: n * 100 * k * inv, opacity: (1 - raw) * (Math.abs(n) === 2 ? .5 : .95),
+        outline: Math.abs(n) === 2 ? a.accent : undefined,
+      })) };
+    case 'Split Flap':
+      return { ...f, opacity: fadeIn, flap: 90 * inv, glyph: raw < .44 ? GLYPHS[hash(Math.floor(raw * 9), unit.i) % GLYPHS.length] : undefined };
+    case 'Rubber Type': {
+      const pull = Math.sin(raw * Math.PI * 2.3) * (1 - raw) * k;
+      return { ...f, opacity: fadeIn, origin: '50% 90%', sx: Math.max(.25, 1 - .52 * pull), sy: 1 + .86 * pull, y: 28 * inv };
+    }
+    case 'Arch': {
+      const u = unit.n > 1 ? 2 * unit.i / (unit.n - 1) - 1 : 0;
+      return { ...f, opacity: fadeIn, y: (u * u - .75) * 82 * k * inv, rotate: u * 39 * k * inv };
+    }
+    case 'Dot Matrix':
+      return { ...f, opacity: fadeIn, clip: `circle(${5 + 82 * e}% at 50% 50%)`,
+        glyph: raw < .29 ? '●' : undefined, scale: .48 + .52 * e };
+    case 'Drop Set': {
+      const sign = unit.i % 2 ? -1 : 1;
+      return { ...f, opacity: fadeIn, y: -115 * k * inv, rotate: sign * (14 + hash(unit.i, 3) % 45) * k * inv,
+        origin: sign > 0 ? '0 100%' : '100% 100%' };
+    }
+    case 'Whip Pan':
+      return { ...f, opacity: fadeIn, x: -155 * k * inv, shear: -28 * k * inv, blur: 5 * Math.abs(inv),
+        layers: [1, 2, 3, 4].map(i => ({ x: -i * 22 * k * inv, y: 0, opacity: (1 - raw) / i, color: a.accent })) };
+    case 'Rolling Label':
+      return unit.keyword ? { ...f, y: 92 * inv, flip: -105 * inv, mask: MASK, opacity: fadeIn }
+        : { ...f, opacity: fadeIn, x: -12 * inv };
+    case 'Fold In':
+      return { ...f, opacity: fadeIn, hinge: (unit.i % 2 ? 89 : -89) * inv, origin: unit.i % 2 ? '100% center' : '0 center' };
+    case 'Ink Lens':
+      return { ...f, opacity: fadeIn, layers: [{ x: 0, y: 0, opacity: 1 - raw ** 5, color: a.accent, front: true,
+        clip: `circle(25% at ${raw * 170 - 35}% 50%)` }] };
+    case 'Spring Track': {
+      const d = (unit.i - (unit.n - 1) / 2) * k * inv;
+      return { ...f, opacity: fadeIn, x: d * 33, rotate: d * 7, sy: 1 - .45 * inv, origin: 'center bottom' };
+    }
     case 'Rise and Pop':
       return unit.keyword
         ? { ...f, scale: a.scale + (1 - a.scale) * ease('back', raw * raw), origin: '50% 88%', opacity: fadeIn }
@@ -165,7 +219,9 @@ export function entranceFrame(a: AnimationPreset, t: number, startAt: number, un
 
 /** Sweep Bar: a bar grows across the line, then leaves and uncovers the text. */
 export function sweep(a: AnimationPreset, t: number, startAt: number) {
-  const raw = clamp((t - startAt - a.delay) / Math.max(0.05, a.duration), 0, 1);
+  const elapsed = t - startAt - a.delay;
+  // On spoken cues the bar lands on the beat and immediately uncovers the word.
+  const raw = clamp(elapsed / Math.max(0.01, a.duration) + (a.timing === 'spoken' && elapsed >= 0 ? .58 : 0), 0, 1);
   if (raw >= 1) return { textClip: undefined, bar: null };
   const p = ease('easeInOut', raw);
   const left = p < 0.5 ? 0 : (p - 0.5) * 200;
@@ -228,6 +284,10 @@ export function emphasize(a: AnimationPreset, f: Frame, t: number, start: number
         f.y -= 12 * k * p; f.scale *= 1 + 0.08 * k * p; f.extrude = 8 * k * p;
         return { color: a.accent };
       }
+      return {};
+    case 'Viewfinder':
+      f.blur += live ? 0 : 2.4 * k;
+      f.opacity *= live ? 1 : .74;
       return {};
     case 'Focus Pull': {
       const p = on ? clamp(since / 0.15, 0, 1) : t >= end ? 1 - clamp((t - end) / 0.15, 0, 1) : 0;
@@ -320,4 +380,24 @@ export const BUILT_IN_ANIMATIONS: AnimationPreset[] = [
   p('Flip', { ...basic, level: 'word', entrance: 'Flip', duration: 0.4, stagger: 0.07 }),
   p('Highlight Box', { ...basic, level: 'word', entrance: 'None', emphasis: 'Highlight Box', accent: '#e8486b' }),
   p('Minimal Underline', { ...basic, level: 'word', emphasis: 'Underline' }),
+
+  p('Viewfinder', { ...mark, entrance: 'None', emphasis: 'Viewfinder', accent: '#9584ff' }),
+  p('Rolling Label', { entrance: 'Rolling Label', duration: .32, easing: 'back' }),
+  p('Tape Tear', { ...layer, entrance: 'Tape Tear', timing: 'stagger', duration: .48, accent: '#1ff6ff' }),
+  p('Echo Stack', { ...layer, entrance: 'Echo Stack', timing: 'stagger', easing: 'easeInOut', duration: .53, accent: '#fff3dd' }),
+  p('Whip Pan', { ...layer, entrance: 'Whip Pan', duration: .35, easing: 'back', accent: '#ff5b22' }),
+  p('Ink Lens', { ...reveal, entrance: 'Ink Lens', duration: .65, stagger: .14, accent: '#ceff39' }),
+  p('Split Flap', { ...letters, entrance: 'Split Flap', duration: .38, stagger: .045 }),
+  p('Rubber Type', { ...letters, entrance: 'Rubber Type', duration: .49, stagger: .04 }),
+  p('Arch', { ...letters, entrance: 'Arch', duration: .55, stagger: .02, easing: 'easeInOut' }),
+  p('Dot Matrix', { ...letters, entrance: 'Dot Matrix', duration: .4, stagger: .035, easing: 'easeIn' }),
+  p('Drop Set', { ...letters, entrance: 'Drop Set', duration: .57, stagger: .033, easing: 'bounce' }),
+  p('Fold In', { ...letters, entrance: 'Fold In', duration: .4, stagger: .026, easing: 'back' }),
+  p('Spring Track', { ...letters, entrance: 'Spring Track', duration: .62, stagger: .018, easing: 'back' }),
+  p('Brush Accent', { ...hand, timing: 'spoken', entrance: 'Ink Write', emphasis: 'Scribble Underline', target: 'keyword', accent: '#ffcb66', duration: .34 }),
+  p('Proof Mark', { ...hand, timing: 'spoken', entrance: 'Slide Up', y: 24, emphasis: 'Marker', target: 'keyword', accent: '#caff31', duration: .22 }),
+  p('Marquee', { ...layer, entrance: 'Depth Build', scale: .76, emphasis: 'Punch', target: 'keyword', duration: .32, accent: '#ffda67', exit: 'Collapse' }),
+  p('Satin', { entrance: 'Blur Reveal', emphasis: 'Keyword Swell', target: 'keyword', duration: .36, exit: 'Dissolve Up' }),
+  p('Press Run', { entrance: 'Mask Rise', emphasis: 'Underline', accent: '#ff473b', duration: .22 }),
+  p('Side Note', { ...hand, timing: 'spoken', entrance: 'Toss', emphasis: 'Scribble Circle', target: 'keyword', accent: '#45e6fb', duration: .32 }),
 ];

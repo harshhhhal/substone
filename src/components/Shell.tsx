@@ -30,7 +30,7 @@ export function Shell({ children, dashboard = false }: { children: ReactNode; da
         <Navigation />
         <a href="#/" className="brand flex items-center gap-2 whitespace-nowrap text-[15px] font-bold tracking-tight">
           <img src="/logo.svg" alt="" width="32" height="32" />
-          Substone
+          <span className="hidden min-[420px]:inline">Substone</span>
         </a>
         <span className="flex-1" />
         {status && <span className="hidden items-center gap-2 text-xs text-[#b7b8c2] sm:flex" title={status.message}>

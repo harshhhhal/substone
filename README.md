@@ -6,7 +6,9 @@ Substone opens in your browser and processes your media locally with [Faster-Whi
 
 **[Install on Windows 11](#install-substone)** · [First project](#how-to-use-substone) · [Troubleshooting](#troubleshooting)
 
-**In the 1.2.0 source version** you can browse 97 caption templates by how much they move, choose from 53 motion presets, and fine-tune individual words. The [source ZIP](#3-source-zip) includes these changes. The EXE and npm install the [latest published version](https://www.npmjs.com/package/substone), which can differ from the code on GitHub.
+**New in 1.3.0** · Choose from **116 caption templates** and **72 motion presets**. Try In Frame to bring each spoken word into focus, or Green Pencil for an italic headline with a lime highlight. Animated Editorial templates now follow speech through pauses. [Explore the typography and font pairings](docs/CAPTION_DESIGN.md).
+
+**Getting around** · Select **Home** in the top bar to return to all your projects from anywhere. Use **Back** and **Forward** to revisit screens in the same tab. On small screens, look for the house icon.
 
 ## Choose a workflow
 

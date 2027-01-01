@@ -36,6 +36,7 @@ export interface KeywordStyle {
   strokeColor?: string;
   font?: string;
   weight?: number;
+  letterSpacing?: number;
   scale?: number;
   italic?: boolean;
   color?: string;
@@ -99,6 +100,8 @@ export interface CaptionStyle {
   /** Pick a word or ending phrase when no words are marked by hand. */
   autoKeyword?: boolean;
   keyword?: KeywordStyle;
+  finish?: 'relief' | 'press' | 'speed' | 'rules' | 'margin' | 'plinth';
+  finishColor?: string;
   height: number; // % of frame height, 0 = fit content
   safeMargin: number; // %
   padding: number;
@@ -107,9 +110,12 @@ export interface CaptionStyle {
 export type AnimationLevel = 'caption' | 'word' | 'character';
 export type Entrance = 'None' | 'Fade' | 'Pop' | 'Bounce' | 'Slide Up' | 'Slide Down' | 'Zoom In' | 'Zoom Out' | 'Typewriter' | 'Blur Reveal' | 'Flip' | 'Split Reveal'
   | 'Rise and Pop'
+  | 'Tape Tear' | 'Echo Stack' | 'Split Flap' | 'Rubber Type' | 'Arch' | 'Dot Matrix'
+  | 'Drop Set' | 'Whip Pan' | 'Rolling Label' | 'Fold In' | 'Ink Lens' | 'Spring Track'
   | 'Slam' | 'Toss' | 'Jelly' | 'Mask Rise' | 'Sweep Bar' | 'Iris' | 'Ink Write' | 'Cascade' | 'Liquid' | 'Tracking'
   | 'Shutter' | 'Decode' | 'Cursor Type' | 'Split Join' | 'Echo Trail' | 'Chroma Snap' | 'Depth Build';
 export type Emphasis = 'None' | 'Punch' | 'Shake' | 'Elastic' | 'Color Shift' | 'Karaoke' | 'Highlight Box' | 'Underline'
+  | 'Viewfinder'
   | 'Glide Pill' | 'Marker' | 'Scribble Circle' | 'Scribble Underline' | 'Focus Pull' | 'Wave' | 'Outline Fill' | 'Keyword Swell' | 'Lift';
 export type Exit = 'None' | 'Fade Out' | 'Slide Out' | 'Zoom Out' | 'Blur Out' | 'Scale Down' | 'Mask Drop' | 'Letter Fall' | 'Wipe Out' | 'Dissolve Up' | 'Collapse';
 export type AnimationCategory = 'Kinetic' | 'Letters' | 'Reveals' | 'Highlights' | 'Hand-drawn' | 'Layered' | 'Basics';
