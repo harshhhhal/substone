@@ -83,6 +83,7 @@ async function install(root, getArchive = download, setup = launch) {
 }
 
 function shortcuts(app, remove, folders) {
+  if (!remove) fs.copyFileSync(path.join(__dirname,'substone.ico'), path.join(app,'substone.ico'));
   const script = `
     $ErrorActionPreference = 'Stop'
     $shell = New-Object -ComObject WScript.Shell
@@ -101,6 +102,7 @@ function shortcuts(app, remove, folders) {
         if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
       } else {
         $link.TargetPath = $target
+        $link.IconLocation = (Join-Path $env:SUBSTONE_APP 'substone.ico') + ',0'
         $link.WorkingDirectory = $env:SUBSTONE_APP
         $link.Description = 'Open Substone'
         $link.Save()

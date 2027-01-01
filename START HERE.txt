@@ -1,0 +1,18 @@
+Substone for Windows 11
+
+For the source ZIP, use Extract All and keep the entire folder together. Choose a folder you
+can write to, such as Documents. Keep the setup window open while working.
+
+The separate online installer downloads Substone and creates shortcuts.
+If a release is signed, verify its publisher under Digital Signatures.
+GitHub source ZIP: the launcher is start.bat and is unsigned.
+
+If Smart App Control, SmartScreen or your organization blocks a file, stop.
+Keep protection on. Do not run the blocked file or add an exclusion.
+Note the file name and time. Check for a signed Windows release at
+https://github.com/harshhhhal/substone/releases
+
+If there is no signed release or a component is blocked, report the
+Windows message and file name (without your personal folder path) at
+https://github.com/harshhhhal/substone/issues
+On a work or school PC, ask your IT administrator for help.

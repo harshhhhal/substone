@@ -16,3 +16,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local project notes and agent instructions
+[Tt][Aa][Ss][Kk][Ss].[Mm][Dd]
+[Aa][Gg][Ee][Nn][Tt].[Mm][Dd]
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]

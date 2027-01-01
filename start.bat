@@ -5,6 +5,7 @@ set "STUDIO_LAUNCHER=%~f0"
 set "STUDIO_MODE=%~1"
 powershell.exe -NoLogo -NoProfile -Command "$source = [IO.File]::ReadAllText($env:STUDIO_LAUNCHER); & ([scriptblock]::Create(($source -split '(?m)^# PowerShell launcher\r?$',2)[1]))"
 set "result=%ERRORLEVEL%"
+if not "%result%"=="0" echo If Windows blocked a file, stop and read START HERE.txt. Keep protection enabled.
 popd
 if not "%result%"=="0" if "%~1"=="" pause
 exit /b %result%
@@ -26,6 +27,25 @@ function Test-Program($exe, [string[]]$arguments) {
         & $exe @arguments *> $null
         return $LASTEXITCODE -eq 0
     } catch { return $false }
+}
+
+function Test-SetupFolder {
+    foreach ($required in 'backend\run.py','backend\requirements.txt','package-lock.json','package.json','index.html','src\main.tsx') {
+        if (!(Test-Path -LiteralPath (Join-Path $root $required) -PathType Leaf)) {
+            throw "Missing $required. Use Extract All and open the complete folder. See START HERE.txt."
+        }
+    }
+    if ($check) { return }
+    foreach ($dir in $root, $backend) {
+        $probe = Join-Path $dir ([guid]::NewGuid().ToString('N') + '.tmp')
+        try {
+            $file = [IO.File]::Open($probe, 'CreateNew', 'Write', 'None')
+            $file.Dispose()
+            Remove-Item -LiteralPath $probe -ErrorAction Stop
+        } catch {
+            throw "Windows did not allow setup to write in $dir. Use a folder you can write to. If a security policy blocked it, contact your administrator."
+        }
+    }
 }
 
 function Update-ToolPath {
@@ -141,6 +161,7 @@ try {
         throw 'Usage: start.bat [--check | --setup-only | --no-browser]'
     }
     if (![Environment]::Is64BitOperatingSystem) { throw 'Substone requires 64-bit Windows.' }
+    Test-SetupFolder
     Write-Host '[1/5] Checking Python 3.11 and the Windows runtime...'
     if (!(Test-Path "$env:SystemRoot\System32\msvcp140.dll") -or !(Test-Path "$env:SystemRoot\System32\vcruntime140_1.dll")) {
         Install-WindowsTool 'Microsoft.VCRedist.2015+.x64'
@@ -206,6 +227,14 @@ try {
 
     $env:VITE_API_URL = "http://127.0.0.1:$port"
     $ui = 'http://127.0.0.1:5173'
+    $updateFile = $null
+    Remove-Item Env:STUDIO_UPDATE_ID -ErrorAction SilentlyContinue
+    if (($root -eq (Join-Path $env:LOCALAPPDATA 'Substone\app')) -and
+        (Test-Path -LiteralPath (Join-Path $root '.substone-npm')) -and
+        (Get-ServiceState $ui 'Interface') -eq 'free') {
+        $env:STUDIO_UPDATE_ID = [guid]::NewGuid().ToString('N')
+        $updateFile = Join-Path (Split-Path $root -Parent) "update-$env:STUDIO_UPDATE_ID"
+    }
     Start-StudioService 'Backend' $env:VITE_API_URL $python 'run.py' $backend
     Start-StudioService 'Interface' $ui (Get-Command node.exe).Source 'node_modules/vite/bin/vite.js' $root
     Write-Host "Substone is ready at $ui" -ForegroundColor Green
@@ -216,6 +245,14 @@ try {
         Write-Host 'Keep this window open. Press Ctrl+C to stop the services started here.'
         while ($true) {
             Start-Sleep -Seconds 1
+            if ($updateFile -and $children.Count -eq 2 -and (Test-Path -LiteralPath $updateFile)) {
+                $release = Get-Content -LiteralPath $updateFile -Raw
+                Remove-Item -LiteralPath $updateFile
+                if ($release -notmatch '^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}$') { throw 'Invalid update version.' }
+                Write-Host "Restarting Substone for version $release..."
+                Start-Process -FilePath (Get-Command node.exe).Source -WorkingDirectory (Split-Path $root -Parent) -ArgumentList @('app\installer\restart.cjs', "$PID", $release)
+                break
+            }
             foreach ($child in $children) {
                 if ($child.HasExited) { throw "A service exited with code $($child.ExitCode)." }
             }

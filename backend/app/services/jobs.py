@@ -91,6 +91,8 @@ class JobManager:
         self._cancels: dict[str, threading.Event] = {}
         self._threads: list[threading.Thread] = []
         self._stopping = threading.Event()
+        self._admission = threading.Lock()
+        self._updating = False
 
     # -- lifecycle ---------------------------------------------------------------
     def start(self) -> None:
@@ -113,7 +115,22 @@ class JobManager:
             t.join(timeout=CANCEL_GRACE + 6)
 
     # -- public ------------------------------------------------------------------
+    def schedule_update(self, signal: Callable[[], None]) -> None:
+        with self._admission:
+            if self._updating:
+                raise AppError("An update is already starting.")
+            if self.db.one("SELECT 1 FROM jobs WHERE status IN ('queued','running') LIMIT 1"):
+                raise AppError("Wait for current tasks to finish, then check again.")
+            signal()
+            self._updating = True
+
     def submit(self, kind: str, payload: dict, *, project_id: str | None = None, media_id: str | None = None) -> str:
+        with self._admission:
+            if self._updating:
+                raise AppError("Substone is restarting for an update.")
+            return self._submit(kind, payload, project_id, media_id)
+
+    def _submit(self, kind: str, payload: dict, project_id: str | None, media_id: str | None) -> str:
         job_id = f"job_{uuid.uuid4().hex[:16]}"
         busy = self.db.one("SELECT 1 AS x FROM jobs WHERE status IN ('queued','running') AND kind IN (%s)" %
                            ",".join("?" * len(_lane_kinds(LANES[kind]))), *_lane_kinds(LANES[kind]))

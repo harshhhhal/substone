@@ -9,6 +9,8 @@ import { sampleCaptions } from '../lib/sample';
 export interface Progress { stage: string; percent: number; jobId?: string; queued?: boolean }
 /** Extra fields of GET /api/system/gpu. A backend that only sends `name` is still accepted. */
 export interface SystemInfo {
+  app_version?: string;
+  automatic_updates?: boolean;
   name: string | null;
   processing_mode?: string;
   gpu?: { name: string; vram_total_mb: number; vram_free_mb: number; driver: string } | null;
@@ -25,6 +27,7 @@ export interface TranscribeResult { captions: Caption[]; source: 'sample' | 'bac
 export interface RenderResult { status: 'completed' | 'simulated'; url?: string }
 
 export interface Backend {
+  checkUpdate?(): Promise<{ state: 'current' | 'installing' | 'manual'; version: string; latest: string }>;
   status(): Promise<SystemStatus>;
   transcribe(project: Project, file: Blob | null, onProgress: (p: Progress) => void, signal: AbortSignal): Promise<TranscribeResult>;
   render(project: Project, settings: ExportSettings, file: Blob | null, onProgress: (p: Progress) => void, signal: AbortSignal, animations?: AnimationPreset[]): Promise<RenderResult>;
@@ -110,6 +113,7 @@ export function httpBackend(base: string): Backend {
     }
   };
   return {
+    checkUpdate: () => call('/api/system/update', { ...json({}), signal: AbortSignal.timeout(20000) }),
     async status() {
       try {
         const g = (await call('/api/system/gpu')) as SystemInfo;

@@ -1,14 +1,23 @@
 import json
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .. import __version__
-from ..services import hardware
+from ..services import hardware, updates
 from ..services.export import get_renderer
 from ..services.transcription import align, models
 from .deps import Services, services
 
 router = APIRouter(prefix="/api")
+
+
+@router.post("/system/update")
+def update(request: Request, s: Services = Depends(services)):
+    if (request.headers.get("origin") != "http://127.0.0.1:5173"
+            or request.headers.get("content-type") != "application/json"
+            or request.client is None or request.client.host != "127.0.0.1"):
+        raise HTTPException(403, "Check for updates from the local Substone window.")
+    return updates.check(s.jobs)
 
 
 @router.get("/health")
@@ -26,6 +35,8 @@ def system_info(s: Services = Depends(services)):
     align_ok, align_reason = align.availability()
     gpu = hw.gpu.__dict__ if hw.gpu else None
     return {
+        "app_version": updates.VERSION,
+        "automatic_updates": updates.restart_file() is not None,
         "name": (hw.gpu.name if hw.gpu else "NVIDIA GPU") if hw.cuda_usable else None,
         "device": recommended["device"],
         "compute_type": recommended["compute_type"],

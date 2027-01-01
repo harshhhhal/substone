@@ -1,12 +1,63 @@
 import { useTheme } from '../components/ThemeButton';
-import { Cpu, Keyboard, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Cpu, Keyboard, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { backend, type SystemStatus } from '../services/api';
 import { Spinner } from '../components/Activity';
 import { useApp } from '../store/app';
 import { LANGUAGES } from '../lib/styles';
-import { Segmented, Select, Toggle } from '../components/ui';
+import { Button, Segmented, Select, Toggle } from '../components/ui';
 import { Shell, useStatus } from '../components/Shell';
 
 const KEYS = [['Space', 'Play or pause'], ['Left / Right', 'Move 1 second (Shift: 5 seconds)'], ['Home / End', 'Start or end'], ['Ctrl+Z', 'Undo'], ['Ctrl+Y or Ctrl+Shift+Z', 'Redo'], ['Ctrl+S', 'Save'], ['Delete', 'Delete selected captions'], ['Esc', 'Clear selection']];
+
+function Updates({ status }: { status: SystemStatus | null }) {
+  const [phase, setPhase] = useState<'idle' | 'checking' | 'installing' | 'manual'>('idle');
+  const [message, setMessage] = useState('');
+  const info = status?.info;
+  const busy = phase === 'checking' || phase === 'installing';
+  useEffect(() => {
+    if (!info?.app_version || phase !== 'idle') return;
+    const target = sessionStorage.getItem('substone.pendingUpdate');
+    if (!target) return;
+    sessionStorage.removeItem('substone.pendingUpdate');
+    setMessage(target === info.app_version
+      ? `Substone updated to version ${target}.`
+      : 'The update didn’t finish. Check the launcher window and try again.');
+  }, [info?.app_version]);
+  async function check() {
+    if (!backend.checkUpdate || busy) return;
+    setPhase('checking');
+    setMessage('Checking for a new version…');
+    try {
+      const result = await backend.checkUpdate();
+      setPhase(result.state === 'current' ? 'idle' : result.state);
+      if (result.state === 'installing') {
+        sessionStorage.setItem('substone.pendingUpdate', result.latest);
+        setMessage(`Installing version ${result.latest}. Keep this tab open while Substone restarts.`);
+      } else if (result.state === 'manual') {
+        setMessage(`Version ${result.latest} is available. Update your Git checkout or download the new version.`);
+      } else setMessage('You’re up to date.');
+    } catch (error) {
+      setPhase('idle');
+      setMessage(error instanceof Error && error.name !== 'TimeoutError'
+        ? error.message : 'The check timed out. Try again in a moment.');
+    }
+  }
+  return <div className="border-t border-line pt-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-base font-semibold">Updates {info?.app_version && <span className="text-sm font-normal text-mute">v{info.app_version}</span>}</h2>
+      <Button variant="primary" disabled={!status?.connected || !backend.checkUpdate || busy} onClick={check}>
+        {busy ? <Spinner /> : <RefreshCw size={15} />}
+        {phase === 'checking' ? 'Checking…' : phase === 'installing' ? 'Installing…' : 'Check for updates'}
+      </Button>
+    </div>
+    <p role="status" className="mt-2 text-mute">{message || (info?.automatic_updates
+      ? 'If an update is available, Substone will install it and restart. Save your work in other tabs first.'
+      : !status?.connected ? 'Open Substone with the Windows launcher to check for updates.'
+      : 'Automatic installation is available for copies installed with npm.')}</p>
+    {phase === 'manual' && <a href="https://substone.vercel.app/#install" target="_blank" rel="noreferrer" className="text-pick underline">Download Substone</a>}
+  </div>;
+}
 
 export function Settings() {
   const { settings, setSettings } = useApp();
@@ -47,6 +98,7 @@ export function Settings() {
           <p className="text-mute">{status?.configured
             ? 'Substone saves projects in this browser and in its local database. Fonts and presets stay in this browser.'
             : 'Projects, media copies, fonts and presets are stored in this browser on this computer. Clearing site data removes them.'}</p>
+          <Updates status={status} />
         </section>
         <section className="studio-card keyboard-card">
           <div className="card-heading"><Keyboard /><h2>Keyboard shortcuts</h2></div>
