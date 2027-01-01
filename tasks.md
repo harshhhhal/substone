@@ -46,3 +46,9 @@ Keep the showcase, caption rendering, saved project format and processing behavi
 - [x] Show a theme-aware splash while the local app loads and hand off to the ready workspace.
 - [x] Add a Windows setup tip about moving the extracted folder before first launch.
 - [x] Check website layouts, startup and failure states, tests and production build.
+
+## Windows npm installer
+
+- [x] Prepare a standalone CLI and verify the GitHub app download.
+- [x] Add shortcuts, launch, diagnostics, updates and confirmed uninstall.
+- [x] Test the packaged CLI in isolation and document the release process.
