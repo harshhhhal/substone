@@ -6,10 +6,10 @@ import { clamp } from '../lib/util';
 import { mediaKey, useApp } from './app';
 import { isRunning } from '../services/queue';
 
-type Doc = Pick<Project, 'captions' | 'styles' | 'grouping'>;
-const docOf = (p: Project): Doc => ({ captions: p.captions, styles: p.styles, grouping: p.grouping });
+type Doc = Pick<Project, 'captions' | 'styles' | 'grouping' | 'motionPresets'>;
+const docOf = (p: Project): Doc => ({ captions: p.captions, styles: p.styles, grouping: p.grouping, motionPresets: p.motionPresets });
 const LIMIT = 100;
-export interface Audition { kind: 'template' | 'animation'; id: string; from: number; to: number; back: number }
+export interface Audition { kind: 'template' | 'animation'; id: string; captionId: string; from: number; to: number; back: number }
 
 interface EditorState {
   project: Project | null;
@@ -23,6 +23,7 @@ interface EditorState {
   saveState: 'saved' | 'unsaved' | 'saving' | 'error';
   selected: string[];
   selectedWords: string[];
+  selectionOnly: boolean;
   time: number;
   playing: boolean;
   seekId: number;
@@ -50,6 +51,17 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let journalTimer: ReturnType<typeof setTimeout> | undefined;
 const journalKey = (id: string) => `journal:${id}`;
 
+function validSelection(state: EditorState, captions: Caption[]) {
+  if (!state.selected.length && !state.selectedWords.length) return {};
+  const wanted = new Set(state.selected);
+  const remaining = captions.filter(c => wanted.has(c.id));
+  const words = new Set(remaining.flatMap(c => c.words.map(w => w.id)));
+  return {
+    selected: remaining.map(c => c.id),
+    selectedWords: state.selectedWords.filter(id => words.has(id)),
+  };
+}
+
 function writeJournal() {
   const { project, saveState } = useEditor.getState();
   if (!project || saveState === 'saved') return;
@@ -65,7 +77,7 @@ function touched() {
 
 export const useEditor = create<EditorState>((set, get) => ({
   project: null, mediaUrl: null, mediaBlob: null, recovered: null, past: [], future: [], lastKey: '', lastAt: 0,
-  saveState: 'saved', selected: [], selectedWords: [], time: 0, playing: false, seekId: 0, audition: null,
+  saveState: 'saved', selected: [], selectedWords: [], selectionOnly: false, time: 0, playing: false, seekId: 0, audition: null,
 
   load: async (id) => {
     if (get().project?.id === id) return true;
@@ -91,15 +103,19 @@ export const useEditor = create<EditorState>((set, get) => ({
       else writeJournal();
     }
     if (mediaUrl) URL.revokeObjectURL(mediaUrl);
-    set({ project: null, mediaUrl: null, mediaBlob: null, playing: false, audition: null });
+    set({ project: null, mediaUrl: null, mediaBlob: null, playing: false, audition: null, lastKey: '', selectionOnly: false, selected: [], selectedWords: [] });
   },
   edit: (fn, key = '') => {
+    get().endAudition();
     const { project, past, lastKey, lastAt } = get();
     if (!project) return;
     const now = Date.now();
-    const merge = key !== '' && key === lastKey && now - lastAt < 800;
+    const changes = fn(docOf(project));
+    if (Object.entries(changes).every(([k, value]) => project[k as keyof Doc] === value)) return;
+    const merge = past.length > 0 && key !== '' && key === lastKey && now - lastAt < 800;
     set({
-      project: { ...project, ...fn(docOf(project)), updatedAt: now },
+      project: { ...project, ...changes, updatedAt: now },
+      ...(changes.captions ? validSelection(get(), changes.captions) : {}),
       past: merge ? past : [...past.slice(-LIMIT + 1), docOf(project)],
       future: [], lastKey: key, lastAt: now, saveState: 'unsaved',
     });
@@ -112,15 +128,18 @@ export const useEditor = create<EditorState>((set, get) => ({
     touched();
   },
   undo: () => {
+    get().endAudition();
     const { project, past, future } = get();
     if (!project || !past.length) return;
-    set({ project: { ...project, ...past[past.length - 1], updatedAt: Date.now() }, past: past.slice(0, -1), future: [docOf(project), ...future], lastKey: '', saveState: 'unsaved' });
+    const previous = past[past.length - 1];
+    set({ project: { ...project, ...previous, updatedAt: Date.now() }, ...validSelection(get(), previous.captions), past: past.slice(0, -1), future: [docOf(project), ...future], lastKey: '', saveState: 'unsaved' });
     touched();
   },
   redo: () => {
+    get().endAudition();
     const { project, past, future } = get();
     if (!project || !future.length) return;
-    set({ project: { ...project, ...future[0], updatedAt: Date.now() }, past: [...past, docOf(project)], future: future.slice(1), lastKey: '', saveState: 'unsaved' });
+    set({ project: { ...project, ...future[0], updatedAt: Date.now() }, ...validSelection(get(), future[0].captions), past: [...past, docOf(project)], future: future.slice(1), lastKey: '', saveState: 'unsaved' });
     touched();
   },
   save: async () => {
@@ -133,9 +152,11 @@ export const useEditor = create<EditorState>((set, get) => ({
       if (get().project === project) {
         set({ saveState: 'saved' });
         try { localStorage.removeItem(journalKey(project.id)); } catch { /* ignore */ }
-      } else set({ saveState: 'unsaved' });
+      }
       void useApp.getState().refresh();
     } catch {
+      if (get().project !== project) return;
+      writeJournal();
       set({ saveState: 'error' });
       useApp.getState().notify("Couldn't save the project. Free some disk space, then press Save.");
     }
@@ -143,7 +164,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   restore: () => {
     const { recovered, project } = get();
     if (!recovered || !project) return;
-    set({ project: { ...recovered, updatedAt: Date.now() }, past: [docOf(project)], recovered: null, saveState: 'unsaved' });
+    get().endAudition();
+    set({ project: { ...recovered, updatedAt: Date.now() }, past: [docOf(project)], future: [], lastKey: '', selected: [], selectedWords: [], recovered: null, saveState: 'unsaved' });
     touched();
   },
   discardRecovery: () => {
@@ -153,24 +175,39 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
   tryOn: (kind, id) => {
     const { project, selected, time, audition, seekId } = get();
-    const c = project && focusCaption(project, selected, time);
+    const c = project && focusCaption(project, selected, audition?.back ?? time);
     if (!project || !c) return useApp.getState().notify('Add a caption first, then preview looks on your video.');
-    const from = Math.max(0, c.start - 0.1);
-    set({ audition: { kind, id, from, to: Math.min(project.duration, c.end + 0.15), back: audition?.back ?? time }, time: from, seekId: seekId + 1, playing: true });
+    if (c.start >= project.duration || c.end <= c.start) return useApp.getState().notify('Move this caption inside the clip to preview it.');
+    const from = c.start;
+    set({ audition: { kind, id, captionId: c.id, from, to: Math.min(project.duration, c.end), back: audition?.back ?? time }, time: from, seekId: seekId + 1, playing: true });
   },
   endAudition: () => {
     const { audition, seekId } = get();
     if (audition) set({ audition: null, playing: false, time: audition.back, seekId: seekId + 1 });
   },
-  select: (selected, selectedWords = []) => set({ selected, selectedWords }),
-  seek: (t) => set((s) => ({ time: clamp(t, 0, s.project?.duration ?? 0), seekId: s.seekId + 1 })),
+  select: (selected, selectedWords = []) => {
+    get().endAudition();
+    set({ selected, selectedWords, lastKey: '' });
+  },
+  seek: (t) => {
+    get().endAudition();
+    set((s) => ({ time: clamp(t, 0, s.project?.duration ?? 0), seekId: s.seekId + 1 }));
+  },
   setPlaying: (playing) => set((s) => (playing && s.project && s.time >= s.project.duration - 0.05 ? { playing, time: 0, seekId: s.seekId + 1 } : { playing })),
 }));
 
 window.addEventListener('beforeunload', writeJournal);
 
-/** The caption the inspector acts on: the selection, else the one on screen, else the first. */
+/** Prefer the selection, then the visible cue, then the closest side of a gap. */
 export function focusCaption(p: Project, selected: string[], time: number): Caption | undefined {
-  return p.captions.find((c) => selected.includes(c.id)) ?? p.captions.find((c) => time >= c.start && time < c.end) ?? p.captions[0];
+  const chosen = selected.length && p.captions.find(c => selected.includes(c.id));
+  if (chosen) return chosen;
+  let previous: Caption | undefined;
+  for (const c of p.captions) {
+    if (time < c.start) return previous && time - previous.end <= c.start - time ? previous : c;
+    if (time < c.end) return c;
+    previous = c;
+  }
+  return previous;
 }
 export { styleOf } from '../lib/styles';

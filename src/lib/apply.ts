@@ -1,6 +1,7 @@
 /** Applying looks and motion to captions. Used for real edits and for on-video previews alike. */
 import type { Caption, CaptionStyle } from '../types';
 import type { Template } from './templates';
+import { uid } from './util';
 
 type Target = string[] | 'all';
 const hit = (ids: Target, c: Caption) => ids === 'all' || ids.includes(c.id);
@@ -22,8 +23,12 @@ export function withStyle(doc: { captions: Caption[]; styles: CaptionStyle[] }, 
 }
 
 export function withTemplate(doc: { captions: Caption[]; styles: CaptionStyle[] }, tpl: Template, ids: Target) {
-  // Re-applying a template restores its original look, even if the project copy was edited.
-  const styles = doc.styles.some((s) => s.id === tpl.style.id) ? doc.styles.map((s) => (s.id === tpl.style.id ? structuredClone(tpl.style) : s)) : doc.styles;
-  const next = withStyle({ captions: doc.captions, styles }, tpl.style, ids);
+  // Retain a customized shared style for every caption outside the selection.
+  const existing = doc.styles.find(s => s.id === tpl.id);
+  const shared = existing && ids !== 'all' && doc.captions.some(c => c.styleId === tpl.id && !hit(ids, c));
+  const fork = shared && JSON.stringify(existing) !== JSON.stringify(tpl.style);
+  const style = fork ? { ...tpl.style, id: uid(tpl.id) } : tpl.style;
+  const styles = existing && !shared ? doc.styles.map(s => s.id === tpl.id ? structuredClone(style) : s) : doc.styles;
+  const next = withStyle({ captions: doc.captions, styles }, style, ids);
   return { styles: next.styles, captions: withAnimation(next.captions, tpl.animationId, ids) };
 }

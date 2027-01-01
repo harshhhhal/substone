@@ -6,6 +6,8 @@ Substone opens in your browser and processes your media locally with [Faster-Whi
 
 **[Install on Windows 11](#install-substone)** · [First project](#how-to-use-substone) · [Troubleshooting](#troubleshooting)
 
+**In the 1.2.0 source version** you can browse 97 caption templates by how much they move, choose from 53 motion presets, and fine-tune individual words. The [source ZIP](#3-source-zip) includes these changes. The EXE and npm install the [latest published version](https://www.npmjs.com/package/substone), which can differ from the code on GitHub.
+
 ## Choose a workflow
 
 | I want to… | Where to start | What to export |
@@ -32,7 +34,6 @@ The small online installer downloads the latest published Substone version. No e
 3. Wait for the browser to open. Next time, use the **Substone** shortcut on your Desktop or Start menu. You can delete the downloaded installer afterward.
 
 The EXE and npm methods share one installation. You can update from Settings without downloading another installer.
- If Windows blocks any file, stop and keep protection enabled. See [Windows download help](docs/TROUBLESHOOTING.md#windows-blocked-a-file).
 
 ### 2. npm
 
@@ -105,7 +106,7 @@ Choose the starting point that matches your project.
 - **Use an existing subtitle file.** Select **Go to editor**, open **Captions**, and choose **Import SRT or VTT**. If the project already has captions, Substone asks before replacing them. You can undo the import with **Ctrl+Z**.
 - **Write captions by hand.** Select **Go to editor**, move the playhead to where the first line should appear, and choose **Add caption at playhead** in **Captions**.
 
-Use the pulse icon in the header to follow downloads and transcription. You can switch pages inside Substone while a job runs. Keep the tab and terminal open until it finishes.
+Use the pulse icon in the header to see how many megabytes have downloaded and follow transcription progress. The total download size is an estimate. You can switch pages inside Substone while a job runs. Keep the tab and terminal open until it finishes.
 
 ### 3. Fix the text and timing
 
@@ -115,15 +116,16 @@ On the timeline, drag a caption block to move the whole line earlier or later. D
 
 If the lines feel too long, open **Captions → Grouping**. Try **Sentence** for an interview or **Three words** for short, animated phrases. Check a fast section and a slow section before settling on a word count.
 
-> **Tip:** Regroup before styling. **Regroup captions** moves words between captions and resets individual caption styles. **Apply timing only** keeps the current word groups.
+**Regroup captions** moves words into new lines and keeps captions with different styles, positions or motion separate. Choose **Apply timing only** to keep the words in their current groups.
 
 ### 4. Style and animate the captions
 
-Select a caption and open **Templates** to preview a style over your footage. Choose **This caption** to change one line or **Apply to all** for a consistent look across the project.
+1. Select a caption and open **Templates**. Search by name or browse Creator, Editorial, Cinematic, Handmade, Playful and Artistic. Each category starts with **Most motion first**. Click that button to put quieter styles first. Favorites follow the same order.
+2. Click a template to see it loop over your footage. Try **Tangerine** for a punchy reel, **Podcast Clip** to highlight the spoken word, or **Film Dialogue** for steady subtitles. Click the star on a template to save it to **Favorites**.
+3. Choose **This caption** or **Apply to all**. Press **Esc** to cancel the preview. To move just one line, select it, choose **Design → Selected only**, then drag the caption on the video.
+4. To emphasize a phrase, open **Captions**, hold **Ctrl** and click the words, then check **Keyword**. Under **Design → Keywords**, change their size, weight, case or outline. To animate only those words, preview an effect in **Motion** and choose **Selected words**.
 
-Open **Motion** to preview animations. You can apply an effect to selected words, a single caption, or the whole project. To emphasize one word, select it and enable **Keyword** in the properties panel.
-
-Press **Ctrl+S** to save. You can reopen the project from the dashboard.
+Press **Ctrl+S** to save. Motion edits stay with the project and support **Undo**. To reuse an effect in another project, open the **Motion** tab in the properties panel and choose **Preset → Save as new preset**.
 
 ### 5. Export your work
 

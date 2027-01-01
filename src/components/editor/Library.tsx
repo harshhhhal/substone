@@ -1,11 +1,11 @@
 /** Left panel: templates, the motion library and media details. */
 import { useMemo, useState, type ReactNode } from 'react';
-import { Search, Star } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Search, Star } from 'lucide-react';
 import type { AnimationLevel, AnimationPreset, CaptionStyle } from '../../types';
 import { useEditor, focusCaption, styleOf } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
 import { CATEGORIES } from '../../lib/animation';
-import { TEMPLATES, TEMPLATE_CATEGORIES } from '../../lib/templates';
+import { byMotion, TEMPLATES, TEMPLATE_CATEGORIES } from '../../lib/templates';
 import { BUILT_IN_STYLES } from '../../lib/styles';
 import { withStyle } from '../../lib/apply';
 import { uid, shortTime } from '../../lib/util';
@@ -44,17 +44,20 @@ export function TemplateLibrary() {
   const [collection, setCollection] = useState<'all' | 'favorites' | 'mine'>('all');
   const [cat, setCat] = useState('All');
   const [query, setQuery] = useState('');
+  const [mostFirst, setMostFirst] = useState(true);
+  const SortIcon = mostFirst ? ArrowDownWideNarrow : ArrowUpNarrowWide;
   const groups = useMemo(() => {
     const terms = query.toLowerCase().trim().split(/\s+/);
     return TEMPLATE_CATEGORIES.filter(category => cat === 'All' || category === cat).map(category => ({
       category,
       templates: TEMPLATES.filter(t => {
         if (t.category !== category || (collection === 'favorites' && !favoriteTemplates.includes(t.id))) return false;
-        const keywords = [t.name, t.category, t.tags, t.style.fontFamily, t.sample].join(' ').toLowerCase();
+        const keywords = [t.name, t.category, t.tags, t.style.fontFamily, t.style.keyword?.font,
+          t.style.layout, t.animationId.replaceAll('_', ' '), t.sample].join(' ').toLowerCase();
         return terms.every(term => keywords.includes(term));
-      }),
+      }).sort(byMotion(mostFirst)),
     })).filter(group => group.templates.length);
-  }, [cat, collection, favoriteTemplates, query]);
+  }, [cat, collection, favoriteTemplates, query, mostFirst]);
   const caption = focusCaption(project, selected, time);
   const current = styleOf(project.styles, caption);
   const applyStyle = (s: CaptionStyle) => edit((d) => withStyle(d, s, selected.length ? selected : 'all'));
@@ -87,7 +90,11 @@ export function TemplateLibrary() {
           </select>
         </div>}
       </div>
-      <div key={collection + ':' + cat + ':' + query} className="min-h-0 flex-1 overflow-auto px-3 pb-3">
+      {collection !== 'mine' && <button type="button" className="flex items-center justify-between px-3 pt-2 text-xs font-semibold text-mute hover:text-ink"
+        onClick={() => setMostFirst(v => !v)} title="Reverse motion order">
+        <span>{mostFirst ? 'Most motion first' : 'Least motion first'}</span><SortIcon size={16} />
+      </button>}
+      <div key={collection + ':' + cat + ':' + query + mostFirst} className="min-h-0 flex-1 overflow-auto px-3 pb-3">
         {collection !== 'mine' ? <>
           {!groups.length && <div className="template-empty" role="status">
             {collection === 'favorites' && !favoriteTemplates.length ? <>
@@ -122,7 +129,7 @@ export function TemplateLibrary() {
             <p className="mb-2 text-mute">Click a style to apply it to {selected.length ? 'the selection' : 'all captions'}. Motion stays as it is.</p>
             <div className="grid grid-cols-2 gap-2.5">
               {saved.map((s) => styleCard(s, <IconButton icon="trash" size={13} label={`Delete ${s.name}`} onClick={() => deleteStyle(s.id)} />))}
-              {mine.map((s) => styleCard(s))}
+              {mine.filter(s => !saved.some(item => item.id === s.id)).map((s) => styleCard(s))}
             </div>
           </>
         )}
@@ -137,11 +144,19 @@ export function MotionLibrary() {
   const project = useEditor((s) => s.project)!;
   const { selected, time, tryOn, audition } = useEditor();
   const { saveAnimation, deleteAnimation } = useApp();
-  const animations = useAnimations();
+  const animations = useAnimations(project.motionPresets);
+  const removeMotion = (id: string) => {
+    if (project.motionPresets?.some(a => a.id === id)) {
+      useEditor.getState().edit(d => ({ motionPresets: d.motionPresets?.filter(a => a.id !== id) }));
+    } else {
+      useEditor.getState().endAudition();
+      deleteAnimation(id);
+    }
+  };
   const [cat, setCat] = useState('All');
   const [level, setLevel] = useState<'all' | AnimationLevel>('all');
   const current = focusCaption(project, selected, time)?.animationId;
-  const list = animations.filter((a) => (level === 'all' || a.level === level) && (cat === 'All' ? a.category !== 'Basics' || !a.builtIn : cat === 'Yours' ? !a.builtIn : a.builtIn && a.category === cat));
+  const list = animations.filter((a) => (level === 'all' || a.level === level) && (cat === 'All' || (cat === 'Yours' ? !a.builtIn : a.builtIn && a.category === cat)));
   const styleFor = (a: AnimationPreset): CaptionStyle => ({ ...BUILT_IN_STYLES[0], strokeWidth: 0, fontSize: 92, autoKeyword: a.target === 'keyword' || a.category === 'Kinetic', keyword: a.emphasis === 'Keyword Swell' ? { color: a.accent } : {}, activeColor: '#ffffff' });
 
   return (
@@ -156,7 +171,7 @@ export function MotionLibrary() {
               thumb={(play) => <Thumb style={styleFor(a)} anim={a} text="Make it move" play={play} />}
               tools={<>
                 <IconButton icon="copy" size={13} label={`Duplicate ${a.name}`} onClick={() => { saveAnimation({ ...a, id: uid('anim'), name: `${a.name} copy` }); setCat('Yours'); }} />
-                {!a.builtIn && <IconButton icon="trash" size={13} label={`Delete ${a.name}`} onClick={() => confirm(`Delete “${a.name}”? Captions using it will show no motion.`) && deleteAnimation(a.id)} />}
+                {!a.builtIn && <IconButton icon="trash" size={13} label={`Delete ${a.name}`} onClick={() => confirm(`Delete “${a.name}”? Captions using it will show no motion.`) && removeMotion(a.id)} />}
               </>} />
           ))}
         </div>

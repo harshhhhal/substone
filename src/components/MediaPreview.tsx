@@ -10,7 +10,7 @@ import type { ExportSettings, Project } from '../types';
 
 export function MediaPreview({ project, output, subtitles = false }: { project: Project; output?: ExportSettings; subtitles?: boolean }) {
   const src = useEditor(s => s.mediaUrl);
-  const animations = useAnimations();
+  const animations = useAnimations(project.motionPresets);
   const video = useRef<HTMLVideoElement>(null);
   const player = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);

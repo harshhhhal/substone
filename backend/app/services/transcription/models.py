@@ -105,6 +105,7 @@ def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None]
 
 def _download(target: Path, name: str, on_status: Callable[[str], None] | None) -> None:
     from huggingface_hub import snapshot_download
+    from tqdm import tqdm
 
     repo, size_mb = CATALOG[name]
     target.mkdir(parents=True, exist_ok=True)
@@ -114,15 +115,32 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None) 
     state.write_bytes(b"downloading")
     done = threading.Event()
 
+    received = 0
+    lock = threading.Lock()
+
+    class TransferProgress(tqdm):
+        """Hub reports network transfer and local reconstruction separately."""
+        def __init__(self, *args, **kwargs):
+            self.transfer = kwargs.get("desc") == "Downloading bytes"
+            kwargs["disable"] = True
+            super().__init__(*args, **kwargs)
+
+        def update(self, n=1):
+            nonlocal received
+            with lock:
+                self.n += n
+                if self.transfer:
+                    received += n
+
+    def publish():
+        if on_status:
+            with lock:
+                got = received // 1_000_000
+            on_status(f"Downloading the {name} model: {got} of about {size_mb} MB")
+
     def report():
-        while not done.wait(1.0):
-            if not on_status:
-                continue
-            try:
-                got = sum(f.stat().st_size for f in target.rglob("*") if f.is_file()) // 1_000_000
-            except OSError:
-                continue  # A temporary file changed while gathering progress.
-            on_status(f"Downloading the {name} model (first time only): {got} of about {size_mb} MB")
+        while not done.wait(0.5):
+            publish()
 
     reporter = threading.Thread(target=report, daemon=True)
     reporter.start()
@@ -130,7 +148,8 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None) 
     try:
         for attempt in range(4):
             try:
-                snapshot_download(repo, local_dir=target, allow_patterns=FILES)
+                options = {"tqdm_class": TransferProgress} if on_status else {}
+                snapshot_download(repo, local_dir=target, allow_patterns=FILES, **options)
                 break
             except PermissionError:
                 if attempt == 3:
@@ -149,3 +168,4 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None) 
     if not _has_files(target):
         raise JobError(f"The '{name}' download is incomplete. Try again.")
     state.write_bytes(b"ready")
+    publish()

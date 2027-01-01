@@ -22,7 +22,7 @@ function useShortcuts() {
       const key = e.key.toLowerCase();
       if (mod && key === 's') { e.preventDefault(); (document.activeElement as HTMLElement)?.blur(); void useEditor.getState().save(); return; }
       const t = e.target as HTMLElement;
-      if (e.altKey || t.closest('.activity') || t.closest('textarea, select, dialog, input:not([type=checkbox]):not([type=range])')) return;
+      if (e.defaultPrevented || e.isComposing || e.altKey || t.closest('.activity, [contenteditable=true], textarea, select, dialog, input:not([type=range])')) return;
       if (e.key === 'Escape' && s.audition) s.endAudition();
       else if (mod && key === 'z') { e.preventDefault(); s.endAudition(); if (e.shiftKey) s.redo(); else s.undo(); }
       else if (mod && key === 'y') { e.preventDefault(); s.endAudition(); s.redo(); }
@@ -30,8 +30,8 @@ function useShortcuts() {
       else if (e.code === 'Space' && !t.closest('button:not([data-word-btn]), a, input:not([type=checkbox])')) { e.preventDefault(); s.setPlaying(!s.playing); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); s.seek(s.time - (e.shiftKey ? 5 : 1)); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); s.seek(s.time + (e.shiftKey ? 5 : 1)); }
-      else if (e.key === 'Home') s.seek(0);
-      else if (e.key === 'End') s.seek(s.project!.duration);
+      else if (e.key === 'Home') { e.preventDefault(); s.seek(0); }
+      else if (e.key === 'End' && s.project) { e.preventDefault(); s.seek(s.project.duration); }
       else if (e.key === 'Delete' && s.selected.length) { s.edit((d) => ({ captions: d.captions.filter((c) => !s.selected.includes(c.id)) })); s.select([]); }
       else if (e.key === 'Escape') s.select([]);
     };

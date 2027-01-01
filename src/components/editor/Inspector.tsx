@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { AnimationPreset, CaptionStyle, KeywordStyle } from '../../types';
 import { useEditor, focusCaption, styleOf } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
-import { EASINGS, EMPHASES, ENTRANCES, EXITS } from '../../lib/animation';
+import { BUILT_IN_ANIMATIONS, EASINGS, EMPHASES, ENTRANCES, EXITS } from '../../lib/animation';
 import { BUILT_IN_FONTS } from '../../lib/styles';
 import { uid } from '../../lib/util';
 import { Thumb } from '../Thumb';
@@ -10,13 +10,15 @@ import { Button, Color, Disclosure, IconButton, Num, Segmented, Select, Slider, 
 
 export function Inspector({ onBrowseMotion, onClose }: { onBrowseMotion: () => void; onClose: () => void }) {
   const [tab, setTab] = useState<'design' | 'motion'>('design');
+  const previewing = useEditor(s => !!s.audition);
   return (
     <aside className="flex w-[300px] shrink-0 flex-col border-l border-line bg-panel max-xl:w-[256px]" aria-label="Properties">
       <div className="flex items-center gap-1 p-2">
         <Segmented className="flex-1" label="Properties" value={tab} onChange={setTab} options={[{ id: 'design', text: 'Design' }, { id: 'motion', text: 'Motion' }]} />
         <IconButton icon="closeRight" label="Hide properties" onClick={onClose} />
       </div>
-      <div key={tab} className="property-body min-h-0 flex-1 overflow-auto">{tab === 'design' ? <Design /> : <Motion onBrowse={onBrowseMotion} />}</div>
+      {previewing && <p className="m-3 rounded-lg bg-raised p-3 text-xs" role="status">Apply or cancel the preview to edit these settings.</p>}
+      <div key={tab} inert={previewing} className={`property-body min-h-0 flex-1 overflow-auto ${previewing ? 'opacity-50' : ''}`}>{tab === 'design' ? <Design /> : <Motion onBrowse={onBrowseMotion} />}</div>
     </aside>
   );
 }
@@ -25,10 +27,10 @@ function Design() {
   const project = useEditor((s) => s.project)!;
   const { selected, time, edit } = useEditor();
   const { fonts, favoriteFonts, importFont, deleteFont, toggleFavorite, notify } = useApp();
-  const [scope, setScope] = useState<'style' | 'selection'>('style');
+  const selectionOnly = useEditor(s => s.selectionOnly);
   const input = useRef<HTMLInputElement>(null);
   const caption = focusCaption(project, selected, time);
-  const own = scope === 'selection' && selected.length > 0;
+  const own = selectionOnly && selected.length > 0;
   const s = own ? styleOf(project.styles, caption) : project.styles.find((x) => x.id === caption?.styleId) ?? project.styles[0];
 
   const set = (patch: Partial<CaptionStyle>) => edit((d) => own
@@ -49,7 +51,7 @@ function Design() {
     <div className="design-controls space-y-3 px-4 pt-1 pb-4">
       <div>
         <div className="style-label"><span>Style</span><strong data-testid="style-name" title={s.name}>{s.name}</strong></div>
-        <Segmented label="Changes apply to" value={own ? 'selection' : 'style'} onChange={(v) => { if (v === 'selection' && !selected.length) return notify('Select a caption first.'); setScope(v); }}
+        <Segmented label="Changes apply to" value={own ? 'selection' : 'style'} onChange={(v) => { if (v === 'selection' && !selected.length) return notify('Select a caption first.'); useEditor.setState({ selectionOnly: v === 'selection' }); }}
           options={[{ id: 'style', text: 'Whole style' }, { id: 'selection', text: selected.length > 1 ? `Selected (${selected.length})` : 'Selected only' }]} />
         {caption?.styleOverride && <button type="button" className="mt-1.5 text-mute underline hover:text-ink" onClick={() => edit((d) => ({ captions: d.captions.map((c) => (c.id === caption.id || selected.includes(c.id) ? { ...c, styleOverride: undefined } : c)) }))}>Remove caption overrides</button>}
       </div>
@@ -71,7 +73,7 @@ function Design() {
       <div className="color-row flex justify-between px-1">
         <Swatch label="Text" value={s.color} onChange={(v) => set({ color: v, inactiveColor: v })} />
         <Swatch label="Keyword" value={kw.color ?? s.activeColor} onChange={(v) => setKw({ color: v })} />
-        <Swatch label="Spoken" value={s.activeColor} onChange={(v) => set({ activeColor: v })} />
+        <Swatch label="Spoken" value={s.activeColor} onChange={(v) => set({ activeColor: v, highlightActive: true, inactiveColor: s.highlightActive ? s.inactiveColor : s.color })} />
         <Swatch label="Outline" value={s.strokeColor} onChange={(v) => set({ strokeColor: v, strokeWidth: s.strokeWidth || 4 })} />
       </div>
     </div>
@@ -80,18 +82,36 @@ function Design() {
       <Select label="Weight" value={s.fontWeight} onChange={(v) => set({ fontWeight: v })} options={[[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]} />
       {num('Letter spacing', 'letterSpacing', -5, 30, 0.5)}{num('Line spacing', 'lineHeight', 0.8, 2.4, 0.05)}{num('Maximum lines', 'maxLines', 1, 5)}
       {toggle('Wrap text', 'wrap')}
-      <Select label="Layout" value={s.layout ?? 'lines'} options={[['lines', 'Lines'], ['subtitle', 'Balanced subtitles'], ['stack', 'Stacked keywords']]} onChange={(layout) => set({ layout })} />
+      {toggle('Italic', 'italic')}
+      <Select label="Layout" value={s.layout ?? 'lines'} options={[
+        ['lines', 'Lines'], ['subtitle', 'Balanced subtitles'], ['stack', 'Stacked keywords'],
+        ['solo', 'One word at a time'], ['pairs', 'Word pairs'], ['steps', 'Staggered lines'], ['spread', 'Spaced words'],
+        ['phrase', 'Grouped highlights'], ['bracket', 'Offset highlights'],
+      ]} onChange={(layout) => set({ layout })} />
       {num('Word tilt', 'tilt', 0, 10, 0.5)}
       {fonts.map((f) => <div key={f.id} className="flex items-center justify-between"><span className="truncate">{f.family}</span><IconButton icon="trash" size={13} label={`Remove ${f.family}`} onClick={() => void deleteFont(f.id)} /></div>)}
     </Disclosure>
     <Disclosure title="Keywords">
       <Toggle label="Pick automatically" value={!!s.autoKeyword} onChange={(autoKeyword) => set({ autoKeyword })} />
+      {s.autoKeyword && <Select label="Emphasis" value={kw.endingWords ?? -1}
+        options={[[-1, 'Strongest word'], [0, 'Ending phrase'], [1, 'Last word'], [2, 'Last 2 words'], [3, 'Last 3 words']]}
+        onChange={v => setKw({ endingWords: v < 0 ? undefined : v })} />}
       <Select label="Font" value={kw.font ?? ''} options={[['', 'Same as text'], ...all.map((f): [string, string] => [f, f])]} onChange={(font) => setKw({ font: font || undefined })} />
       <Slider label="Keyword size" value={kw.scale ?? 1} min={0.6} max={2.6} step={0.05} onChange={(scale) => setKw({ scale })} />
-      <Toggle label="Italic" value={!!kw.italic} onChange={(italic) => setKw({ italic })} />
+      <Select label="Keyword weight" value={kw.weight ?? 0} options={[[0, 'Same as text'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]}
+        onChange={weight => setKw({ weight: weight || undefined })} />
+      <Select label="Keyword case" value={kw.textCase ?? 'inherit'} options={[['inherit', 'Same as text'], ['none', 'As typed'], ['uppercase', 'Uppercase'], ['lowercase', 'Lowercase']]}
+        onChange={textCase => setKw({ textCase: textCase === 'inherit' ? undefined : textCase })} />
+      <Toggle label="Italic" value={kw.italic ?? !!s.italic} onChange={(italic) => setKw({ italic })} />
+      <Toggle label="Separate outline" value={kw.strokeWidth !== undefined}
+        onChange={on => setKw({ strokeWidth: on ? s.strokeWidth || 2 : undefined })} />
+      {kw.strokeWidth !== undefined && <>
+        <Color label="Keyword outline" value={kw.strokeColor ?? s.strokeColor} onChange={strokeColor => setKw({ strokeColor })} />
+        <Slider label="Keyword outline width" min={0} max={12} step={.5} value={kw.strokeWidth} onChange={strokeWidth => setKw({ strokeWidth })} />
+      </>}
       <Toggle label="Backing plate" value={!!kw.plate} onChange={(on) => setKw({ plate: on ? '#2f6bff' : undefined })} />
       {kw.plate && <Color label="Plate colour" value={kw.plate} onChange={(plate) => setKw({ plate })} />}
-      <p className="text-mute">To choose a keyword yourself, select a word in Captions and mark it.</p>
+      <p className="text-mute">Mark words in Captions to override automatic emphasis. Grouped and offset layouts keep adjacent marked words together.</p>
     </Disclosure>
     <Disclosure title="Colour, outline and background">
       {toggle('Highlight spoken word', 'highlightActive')}{color('Unspoken words', 'inactiveColor')}
@@ -131,7 +151,10 @@ function StyleActions({ current }: { current: CaptionStyle }) {
         <Button onClick={() => add({ ...current, id: uid('style'), name: `${current.name} copy` })}>Duplicate</Button>
         <Button onClick={() => { const { id: _i, name: _n, ...rest } = styleOf(project.styles, caption); styleClipboard = rest; notify('Style copied.'); }}>Copy style</Button>
         <Button onClick={() => { if (!styleClipboard) return notify('Copy a style first.'); edit((d) => ({ captions: d.captions.map((c) => (targets.includes(c.id) ? { ...c, styleOverride: { ...styleClipboard } } : c)) })); }}>Paste style</Button>
-        <Button onClick={() => edit((d) => ({ captions: d.captions.map((c) => ({ ...c, styleId: current.id, styleOverride: undefined })) }))}>Apply to all</Button>
+        <Button onClick={() => edit((d) => ({
+          styles: d.styles.map(s => s.id === current.id ? structuredClone(current) : s),
+          captions: d.captions.map(c => ({ ...c, styleId: current.id, styleOverride: undefined })),
+        }))}>Apply to all</Button>
         <Button onClick={() => { const name = prompt('Name this style', current.name)?.trim(); if (name) { saveStyle({ ...current, id: uid('style'), name }); notify(`Saved “${name}”.`); } }}>Save preset</Button>
       </div>
     </Disclosure>
@@ -142,19 +165,26 @@ function Motion({ onBrowse }: { onBrowse: () => void }) {
   const project = useEditor((s) => s.project)!;
   const { selected, time, edit, tryOn, audition } = useEditor();
   const { saveAnimation, notify } = useApp();
-  const animations = useAnimations();
+  const animations = useAnimations(project.motionPresets);
   const caption = focusCaption(project, selected, time);
   if (!caption) return <p className="px-4 text-mute">Add a caption to edit its motion.</p>;
   const a = findAnimation(animations, caption.animationId);
   const style = styleOf(project.styles, caption);
   const targets = selected.length ? selected : project.captions.filter((c) => c.animationId === caption.animationId).map((c) => c.id);
 
-  // Built-in motion stays as it is: the first change makes an editable copy for these captions.
+  // A selection gets its own editable copy if anyone else uses this motion.
+  // Keep it in the undoable document, separate from the global preset library.
   const set = (patch: Partial<AnimationPreset>) => {
-    if (!a.builtIn) return saveAnimation({ ...a, ...patch });
-    const copy = { ...a, ...patch, id: uid('anim'), name: `${a.name} (custom)` };
-    saveAnimation(copy);
-    edit((d) => ({ captions: d.captions.map((c) => (targets.includes(c.id) ? { ...c, animationId: copy.id } : c)) }));
+    const ids = new Set(targets);
+    const shared = project.captions.some(c => (c.animationId === a.id && !ids.has(c.id)) || c.words.some(w => w.animationId === a.id));
+    const local = !shared && project.motionPresets?.some(p => p.id === a.id);
+    const id = local ? a.id : uid('motion');
+    const copy = { ...a, name: local || a.name.endsWith(' (custom)') ? a.name : `${a.name} (custom)`, ...patch, id, builtIn: false };
+    edit(d => ({
+      motionPresets: [...(d.motionPresets ?? []).filter(p => p.id !== id), copy],
+      captions: local && !d.captions.some(c => ids.has(c.id) && c.animationId !== id)
+        ? d.captions : d.captions.map(c => ids.has(c.id) ? { ...c, animationId: id } : c),
+    }), `motion:${id}:${Object.keys(patch).join()}`);
   };
   const num = (label: string, key: keyof AnimationPreset, min: number, max: number, step: number) => <Slider label={label} value={a[key] as number} min={min} max={max} step={step} onChange={(v) => set({ [key]: v })} />;
 
@@ -173,7 +203,12 @@ function Motion({ onBrowse }: { onBrowse: () => void }) {
       <Button variant="primary" className="w-full" disabled={!!audition} onClick={() => tryOn('animation', a.id)}>Play on video</Button>
     </div>
     <Disclosure title="Entrance, emphasis, exit">
-      <Select label="Entrance" value={a.entrance} options={ENTRANCES} onChange={(entrance) => set({ entrance })} />
+      <Select label="Entrance" value={a.entrance} options={ENTRANCES} onChange={entrance => {
+        const defaults = BUILT_IN_ANIMATIONS.find(p => p.name === entrance) ?? BUILT_IN_ANIMATIONS.find(p => p.entrance === entrance);
+        if (!defaults || entrance === 'None') return set({ entrance });
+        const { level, timing, stagger, duration, direction, scale, opacity, x, y, easing } = defaults;
+        set({ entrance, level, timing, stagger, duration, direction, scale, opacity, x, y, easing });
+      }} />
       <Select label="Emphasis" value={a.emphasis} options={EMPHASES} onChange={(emphasis) => set({ emphasis, ...(a.level === 'caption' && emphasis !== 'None' ? { level: 'word' as const } : {}) })} />
       <Select label="Emphasis on" value={a.target ?? 'spoken'} options={[['spoken', 'Spoken word'], ['keyword', 'Keyword']]} onChange={(target) => set({ target })} />
       <Select label="Exit" value={a.exit} options={EXITS} onChange={(exit) => set({ exit })} />

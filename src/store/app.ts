@@ -174,8 +174,8 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }));
 
-export const useAnimations = () => {
+export const useAnimations = (projectPresets?: AnimationPreset[]) => {
   const custom = useApp((s) => s.animations);
-  return useMemo(() => [...BUILT_IN_ANIMATIONS, ...custom], [custom]);
+  return useMemo(() => [...BUILT_IN_ANIMATIONS, ...(projectPresets ?? []), ...custom], [custom, projectPresets]);
 };
 export const findAnimation = (list: AnimationPreset[], id: string) => list.find((a) => a.id === id) ?? BUILT_IN_ANIMATIONS.find((a) => a.id === 'clean')!;

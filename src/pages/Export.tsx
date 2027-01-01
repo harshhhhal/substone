@@ -17,7 +17,7 @@ export function Export() {
   const [files, setFiles] = useState(false);
   const [o, setO] = useState<ExportSettings>(DEFAULT_EXPORT);
   const notify = useApp((s) => s.notify);
-  const animations = useAnimations();
+  const animations = useAnimations(project.motionPresets);
   const status = useStatus();
   const set = (p: Partial<ExportSettings>) => setO({ ...o, ...p });
   const w = project.media?.width || 1920, h = project.media?.height || 1080;

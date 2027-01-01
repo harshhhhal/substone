@@ -8,7 +8,7 @@ import { useApp } from '../../store/app';
 import { applyTiming, captionText, mergeCaptions, moveCaption, regroup, resizeCaption, retext, searchReplace, splitCaption, timeWords } from '../../lib/captions';
 import { parseSubtitles } from '../../lib/formats';
 import { suggest } from '../../lib/suggestions';
-import { parseTime, round, stamp, uid } from '../../lib/util';
+import { clamp, parseTime, round, stamp, uid } from '../../lib/util';
 import { Button, IconButton, Num, Segmented, Select } from '../ui';
 import { shortTime } from '../../lib/util';
 
@@ -29,6 +29,7 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
   const [editing, setEditing] = useState<{ word: string | null; text: string } | null>(null);
   const ref = useRef<HTMLLIElement>(null);
   const on = selected.includes(c.id);
+  const duration = useEditor(s => s.project!.duration);
 
   useEffect(() => { if (active) ref.current?.scrollIntoView({ block: 'nearest' }); }, [active]);
 
@@ -44,11 +45,12 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
       if (!w || text.trim() === w.text) return;
       const parts = text.trim().split(/\s+/).filter(Boolean);
       if (!parts.length && c.words.length === 1) return;
-      const fresh = parts.length > 1 ? timeWords(text, w.start, w.end) : parts.length ? [{ ...w, text: parts[0] }] : [];
+      const fresh = parts.length > 1 ? timeWords(text, w.start, w.end).map(part => ({ ...part, highlight: w.highlight, animationId: w.animationId })) : parts.length ? [{ ...w, text: parts[0] }] : [];
       replace({ ...c, edited: true, words: c.words.flatMap((x) => (x.id === word ? fresh : [x])) });
     } else if (text.trim()) replace(retext(c, text));
   };
   const keys = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(); }
     if (e.key === 'Escape') { cancelled.current = true; setEditing(null); }
   };
@@ -58,7 +60,7 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
   const addAfter = () => change((caps, i) => {
     const next = caps[i + 1];
     const start = c.end;
-    const end = Math.min(next?.start ?? start + 1.5, start + 1.5);
+    const end = Math.min(next?.start ?? duration, duration, start + 1.5);
     if (end - start < 0.2) { useApp.getState().notify('There is no gap after this caption. Shorten it first, then add one.'); return caps; }
     const fresh: Caption = { id: uid('cap'), start, end, styleId: c.styleId, animationId: c.animationId, words: timeWords('New caption', start, end), edited: true };
     return [...caps.slice(0, i + 1), fresh, ...caps.slice(i + 1)];
@@ -70,8 +72,10 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
       <div className="flex min-h-6 items-center gap-1 text-[11px] text-mute">
         <input type="checkbox" aria-label={`Select caption ${index + 1}`} checked={on} className={on || picking ? '' : 'w-0 opacity-0 group-hover:w-3.5 group-hover:opacity-100 focus:w-3.5 focus:opacity-100'} onChange={(e) => select(e.target.checked ? [...selected, c.id] : selected.filter((x) => x !== c.id))} />
         {on ? <>
-          <TimeInput label="Start time" value={c.start} onCommit={(v) => replace(resizeCaption(c, v, Math.max(c.end, v + 0.1)))} />
-          <TimeInput label="End time" value={c.end} onCommit={(v) => replace(resizeCaption(c, c.start, v))} />
+          <TimeInput label="Start time" value={c.start} onCommit={v => change((caps, i) => caps.map(x => x.id === c.id
+            ? resizeCaption(c, clamp(v, Math.min(c.start, caps[i - 1]?.end ?? 0), c.end - .1), c.end) : x))} />
+          <TimeInput label="End time" value={c.end} onCommit={v => change((caps, i) => caps.map(x => x.id === c.id
+            ? resizeCaption(c, c.start, clamp(v, c.start + .1, Math.min(duration, Math.max(c.end, caps[i + 1]?.start ?? duration)))) : x))} />
         </> : <span className="px-1">{shortTime(c.start)}</span>}
         <span className="flex-1" />
         {c.speaker && <span className="text-pick">{c.speaker}</span>}
@@ -86,7 +90,12 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
           ) : (
             <button key={w.id} type="button" data-word-btn title={`${stamp(w.start)} to ${stamp(w.end)}. Double-click to edit.`}
               className={`rounded-md px-1 ${selectedWords.includes(w.id) ? 'bg-pick text-ground' : w.id === activeWord ? 'bg-cue text-[#121316]' : w.highlight ? 'text-cue' : 'hover:bg-hover'}`}
-              onClick={(e) => { const words = e.ctrlKey || e.metaKey || e.shiftKey ? (selectedWords.includes(w.id) ? selectedWords.filter((x) => x !== w.id) : [...selectedWords, w.id]) : [w.id]; select([c.id], words); seek(w.start + Math.min(0.24, (w.end - w.start) * 0.9)); }}
+              onClick={e => {
+                const extend = on && (e.ctrlKey || e.metaKey || e.shiftKey);
+                const words = !extend ? [w.id] : selectedWords.includes(w.id) ? selectedWords.filter(x => x !== w.id) : [...selectedWords, w.id];
+                select([c.id], words);
+                seek(w.start + Math.min(.24, (w.end - w.start) * .9));
+              }}
               onDoubleClick={(e) => { e.stopPropagation(); open(w.id, w.text); }}>{w.text}</button>
           ))}
         </p>
@@ -107,8 +116,9 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
           {(['start', 'end'] as const).map((k) => (
             <TimeInput key={k} label={`Word ${k} time`} value={c.words[splitAt][k]} onCommit={(v) => replace({ ...c, edited: true, words: c.words.map((w, j) => {
               if (j !== splitAt) return w;
-              const t = round(Math.min(c.end, Math.max(c.start, v)));
-              return k === 'start' ? { ...w, start: Math.min(t, w.end) } : { ...w, end: Math.max(t, w.start) };
+              const lo = k === 'start' ? c.words[j - 1]?.end ?? c.start : w.start + .001;
+              const hi = k === 'end' ? c.words[j + 1]?.start ?? c.end : w.end - .001;
+              return hi < lo ? w : { ...w, [k]: round(clamp(v, lo, hi)) };
             }) })} />
           ))}
           <label className="flex items-center gap-1"><input type="checkbox" checked={!!c.words[splitAt].highlight} onChange={(e) => replace({ ...c, words: c.words.map((w) => (selectedWords.includes(w.id) ? { ...w, highlight: e.target.checked } : w)) })} />Keyword</label>
@@ -153,7 +163,7 @@ export function Transcript() {
   };
 
   const addFirst = () => {
-    const start = Math.min(time, Math.max(0, project.duration - 1.5));
+    const start = time;
     const next = captions.find((c) => c.start >= start);
     if (captions.some((c) => start >= c.start && start < c.end)) return notify('A caption is already on screen here. Move the playhead to a gap.');
     const end = Math.min(start + 1.5, next?.start ?? project.duration);
@@ -210,8 +220,8 @@ export function Transcript() {
             ))}
           <p className="text-mute">Regrouping moves words between captions. It never changes their text. Per-caption style overrides are reset.</p>
           <div className="flex gap-2">
-            <Button variant="primary" onClick={() => { edit((d) => ({ captions: regroup(d.captions, d.grouping) })); select([]); }}>Regroup captions</Button>
-            <Button onClick={() => edit((d) => ({ captions: applyTiming(d.captions, d.grouping) }))}>Apply timing only</Button>
+            <Button variant="primary" onClick={() => { edit((d) => ({ captions: regroup(d.captions, d.grouping, project.duration) })); select([]); }}>Regroup captions</Button>
+            <Button onClick={() => edit((d) => ({ captions: applyTiming(d.captions, d.grouping, project.duration) }))}>Apply timing only</Button>
           </div>
         </div>
       )}
@@ -229,7 +239,12 @@ export function Transcript() {
             <Button disabled={!captions.length} onClick={() => nudge(0.05)}>50 ms later</Button>
           </div>
           <div className="flex items-center gap-2"><span className="text-mute">Shift by seconds</span><Num label="Shift by seconds" value={shift} min={-60} max={60} step={0.01} onChange={setShift} />
-            <Button disabled={!selected.length} onClick={() => edit((d) => ({ captions: d.captions.map((c) => (selected.includes(c.id) ? { ...moveCaption(c, c.start + shift), edited: true } : c)).sort((a, b) => a.start - b.start) }))}>Shift</Button>
+            <Button disabled={!selected.length} onClick={() => {
+              const targets = new Set(selected);
+              if (captions.some(c => targets.has(c.id) && (c.start + shift < 0 || c.end + shift > project.duration)))
+                return notify('That shift would move a caption outside the media.');
+              edit(d => ({ captions: d.captions.map(c => targets.has(c.id) ? { ...moveCaption(c, c.start + shift), edited: true } : c).sort((a, b) => a.start - b.start) }));
+            }}>Shift</Button>
           </div>
           <div className="flex gap-2">
             <Button disabled={selected.length < 2} title="Merges the selected captions that are next to each other" onClick={() => { edit((d) => ({ captions: d.captions.reduce<Caption[]>((out, c) => { const last = out[out.length - 1]; if (last && selected.includes(c.id) && selected.includes(last.id)) out[out.length - 1] = mergeCaptions(last, c); else out.push(c); return out; }, []) })); select([]); }}>Merge</Button>

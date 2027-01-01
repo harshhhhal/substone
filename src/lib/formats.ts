@@ -49,16 +49,18 @@ export function toASS(caps: Caption[], styles: CaptionStyle[], width = 1920, hei
     if (s.textCase === 'uppercase') text = text.toUpperCase().replace(/\\N/g, '\\N');
     if (s.textCase === 'lowercase') text = text.toLowerCase().replace(/\\n/g, '\\N');
     const an = { bottom: 1, middle: 4, top: 7 }[s.anchor] + { left: 0, center: 1, right: 2 }[s.align];
-    const left = s.x - s.width / 2;
-    const px = s.align === 'left' ? left : s.align === 'right' ? left + s.width : s.x;
-    const pos = `{\\an${an}\\pos(${Math.round((px / 100) * width)},${Math.round((s.y / 100) * height)})}`;
+    const box = Math.min(s.width, 100 - 2 * s.safeMargin);
+    const left = Math.max(s.safeMargin, Math.min(100 - s.safeMargin - box, s.x - box / 2));
+    const px = left + box * { left: 0, center: .5, right: 1 }[s.align];
+    const py = Math.max(s.safeMargin, Math.min(100 - s.safeMargin, s.y));
+    const pos = `{\\an${an}\\pos(${Math.round((px / 100) * width)},${Math.round((py / 100) * height)})}`;
     return `Dialogue: ${v4plus ? '0' : 'Marked=0'},${assTime(c.start)},${assTime(c.end)},${name},,0,0,0,,${pos}${text}`;
   });
   const styleLines = used.map((s, i) => {
     const primary = assColor(s.color, s.opacity);
     const outline = assColor(s.strokeColor);
     const back = assColor(s.background ? s.backgroundColor : s.shadowColor, s.background ? s.backgroundOpacity : 0.6);
-    const common = `Style${i + 1},${s.fontFamily},${Math.round(s.fontSize * k)},${primary},${assColor(s.activeColor)},${outline},${back},${s.fontWeight >= 600 ? -1 : 0},0`;
+    const common = `Style${i + 1},${s.fontFamily},${Math.round(s.fontSize * k)},${primary},${assColor(s.activeColor)},${outline},${back},${s.fontWeight >= 600 ? -1 : 0},${s.italic ? -1 : 0}`;
     const border = `${s.background ? 3 : 1},${+(s.strokeWidth * k).toFixed(1)},${s.shadow ? +(Math.abs(s.shadowY) * k).toFixed(1) : 0}`;
     return v4plus
       ? `Style: ${common},0,0,100,100,${+(s.letterSpacing * k).toFixed(1)},0,${border},2,0,0,0,1`

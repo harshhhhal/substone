@@ -34,11 +34,24 @@ export const Field = ({ label, children }: { label: string; children: ReactNode 
 export function Num({ value, onChange, min, max, step = 1, label, className = 'w-14' }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; label: string; className?: string }) {
   const [text, setText] = useState<string | null>(null);
   const commit = () => {
-    if (text !== null && text.trim() !== '' && !isNaN(Number(text))) onChange(Math.min(max, Math.max(min, Number(text))));
+    if (text !== null && text.trim() && Number.isFinite(Number(text))) {
+      const snapped = min + Math.round((Number(text) - min) / step) * step;
+      onChange(+Math.min(max, Math.max(min, snapped)).toFixed(4));
+    }
     setText(null);
   };
   return <input aria-label={label} className={`${className} !bg-transparent !px-1 text-right`} inputMode="decimal" value={text ?? +value.toFixed(3)} onChange={(e) => setText(e.target.value)} onBlur={commit}
-    onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setText(null); onChange(Math.min(max, Math.max(min, +(value + (e.key === 'ArrowUp' ? step : -step)).toFixed(3)))); } }} />;
+    onKeyDown={(e) => {
+      if (e.key === 'Enter') e.currentTarget.blur();
+      if (e.key === 'Escape') setText(null);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const base = text?.trim() && Number.isFinite(Number(text)) ? Number(text) : value;
+        setText(null);
+        const next = min + (Math.round((base - min) / step) + (e.key === 'ArrowUp' ? 1 : -1)) * step;
+        onChange(+Math.min(max, Math.max(min, next)).toFixed(4));
+      }
+    }} />;
 }
 
 export const Slider = ({ label, value, onChange, min, max, step = 1 }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number }) => (

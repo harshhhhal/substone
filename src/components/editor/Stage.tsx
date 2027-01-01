@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react';
+import { trackPointer } from './drag';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { useEditor, styleOf, focusCaption } from '../../store/editor';
+import { useEditor, styleOf } from '../../store/editor';
 import { useApp, useAnimations, findAnimation } from '../../store/app';
 import { activeCaptions } from '../../lib/captions';
 import { clamp, shortTime, stamp } from '../../lib/util';
@@ -12,12 +13,12 @@ import { Button, Icon, IconButton } from '../ui';
 
 /** The bar shown while a look is being previewed on the video. */
 function AuditionBar() {
-  const { audition, selected, selectedWords, edit, endAudition, project, time } = useEditor();
-  const animations = useAnimations();
+  const { audition, selected, selectedWords, edit, endAudition, project } = useEditor();
+  const animations = useAnimations(project?.motionPresets);
   if (!audition || !project) return null;
   const tpl = audition.kind === 'template' ? TEMPLATES.find((t) => t.id === audition.id) : undefined;
   const anim = audition.kind === 'animation' ? findAnimation(animations, audition.id) : undefined;
-  const one = selected.length ? selected : [focusCaption(project, selected, time)!.id];
+  const one = selected.length ? selected : [audition.captionId];
   const apply = (ids: string[] | 'all') => {
     edit((d) => (tpl ? withTemplate(d, tpl, ids) : { captions: withAnimation(d.captions, audition.id, ids) }));
     endAudition();
@@ -35,10 +36,10 @@ function AuditionBar() {
 
 export function Stage() {
   const project = useEditor((s) => s.project)!;
-  const { mediaUrl, time, playing, seekId, selected, audition, seek, setPlaying, select, edit } = useEditor();
+  const { mediaUrl, time, playing, seekId, selected, selectedWords, audition, seek, setPlaying, select, edit } = useEditor();
   const settings = useApp((s) => s.settings);
   const setSettings = useApp((s) => s.setSettings);
-  const animations = useAnimations();
+  const animations = useAnimations(project.motionPresets);
   const video = useRef<HTMLVideoElement>(null);
   const area = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -57,9 +58,11 @@ export function Stage() {
 
   const shown = useMemo(() => {
     if (!audition) return project;
-    const tpl = TEMPLATES.find((t) => t.id === audition.id);
-    return { ...project, ...(tpl ? withTemplate(project, tpl, 'all') : { captions: withAnimation(project.captions, audition.id, 'all') }) };
-  }, [project, audition]);
+    const tpl = audition.kind === 'template' && TEMPLATES.find(t => t.id === audition.id);
+    const ids = [audition.captionId];
+    if (tpl) return { ...project, ...withTemplate(project, tpl, ids) };
+    return { ...project, captions: selectedWords.length ? withWordAnimation(project.captions, audition.id, selectedWords) : withAnimation(project.captions, audition.id, ids) };
+  }, [project, audition, selectedWords]);
 
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }));
@@ -80,13 +83,14 @@ export function Stage() {
     let last = performance.now(), raf = 0;
     const tick = (now: number) => {
       const s = useEditor.getState();
+      if (!s.project || !s.playing) return;
       const next = v ? (v.seeking ? s.time : v.currentTime) : s.time + ((now - last) / 1000) * rate;
       last = now;
       const a = s.audition;
       if (a && (next >= a.to || v?.ended)) {
         if (v) { v.currentTime = a.from; void v.play().catch(() => undefined); }
         useEditor.setState({ time: a.from });
-      } else if (next >= s.project!.duration || v?.ended) return useEditor.setState({ time: s.project!.duration, playing: false });
+      } else if (next >= s.project.duration || v?.ended) return useEditor.setState({ time: s.project.duration, playing: false });
       else useEditor.setState({ time: next });
       raf = requestAnimationFrame(tick);
     };
@@ -96,8 +100,9 @@ export function Stage() {
 
   const drag = (id: string) => (e: PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
-    if (useEditor.getState().audition) return;
-    select([id]);
+    if (useEditor.getState().audition || e.button !== 0 || !w || !h) return;
+    if (!selected.includes(id)) select([id]);
+    const targets = selected.includes(id) ? selected : [id];
     const c = project.captions.find((x) => x.id === id)!;
     const s = styleOf(project.styles, c);
     const from = { x: e.clientX, y: e.clientY };
@@ -106,14 +111,11 @@ export function Stage() {
       if (Math.hypot(m.clientX - from.x, m.clientY - from.y) < 3) return;
       const x = Math.round(clamp(s.x + ((m.clientX - from.x) / w) * 100, 0, 100) * 10) / 10;
       const y = Math.round(clamp(s.y + ((m.clientY - from.y) / h) * 100, 0, 100) * 10) / 10;
-      // Dragging moves every caption that uses this style, unless this one already has its own position.
-      edit((d) => c.styleOverride?.x !== undefined || c.styleOverride?.y !== undefined
-        ? { captions: d.captions.map((q) => (q.id === id ? { ...q, styleOverride: { ...q.styleOverride, x, y } } : q)) }
+      edit((d) => useEditor.getState().selectionOnly || c.styleOverride?.x !== undefined || c.styleOverride?.y !== undefined
+        ? { captions: d.captions.map((q) => (targets.includes(q.id) ? { ...q, styleOverride: { ...q.styleOverride, x, y } } : q)) }
         : { styles: d.styles.map((q) => (q.id === c.styleId ? { ...q, x, y } : q)) }, key);
     };
-    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
+    trackPointer(e.pointerId, move);
   };
 
   const visible = activeCaptions(shown.captions, time);

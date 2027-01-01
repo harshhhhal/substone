@@ -8,11 +8,61 @@ import { keywordIds } from '../src/lib/keywords';
 import { BUILT_IN_STYLES, DEFAULT_GROUPING } from '../src/lib/styles';
 import { suggest } from '../src/lib/suggestions';
 import type { Caption } from '../src/types';
-import { shiftSpeech } from '../src/lib/captions';
+import { captionRows, shiftSpeech } from '../src/lib/captions';
 
 const cap = (text: string, start: number, end: number, id = 'c1'): Caption => ({ id, start, end, words: timeWords(text, start, end), styleId: 'bold_white', animationId: 'word_pop' });
 
 describe('captions', () => {
+  it('groups the ending phrase and lets adjacent hand-picked words replace it', () => {
+    const c = cap('we took the long way home', 0, 3);
+    const style = TEMPLATES.find(t => t.name === 'Tangerine')!.style;
+    expect(captionRows(c, style, keywordIds(c, style), 32, 0)).toEqual([[0, 1, 2], [3, 4, 5]]);
+    expect(keywordIds(c, { ...style, autoKeyword: false }).size).toBe(0);
+    expect(keywordIds(cap('hello', 0, 1), style).size).toBe(0);
+    expect([...keywordIds(c, { ...style, keyword: { endingWords: 2 } })]).toEqual(c.words.slice(-2).map(w => w.id));
+    c.words[2].highlight = c.words[3].highlight = true;
+    const keys = keywordIds(c, style);
+    for (const layout of ['phrase', 'bracket'] as const) {
+      expect(captionRows(c, { ...style, layout }, keys, 32, 2)).toEqual([[0, 1], [2, 3], [4, 5]]);
+      expect(captionRows(c, { ...style, layout, maxLines: 1 }, keys, 32, 0)).toEqual([[0, 1, 2, 3, 4, 5]]);
+    }
+  });
+
+  it('rises on normal words and pops only the emphasized words on their own beats', () => {
+    const a = BUILT_IN_ANIMATIONS.find(preset => preset.id === 'rise_and_pop')!;
+    const key = { i: 1, n: 2, keyword: true };
+    expect(entranceFrame(a, .99, 1, key).opacity).toBe(0);
+    expect(entranceFrame(a, 1, 1).y).toBeGreaterThan(0);
+    expect(entranceFrame(a, 1, 1, key).scale).toBeLessThan(1);
+    expect(entranceFrame(a, 1, 1, key).y).toBe(0);
+    expect(entranceFrame(a, 1 + a.duration, 1, key).scale).toBe(1);
+  });
+
+  it('selects the spoken word by time, including pauses and reverse seeks', () => {
+    const c = cap('one two six', 0, 3);
+    c.words[0].end = .7;
+    const style = TEMPLATES.find(t => t.name === 'Quick Cuts')!.style;
+    const at = (time: number) => captionRows(c, style, new Set(), 32, time);
+    expect(at(2.6)).toEqual([[2]]);
+    expect(at(.9)).toEqual([[0]]);
+    expect(at(1)).toEqual([[1]]);
+    expect(captionRows({ ...c, words: [] }, style, new Set(), 32, 0)).toEqual([]);
+    expect(toSRT([c])).toContain('one two six');
+  });
+
+  it('keeps word order and respects line limits across creator layouts', () => {
+    const c = cap('one two three four five', 0, 3);
+    const keys = new Set([c.words[2].id]);
+    const rows = (layout: 'pairs' | 'steps' | 'spread', maxLines = 3) =>
+      captionRows(c, { ...BUILT_IN_STYLES[0], layout, maxLines }, keys, 32, 1);
+    expect(rows('pairs')).toEqual([[0, 1], [2, 3], [4]]);
+    expect(rows('spread')).toEqual([[0, 1, 2, 3], [4]]);
+    expect(rows('steps')).toEqual([[0, 1], [2], [3, 4]]);
+    for (const layout of ['pairs', 'spread', 'steps'] as const) {
+      expect(rows(layout, 2).length).toBeLessThanOrEqual(2);
+      expect(rows(layout, 2).flat()).toEqual([0, 1, 2, 3, 4]);
+    }
+  });
   it('shifts every word and exported cue even when speech starts at zero', () => {
     const original = [cap('one two', 0, 1), cap('three', 1.2, 2, 'c2')];
     const shifted = shiftSpeech(original, -0.05, 2)!;

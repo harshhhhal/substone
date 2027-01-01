@@ -30,6 +30,10 @@ export type Align = 'left' | 'center' | 'right';
 export type Anchor = 'top' | 'middle' | 'bottom';
 
 export interface KeywordStyle {
+  /** Emphasize the ending instead of one word. Zero adapts to the phrase length. */
+  endingWords?: number;
+  strokeWidth?: number;
+  strokeColor?: string;
   font?: string;
   weight?: number;
   scale?: number;
@@ -40,6 +44,8 @@ export interface KeywordStyle {
 }
 
 export type CaptionArtwork =
+  | 'speech' | 'point'
+  | 'finder' | 'torn' | 'ribbon' | 'twinkle'
   | 'ransom' | 'notebook' | 'valentine' | 'stamp'
   | 'terminal' | 'desktop' | 'chat' | 'tape'
   | 'ticket' | 'postcard' | 'sign' | 'compass'
@@ -53,6 +59,7 @@ export interface CaptionStyle {
   name: string;
   fontFamily: string;
   fontWeight: number;
+  italic?: boolean;
   fontSize: number; // px on a 1080p composition
   letterSpacing: number;
   lineHeight: number;
@@ -86,10 +93,10 @@ export interface CaptionStyle {
   anchor: Anchor;
   width: number; // % of frame width
   /** 'subtitle' balances wrapped lines. 'stack' gives keywords their own line. */
-  layout?: 'lines' | 'subtitle' | 'stack';
+  layout?: 'lines' | 'subtitle' | 'stack' | 'solo' | 'pairs' | 'steps' | 'spread' | 'phrase' | 'bracket';
   /** Alternating word rotation in degrees. */
   tilt?: number;
-  /** Treat the strongest word as the keyword when none is marked by hand. */
+  /** Pick a word or ending phrase when no words are marked by hand. */
   autoKeyword?: boolean;
   keyword?: KeywordStyle;
   height: number; // % of frame height, 0 = fit content
@@ -99,6 +106,7 @@ export interface CaptionStyle {
 
 export type AnimationLevel = 'caption' | 'word' | 'character';
 export type Entrance = 'None' | 'Fade' | 'Pop' | 'Bounce' | 'Slide Up' | 'Slide Down' | 'Zoom In' | 'Zoom Out' | 'Typewriter' | 'Blur Reveal' | 'Flip' | 'Split Reveal'
+  | 'Rise and Pop'
   | 'Slam' | 'Toss' | 'Jelly' | 'Mask Rise' | 'Sweep Bar' | 'Iris' | 'Ink Write' | 'Cascade' | 'Liquid' | 'Tracking'
   | 'Shutter' | 'Decode' | 'Cursor Type' | 'Split Join' | 'Echo Trail' | 'Chroma Snap' | 'Depth Build';
 export type Emphasis = 'None' | 'Punch' | 'Shake' | 'Elastic' | 'Color Shift' | 'Karaoke' | 'Highlight Box' | 'Underline'
@@ -207,5 +215,6 @@ export interface Project {
   grouping: GroupingSettings;
   captions: Caption[];
   styles: CaptionStyle[];
+  motionPresets?: AnimationPreset[];
   exports: ExportRecord[];
 }

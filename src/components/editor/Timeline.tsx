@@ -4,6 +4,7 @@ import { captionText, moveCaption, resizeCaption } from '../../lib/captions';
 import { clamp, shortTime } from '../../lib/util';
 import { Spinner } from '../Activity';
 import { Button, Icon } from '../ui';
+import { trackPointer } from './drag';
 
 /** Frames sampled from the video, drawn along the media track. */
 function useFilmstrip(url: string | null, duration: number) {
@@ -49,7 +50,7 @@ export function Timeline() {
   const [view, setView] = useState({ left: 0, width: 800 });
   const { duration } = project;
   // Fit short clips automatically without crushing long projects into tiny blocks.
-  const fitZoom = clamp((view.width - LABEL * 2) / Math.max(duration, 0.1), 4, 240);
+  const fitZoom = clamp((view.width - LABEL * 2) / Math.max(duration, 0.1), .01, 240);
   const zoom = manualZoom ?? Math.max(36, fitZoom);
   const width = Math.max(1, duration * zoom);
   const frames = useFilmstrip(mediaUrl, project.media?.width ? project.media.duration : 0);
@@ -100,17 +101,17 @@ export function Timeline() {
   for (let t = Math.floor(from / step) * step; t <= Math.min(duration, to); t += step) ticks.push(t);
 
   const scrub = (e: RPointer) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const go = (x: number) => seek((x - rect.left) / zoom);
+    if (e.button !== 0) return;
+    const track = e.currentTarget;
+    const go = (x: number) => seek((x - track.getBoundingClientRect().left) / zoom);
     go(e.clientX);
     const move = (m: globalThis.PointerEvent) => go(m.clientX);
-    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
+    trackPointer(e.pointerId, move);
   };
 
   const dragBlock = (id: string, mode: 'move' | 'start' | 'end') => (e: RPointer) => {
     e.stopPropagation();
+    if (e.button !== 0) return;
     select([id]);
     const i = project.captions.findIndex((c) => c.id === id);
     const c = project.captions[i];
@@ -128,12 +129,9 @@ export function Timeline() {
         : resizeCaption(c, c.start, clamp(c.end + d, c.start + 0.1, Math.max(max, c.end)));
       edit((doc) => ({ captions: doc.captions.map((q) => (q.id === id ? next : q)) }), key);
     };
-    const up = () => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
-      if (!moved) seek(c.start + 0.001);
-    };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
+    trackPointer(e.pointerId, move, () => {
+      if (!moved) seek(c.start + Math.min(.8, (c.end - c.start) * .7));
+    });
   };
 
   return (
@@ -145,7 +143,7 @@ export function Timeline() {
         <span className="text-mute">{project.captions.length} captions</span>
         <span className="flex-1" />
         {!collapsed && <>
-          <span className="text-xs text-mute">Zoom</span><input type="range" aria-label="Timeline zoom" className="w-28" min={4} max={240} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+          <span className="text-xs text-mute">Zoom</span><input type="range" aria-label="Timeline zoom" className="w-28" min={Math.min(4, fitZoom)} max={240} step="any" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
           <Button variant="quiet" onClick={() => setZoom(fitZoom)}>Fit</Button>
         </>}
       </div>

@@ -16,6 +16,23 @@ def populate(folder, vocabulary="vocabulary.json"):
         (folder / filename).write_bytes(b"fixture")
 
 
+def test_progress_counts_only_network_bytes(settings, monkeypatch):
+    settings.allow_model_download = True
+    messages = []
+
+    def snapshot(repo, *, local_dir, tqdm_class, **kwargs):
+        transfer = tqdm_class(desc="Downloading bytes", total=0, unit="B")
+        reconstruction = tqdm_class(desc="Reconstructing (incomplete total...)", unit="B")
+        reconstruction.update(60_000_000)
+        transfer.update(2_000_000)
+        transfer.update(3_000_000)
+        populate(local_dir)
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
+    models.ensure_model(settings, "tiny", messages.append)
+    assert messages[-1] == "Downloading the tiny model: 5 of about 75 MB"
+
+
 @pytest.mark.parametrize("name", models.CATALOG)
 def test_download_without_directory_renames(settings, monkeypatch, name):
     settings.allow_model_download = True

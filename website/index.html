@@ -37,7 +37,7 @@
 }
 </script>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdWJzdG9uZSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0idGlsZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJkMzAzNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBlMGYxMSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCN0aWxlKSIvPgo8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iNTA2IiBoZWlnaHQ9IjUwNiIgcng9IjExMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIiBzdHJva2Utd2lkdGg9IjYiLz4KPGcgZmlsbD0iI2ZmZDg0ZCI+CjxyZWN0IHg9IjY0IiB5PSIxOTIiIHdpZHRoPSIxOTYiIGhlaWdodD0iODgiIHJ4PSIzMCIvPgo8cmVjdCB4PSIxMTIiIHk9IjMwOCIgd2lkdGg9IjE0OCIgaGVpZ2h0PSI4OCIgcng9IjMwIi8+CjxyZWN0IHg9IjI3OCIgeT0iMTI4IiB3aWR0aD0iMjgiIGhlaWdodD0iMzEyIiByeD0iMTQiLz4KPHBhdGggZD0iTTI1NCA4MEgzMzBWMTE4TDI5MiAxNTRMMjU0IDExOFoiIHN0cm9rZT0iI2ZmZDg0ZCIgc3Ryb2tlLXdpZHRoPSIyMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L2c+CjxnIGZpbGw9IiM3NjdiODYiPgo8cmVjdCB4PSIzMjQiIHk9IjE5MiIgd2lkdGg9IjEyNCIgaGVpZ2h0PSI4OCIgcng9IjMwIi8+CjxyZWN0IHg9IjMyNCIgeT0iMzA4IiB3aWR0aD0iNzYiIGhlaWdodD0iODgiIHJ4PSIzMCIvPgo8L2c+Cjwvc3ZnPg==">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=DM+Sans:wght@400;500;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=DM+Sans:wght@400;500;700&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{--y:#ffd84d;--ink:#121316;--paper:#fbfaf4;--v:#6b4cff}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;overflow-x:clip}
@@ -54,12 +54,12 @@
 }
 body{background:var(--paper);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.logo{font-family:Unbounded,system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
-h2{font-size:clamp(28px,5vw,52px);line-height:1.15;margin-bottom:36px}
+h2{text-wrap:balance;font-size:clamp(28px,5vw,52px);line-height:1.15;margin-bottom:36px}
 a{color:inherit}:focus-visible{outline:3px solid var(--v);outline-offset:3px}
 .w{width:min(1100px,100% - 36px);margin-inline:auto}
 nav{position:fixed;top:14px;left:50%;translate:-50%;z-index:9;display:flex;gap:22px;align-items:center;background:var(--ink);color:#fff;padding:9px 24px 9px 10px;border-radius:99px;white-space:nowrap;font-size:15px}
 nav a{text-decoration:none}nav .get{background:var(--y);color:var(--ink);padding:8px 18px;border-radius:99px;font-weight:700}
-.hero{overflow:hidden;background:var(--y);padding:130px 0 104px;border-radius:0 0 40px 40px}
+.hero{overflow:hidden;background:var(--y);padding:128px 0 87px;border-radius:0 0 40px 40px}
 .hero .w{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
 .hero-copy{container-type:inline-size}
 .hero h1{font-size:14.4cqw;line-height:1.05;letter-spacing:-.055em}
@@ -83,7 +83,7 @@ nav a{text-decoration:none}nav .get{background:var(--y);color:var(--ink);padding
 @media(min-width:761px) and (max-width:1020px){.hero .btn{padding:13px 16px;font-size:15px}.transcript{left:-3%;bottom:0}.spark{right:0;top:-6%;width:14%}}
 .roll{display:block;height:1.18em;line-height:1.18;overflow:hidden;color:var(--v)}.roll span{display:block;animation:roll 8s cubic-bezier(.8,0,.2,1) infinite}
 @keyframes roll{0%,18%{translate:0}25%,43%{translate:0 -100%}50%,68%{translate:0 -200%}75%,93%{translate:0 -300%}100%{translate:0 -400%}}
-.hero p{font-size:clamp(17px,3.65cqw,22px);margin:34px 0 28px;max-width:37ch}
+.hero p{font-size:clamp(17px,3.65cqw,22px);margin:34px 0 28px;max-width:39ch}
 .btn{display:inline-block;padding:15px 26px;border-radius:99px;font-weight:700;text-decoration:none;border:2px solid var(--ink);margin:0 8px 8px 0;transition:.2s}
 .btn:hover{translate:0 -3px;box-shadow:0 5px 0 var(--ink)}.dark{background:var(--ink);color:#fff}.dark:hover{box-shadow:0 5px 0 var(--v)}
 .phone{justify-self:center;width:min(290px,90%);aspect-ratio:9/16;border:9px solid var(--ink);border-radius:42px;position:relative;overflow:hidden;background:linear-gradient(#ff9d6c,#7b3f8c 60%,#1c1a3a);rotate:3deg;box-shadow:-18px 22px 0 #00000022;animation:float 5s ease-in-out infinite alternate}
@@ -91,39 +91,18 @@ nav a{text-decoration:none}nav .get{background:var(--y);color:var(--ink);padding
 #cap{position:absolute;inset:auto 8px 29%;text-align:center;color:#fff;font:44px/1.15 Anton,sans-serif;text-transform:uppercase;text-shadow:0 3px 12px #000a}
 #cap span{display:inline-block;margin:0 5px;animation:pop .35s cubic-bezier(.2,2,.4,1) backwards}#cap .on{color:var(--y);scale:1.2}
 @keyframes pop{from{scale:.3;opacity:0}}
-section{padding:80px 0}
-.say{font:500 clamp(28px,4.6vw,54px)/1.35 Unbounded,system-ui,sans-serif;max-width:20em}.say span{opacity:.14;transition:opacity .25s}.say span.lit{opacity:1}
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.box{grid-column:span 2;border-radius:28px;padding:26px;background:#fff;border:1px solid #e6e3d6;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;overflow:hidden;transition:translate .25s}
-.box:hover{translate:0 -6px}.wide{grid-column:span 4}.box h3{font-size:20px;line-height:1.3}.box p{font-size:15px;opacity:.7}
-.ink{background:var(--ink);color:#fff;border:0}.vio{background:var(--v);color:#fff;border:0}.yel{background:var(--y);border:0}
-.wave{display:flex;align-items:center;gap:5px;height:100px}.wave i{flex:1;height:100%;border-radius:9px;background:var(--y);animation:wave .8s ease-in-out infinite alternate}@keyframes wave{from{scale:1 .12}}
-.tl{position:relative;display:grid;gap:10px}.tl i{height:26px;border-radius:8px;background:#ffffff40;width:var(--w);margin-left:var(--l);animation:nudge 3s ease-in-out infinite alternate}@keyframes nudge{to{translate:28px}}
-.fix{font:800 26px Unbounded,sans-serif;text-align:center}.fix s{animation:bad 4s infinite}.fix b{display:block;color:var(--v);animation:good 4s infinite}
-@keyframes bad{0%,35%{opacity:1;text-decoration-color:transparent}45%,100%{opacity:.3}}@keyframes good{0%,40%{opacity:0;translate:0 14px}55%,92%{opacity:1;translate:0}100%{opacity:0}}
-.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{border:2px solid var(--ink);border-radius:99px;padding:5px 14px;font-weight:700;animation:blink 5s infinite}@keyframes blink{0%,18%{background:var(--ink);color:var(--y)}22%,100%{background:transparent}}
-.lock{font:800 56px Unbounded,sans-serif;color:var(--y)}
-.studio{background:var(--ink);color:#fff;border-radius:40px}
-#view{height:260px;display:grid;place-items:center;text-align:center;font-size:clamp(40px,9vw,110px);line-height:1.15;background:#ffffff0a;border-radius:24px;padding:12px}
-#view span{animation:pop .5s cubic-bezier(.2,2,.4,1) backwards}
+section{padding:clamp(54px,6vw,82px) 0}
 button{font:700 15px "DM Sans",sans-serif;color:#fff;background:none;border:1px solid #ffffff40;border-radius:99px;padding:9px 18px;cursor:pointer}button[aria-pressed=true]{background:var(--y);color:var(--ink);border-color:var(--y)}
-.note{margin-top:28px;font-size:14px;opacity:.65}
 details{border-bottom:1px solid #d9d6c8;padding:18px 0}summary{cursor:pointer;font-weight:700;font-size:19px}details p{margin-top:8px;opacity:.75}
 .by{display:inline-flex;align-items:center;gap:9px;margin-top:56px;font-size:14px;text-decoration:none;background:#0000000f;border-radius:99px;padding:5px 14px 5px 5px}.by img{width:28px;height:28px;border-radius:50%}
-@media(max-width:760px){nav a:not(.get,.logo){display:none}.hero .w{grid-template-columns:1fr}.box,.wide{grid-column:span 6}section{padding:68px 0}}
+@media(max-width:760px){.hero .w{grid-template-columns:1fr}section{padding:54px 0}}
 .bar{position:fixed;inset:0 0 auto;height:4px;background:var(--v);transform-origin:0 0;transform:scaleX(0);z-index:10}
-input{width:100%;margin-bottom:14px;font:500 18px "DM Sans",sans-serif;color:#fff;background:#ffffff10;border:1px solid #ffffff40;border-radius:14px;padding:14px 18px}
-.box{position:relative}.box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px at var(--mx,-300px) var(--my,-300px),#8a6bff33,transparent)}
 .hero h1,.hero p,.hero .btn{animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}.hero p{animation-delay:.12s}.hero .btn{animation-delay:.22s}@keyframes rise{from{opacity:0;transform:translateY(28px)}}
 nav .logo{display:flex;align-items:center;gap:9px}
-@media(max-width:760px){nav a:not(.logo){display:none}}
 #features,#faq,#install{scroll-margin-top:80px}
 .rv{opacity:0;translate:0 60px;scale:.94;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1),scale .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;translate:0;scale:1}
-.box.rv.in:hover{translate:0 -6px;transition-delay:0s}
 h2 .wd{display:inline-block;opacity:0;translate:0 .7em;rotate:6deg;transition:.6s cubic-bezier(.2,1.6,.4,1);transition-delay:var(--d)}h2.in .wd{opacity:1;translate:0;rotate:0deg}
-.run{overflow:hidden;background:var(--ink);color:var(--y);padding:18px 0;rotate:-2deg;width:110%;margin:10px 0 72px -5%;white-space:nowrap;font:800 clamp(30px,5vw,60px) Unbounded,sans-serif}.run div{display:inline-block;will-change:transform}
 @media(prefers-reduced-motion:reduce){.rv,h2 .wd{opacity:1;translate:0;scale:1;rotate:0deg}}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}.stats b{display:block;font:800 clamp(44px,8vw,104px)/1.1 Unbounded,sans-serif;color:var(--v)}
 .scene{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
 .phone::after{content:"";position:absolute;inset:auto 32% 12px;height:4px;border-radius:5px;background:#ffffffad}
 #cap{font-size:34px}
@@ -158,68 +137,24 @@ h2 .wd{display:inline-block;opacity:0;translate:0 .7em;rotate:6deg;transition:.6
 .timeline:after{content:"";position:absolute;top:0;bottom:-5px;left:22%;width:2px;background:white}
 .timeline svg{width:100%;height:6cqw}
 .intro{margin:-18px 0 26px;font-size:18px;color:#55525c}
-.filters button{color:var(--ink);border:1px solid #cdcac0}
-.filters button:hover{border-color:var(--ink)}
-.filters button[aria-pressed=true]{color:white;background:var(--ink)}
-#styles{padding-top:10px;scroll-margin-top:90px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.sample{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;border:0;border-radius:22px;padding:0;aspect-ratio:1.26;container-type:inline-size;background:var(--ink);transition:translate .2s}
-.sample:hover{translate:0 -4px}
-.sample[aria-pressed=true]{outline:4px solid var(--v);outline-offset:3px;color:white}
-.sample .scene{z-index:-2;filter:hue-rotate(var(--tone))}
-.sample:before{content:"";position:absolute;inset:0;background:linear-gradient(#0e0a2611,#10092166 46%,#09071ded);z-index:-1}
-.sample small{position:absolute;bottom:8%;font:700 clamp(12px,6cqw,16px) "DM Sans",sans-serif}
-.gallery-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-bottom:20px}
-.gallery-head .filters{margin:0}
-.pages{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.pages button{color:var(--ink);border:1px solid #cdcac0;padding:0;width:42px;height:42px;font-size:22px}
-.pages button:enabled:hover{background:var(--y);border-color:var(--ink)}
-.pages button:disabled{opacity:.38;cursor:default}
-.pages span{text-align:center;min-width:74px}
-@media(max-width:850px){.pages{margin-left:auto}}
-.sample b{max-width:90%;overflow-wrap:anywhere;text-wrap:balance;font-size:11cqw;line-height:1.1;font-weight:400;text-shadow:0 2px 6px #16132c99}
-.sample[aria-pressed=true]:after{content:"✓";position:absolute;top:8%;right:7%;border-radius:50%;width:24px;line-height:24px;background:var(--y);color:var(--ink)}
-.studio{margin-top:32px;padding:clamp(18px,4vw,40px);border-radius:28px}
-.studio h3{font:800 clamp(19px,3vw,30px) Unbounded,sans-serif;margin-bottom:18px}
-#view{position:relative;isolation:isolate;overflow:hidden;min-width:0;grid-template-columns:100%;height:clamp(190px,31vw,330px)}
-#view .scene{z-index:-1;filter:brightness(.68)}
-#view[data-m=Still] span{animation:none}
-#view[data-position] div{align-self:end;margin-bottom:3%;text-wrap:balance}
-#view[data-position^=top] div{align-self:start;margin-top:3%;margin-bottom:0}
-#view[data-position$=left] div{justify-self:start;margin-left:4%;text-align:left;max-width:92%}
-#view div{max-width:100%;overflow-wrap:anywhere;line-height:1.2}
-#view span{max-width:96%;margin:0 .1em}
-.ctl strong{width:86px;font-size:15px}.studio .note{margin-top:16px;opacity:.8}.studio input::placeholder{color:#ccc}
-.lock{font-size:clamp(32px,4vw,52px)}
 @media(max-width:900px){
 .tour{grid-template-columns:1fr 1.3fr;gap:16px}.chapter{padding:12px;gap:4px 10px}
-.samples{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.sample{aspect-ratio:1.65}
 }
 @media(max-width:760px){
 .tour{display:flex;flex-direction:column;align-items:stretch}.win{padding:11px;border-radius:20px}
 .chapters{grid-template-columns:1fr 1fr;gap:8px}.chapter{display:flex;flex-direction:column;align-items:start;border-color:#dedbd0}.chapter span{display:none}.chapter b{font-size:14px}.chapter i{line-height:26px;width:26px}.tour .instruction{display:block;min-height:4.4em;font-size:16px}
 .chapter b{align-self:start}.chapters{align-content:start}.chapter i{grid-row:span 1}.chapter span{grid-column:2}
-.filters button,.ctl button{padding:9px 12px;font-size:14px}
-.ctl strong{width:100%}.sample{aspect-ratio:1.1;border-radius:16px}
-nav a[href="#styles"],nav a[href="#install"]{display:inline}
+nav a:not(.logo,.get,[href="#styles"]){display:none}
 nav{gap:14px;font-size:14px;padding-right:16px}
-.hero-copy{max-width:560px;width:100%;justify-self:center}.hero p{margin:24px 0 20px}.hero .btn{font-size:clamp(13px,3.6vw,15px);padding:12px clamp(10px,3vw,16px);margin-right:5px}
-@media(max-width:365px){.hero .btn{display:block;text-align:center;margin-right:0}.spark{top:-5%;right:0}}.showcase{max-width:395px;justify-self:center}.transcript{bottom:-2%;width:min(240px,86%)}.hero{padding-bottom:72px}.hero .w{gap:52px}.hero .w{grid-template-columns:minmax(0,1fr)}
-.hero{padding-top:108px}.phone{width:min(255px,88%)}#cap{font-size:29px}
+.hero-copy{max-width:560px;width:100%;justify-self:center}.hero p{margin:24px 0 20px}
+@media(max-width:365px){.spark{top:-5%;right:0}}.showcase{max-width:395px;justify-self:center}.transcript{bottom:-2%;width:min(240px,86%)}.hero .w{gap:42px;grid-template-columns:minmax(0,1fr)}
+.phone{width:min(255px,88%)}#cap{font-size:29px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.samples:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:650px){.samples:has(>:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
-#view span{margin:0 .12em}.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.ctl .sw{width:34px;height:34px;padding:0;border:3px solid #ffffff55}.ctl .sw[aria-pressed=true]{border-color:#fff;background:var(--c)}.sw{background:var(--c)}
-#view.hl span:last-child{color:var(--hl)}#view[data-m=Rise] span{animation-name:rise}#view[data-m=Blur] span{animation-name:blur}#view[data-m=Flip] span{animation-name:flip}
-@keyframes blur{from{filter:blur(18px);opacity:0}}@keyframes flip{from{transform:perspective(400px) rotateX(90deg);opacity:0}}
 .btn{will-change:transform}
 @media(min-width:761px){.hero .w{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.say span{opacity:1}}
-#demo{padding-top:0;scroll-margin-top:100px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#demo,#languages,#pc,#exports{scroll-margin-top:90px}
 .download-icon{width:1.25em;height:1.25em;vertical-align:-.27em;margin-left:6px}
 .download-icon .arrow{animation:download 1.6s ease-in-out infinite}
 @keyframes download{0%,65%,100%{transform:translateY(0)}35%{transform:translateY(4px)}}
@@ -305,7 +240,7 @@ nav{gap:14px;font-size:14px;padding-right:16px}
 .transport{flex-wrap:wrap}
 #seek{order:-1;width:100%;margin:0;padding:0;height:18px;border:0;background:none;accent-color:var(--y);cursor:pointer}
 /* Current section in the dock */
-nav a[aria-current=true]:not(.logo){color:var(--y)}
+nav a[aria-current=true]:not(.logo,.get),nav a:hover:not(.logo,.get){color:var(--y)}
 /* Questions */
 :root{interpolate-size:allow-keywords}
 details::details-content{height:0;overflow:clip;transition:height .35s,content-visibility .35s allow-discrete}
@@ -314,20 +249,204 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font:500 26px/1 "DM Sans",sans-serif;color:var(--v);transition:rotate .3s}
 details[open] summary::after{rotate:45deg}
-/* Style card preview */
-.sample b em,#view:not(.hl) span:last-child{font-style:normal;color:var(--accent,inherit)}
-.sample[data-sub] b{font-size:8.2cqw;line-height:1.22}
-.sample.replay b{animation:pop .45s cubic-bezier(.2,2,.4,1)}
 
-.hello{display:grid;place-items:center;text-align:center;min-height:240px;margin-bottom:20px;border-radius:28px;background:var(--v);color:#fff;padding:24px}
-.hello strong{font-size:clamp(48px,11vw,128px);line-height:1.3;animation:pop .4s cubic-bezier(.2,2,.4,1)}.hello span{font-weight:700}
-.picker{display:grid;grid-template-columns:3fr 2fr;gap:24px}
-fieldset{border:0;padding:0;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;margin-bottom:8px}
-.picker label input{position:absolute;opacity:0;width:1px;margin:0}.picker label span{display:block;border:1px solid #cdcac0;border-radius:99px;padding:8px 16px;cursor:pointer;font-weight:700;font-size:15px}
-.picker input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}.picker input:focus-visible+span{outline:3px solid var(--v)}
-output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-content:center;text-align:center;gap:6px}output b{font:800 clamp(36px,6vw,64px)/1.2 Unbounded,system-ui,sans-serif}
-.subs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:-52px 56px}.subs button{color:var(--ink);border-color:#cdcac0}.subs button:hover{background:var(--y)}
-@media(max-width:700px){.picker{grid-template-columns:1fr}}
+/* Creator preview */
+nav{padding:7px 8px 7px 13px;box-shadow:0 5px 0 #12131614}
+nav .get:hover{background:white}
+.eyebrow,.hero-actions,.hero-actions .btn,.perks,.subs{display:flex;align-items:center;gap:10px}
+.eyebrow{font-size:14px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;margin-bottom:20px}
+.hero-actions{flex-wrap:wrap}
+.hero-actions .btn{margin:0;gap:8px}
+.hero-actions .download-icon{margin:0}
+.perks{margin:17px 0 0 4px;font-weight:500;font-size:15px}
+.perks i{width:4px;height:4px;background:currentColor;border-radius:50%}
+#styles{scroll-margin-top:22px}
+.demo-grid{display:grid;grid-template-columns:1fr 1.85fr;gap:5%;align-items:center}
+.demo-grid h2{font-size:clamp(29px,3.1vw,39px)}
+.demo-grid .intro{font-size:17px}
+.look-order{display:inline-flex;align-items:center;gap:8px;padding:6px 0;margin:0 0 9px;color:var(--ink);font:700 14px "DM Sans",sans-serif}
+.look-order svg{color:var(--v);transition:transform .2s}
+.look-order[data-order="low"] svg{transform:scaleY(-1)}
+.look-order:hover{color:var(--v)}
+.looks{display:grid;gap:10px}
+.looks button{padding:10px 14px 10px 10px;border:1px solid #ddd9ce;border-radius:17px;font-size:17px;display:flex;align-items:center;gap:14px;color:var(--ink);transition:.2s}
+.looks button:hover{background:white;border-color:var(--v)}
+.looks button[aria-pressed=true]{background:#f1edff;border-color:var(--v);box-shadow:inset 0 0 0 1px var(--v)}
+.looks button[aria-pressed=true]:after{content:"";width:7px;height:13px;border:solid var(--v);border-width:0 2px 2px 0;rotate:45deg;margin:-3px 7px 0 auto}
+.looks span{display:grid;place-items:center;height:44px;width:52px;border-radius:10px;background:var(--ink);color:var(--y);font:25px Anton,Impact,sans-serif}
+.looks [data-look=podcast] span{color:#74f5c4;font:700 21px "DM Sans",sans-serif}
+.looks [data-look=film] span{color:#fff;font:500 19px "DM Sans",sans-serif}
+.preview{min-width:0;position:relative}
+.hint{font-size:14px;color:#5b5965;text-align:center;margin-top:10px}
+.night{aspect-ratio:2.25}
+#lyric{bottom:7%;font-size:6.7cqw}
+#lyric[data-look=podcast],#lyric[data-look=film]{font:700 5.2cqw/1.25 "DM Sans",sans-serif;text-transform:none}
+#lyric[data-look=podcast]{width:fit-content;left:50%;translate:-50%;white-space:nowrap;background:#12191df5;padding:.13em .38em;border-radius:.3em}
+#lyric[data-look=podcast] em{color:#74f5c4}
+#lyric[data-look=film]{font-weight:500;text-shadow:0 2px 4px black}
+#lyric[data-look=film] em{color:inherit;animation:none}
+.transport{padding:8px 5px 4px;gap:9px}
+#words button{padding:10px 4px;font-size:14px}
+#play{width:40px;height:40px}
+#features,#install{border-top:1px solid #dedbd0;scroll-margin-top:16px}
+
+/* Language and setup helpers */
+#languages{padding:0}
+#languages details,.auto-model{padding:22px 28px;border-radius:24px;background:#efede5;border:0}
+.badge{width:46px;height:46px;padding:10px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none;border-radius:14px;background:var(--y);flex:none}
+#languages summary{justify-content:start;font-size:21px}
+#languages small{display:block;color:#575361;font-size:16px;font-weight:400}
+.hello{margin-left:auto;background:var(--v);color:white;width:clamp(180px,22vw,240px);flex:none;text-align:center;padding:10px 6px;border-radius:16px;line-height:1.3}
+.hello strong{display:block;font-size:23px}
+#languages #greetName{font-size:13px;color:white}
+#languages ul{display:grid;grid-template-columns:repeat(5,1fr);padding:20px 0 0;margin-top:18px;list-style:none;gap:9px;border-top:1px solid #d8d5cb;font-size:16px}
+#install{padding-bottom:26px}
+#pc{padding:0 0 72px}
+.auto-model{display:flex;gap:18px}
+.auto-model>div{flex:1;min-width:0}
+.auto-model h2{font:700 22px/1.35 "DM Sans",sans-serif;letter-spacing:-.02em;margin:5px 0 6px}
+.auto-model p{font-size:16px;color:#494752;max-width:84ch}
+.auto-model details{padding:12px 0 0;border:0}
+.auto-model summary{width:fit-content;font-size:16px;color:#5031c9;gap:8px}
+.auto-model summary:after{font-size:20px}
+.picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:18px}
+.picker label{font-size:14px;font-weight:700}
+.picker select{display:block;margin-top:5px;width:100%;background:white;color:var(--ink);padding:10px;border:1px solid #cecabf;border-radius:10px;font:500 15px "DM Sans",sans-serif}
+.picker output{grid-column:1/-1;font-size:16px}
+.picker output strong{color:#5031c9}
+
+/* Export examples */
+.formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.formats h3{font-size:22px;margin:18px 0 6px}
+.formats p{font-size:16px;color:#514e59}
+.format-art{aspect-ratio:1.8;display:grid;place-items:center;border-radius:23px;overflow:hidden;container-type:inline-size;background:#dfd8ff}
+.format-art>div{position:relative;width:72%;aspect-ratio:16/9;display:grid;place-items:end center;border:2px solid var(--ink);border-radius:4cqw;overflow:hidden;box-shadow:0 1.8cqw var(--ink);rotate:-4deg;transition:rotate .3s,scale .3s}
+article:hover .format-art>div{rotate:0deg;scale:1.04}
+.format-art b{position:relative;color:white;font:7.8cqw Anton,Impact,sans-serif;margin-bottom:3cqw;text-shadow:0 1px 4px #0009}
+.format-art em{color:var(--y);font-style:normal}
+.layer{background:var(--ink)}
+.layer>div{rotate:4deg;place-items:center;background:repeating-conic-gradient(#4b485e 0 25%,#3c394e 25% 50%) 0 0/8cqw 8cqw;box-shadow:0 1.8cqw var(--v);border-color:#958ad4}
+.layer b{margin:0}
+.file{background:var(--y)}
+.file>div{display:block;background:white;font-size:4.6cqw;font-weight:700;line-height:1.95;padding:6cqw}
+.file b{font:700 4cqw "DM Sans",sans-serif;margin-right:2cqw;color:#5332d1;text-shadow:none}
+.subs{font-size:14px;font-weight:700;margin-top:14px}
+.subs button{color:var(--ink);border-color:#cdcac0;padding:7px 13px}
+.subs button:hover{background:var(--y)}
+@media(max-width:1050px){
+ .demo-grid{gap:3%}
+ .transport{flex-wrap:wrap}
+ #words{display:grid;grid-template-columns:repeat(4,1fr);order:3;flex-basis:100%}
+ .night{aspect-ratio:1.85}
+ .formats{gap:16px}
+ .hero-actions .btn{padding:12px;font-size:14px}
+ .picker{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ nav{padding-right:7px}
+ .hero{padding:100px 0 65px}
+ .eyebrow{font-size:12px;margin-bottom:14px}
+ .perks{font-size:14px;margin:14px 0 0}
+ .hero-actions{gap:8px}
+ .hero-actions .btn{padding:12px 10px;font-size:clamp(13px,3.5vw,15px);gap:5px}
+ .hero-actions .download-icon{display:none}
+ #words button{padding-inline:1px;font-size:clamp(12px,3.4vw,14px)}
+ .demo-grid,.formats{grid-template-columns:1fr;gap:24px}
+ .looks{grid-template-columns:repeat(3,1fr);gap:7px}
+ .looks button{flex-direction:column;padding:9px 1px;gap:6px;white-space:nowrap;font-size:clamp(11px,3.3vw,15px);border-radius:13px}
+ .looks span{height:34px;width:42px}
+ .looks button[aria-pressed=true]:after{display:none}
+ .night{aspect-ratio:1.48}
+ #lyric{font-size:9cqw}
+ #lyric[data-look=podcast],#lyric[data-look=film]{font-size:7.8cqw}
+ #languages details,.auto-model{padding:18px}
+ #languages summary{display:grid;grid-template-columns:1fr auto;gap:12px;font-size:18px}
+ #languages summary:after{grid-area:1/2}
+ #languages small{font-size:15px}
+ .hello{grid-column:1/-1;width:100%}
+ #languages ul{grid-template-columns:repeat(2,1fr);font-size:15px}
+ .badge{display:none}
+ .formats{gap:34px}
+ .format-art{aspect-ratio:2.15}
+ .format-art>div{width:min(66%,300px);border-radius:14px}
+ .format-art b{font-size:min(7cqw,32px)}
+ .file>div{font-size:min(4.2cqw,19px);padding:min(5cqw,24px)}
+ .file b{font-size:min(3.7cqw,16px)}
+ .formats h3{margin:12px 0 3px}
+ #pc{padding-bottom:54px}
+ .auto-model h2{font-size:19px;margin-top:0}
+}
+@media(max-width:370px){
+ nav{gap:10px;font-size:13px}
+ nav a[href="#styles"]{display:none}
+ nav .get{padding:8px 12px}
+ .hero-actions .btn{width:100%;justify-content:center;font-size:15px}
+}
+/* Keep the platform picker as a fallback and on forced-color displays. */
+@media (forced-colors: none) {
+  select {
+    border-radius: 11px;
+    border-color: #d3cfc3;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    transition: border-color .16s, box-shadow .16s;
+  }
+  select:enabled:is(:hover, :focus-visible) {
+    border-color: var(--v);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--v) 12%, transparent);
+  }
+  select:disabled { opacity: .55; cursor: not-allowed; }
+  @supports (appearance: base-select) {
+    select, select::picker(select) { appearance: base-select; }
+    .picker select { display: flex; align-items: center; gap: 6px; }
+    select::picker-icon {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      margin: -4px 4px 0 auto;
+      border: solid currentColor;
+      border-width: 0 1.7px 1.7px 0;
+      rotate: 45deg;
+    }
+    select:open::picker-icon { rotate: 225deg; margin-block: 4px 0; color: var(--v); }
+    select::picker(select) {
+      margin-block: 5px;
+      padding: 5px;
+      min-width: min(136px, 90vw);
+      max-width: 94vw;
+      max-height: min(340px, 48vh);
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #777 transparent;
+      background: white;
+      color: var(--ink);
+      border: 1px solid #d3cfc3;
+      border-radius: 15px;
+      box-shadow: 0 10px 32px #10101c25, 0 2px 5px #10101c0d;
+    }
+    select option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    select option::checkmark { order: 1; margin-inline-start: auto; font-weight: bold; }
+    select option:is(:hover,:focus-visible) { background: var(--paper); outline: none; }
+    select option:checked { background: var(--y); color: #121316; font-weight: 700; }
+    select option:focus-visible { outline: 2px solid var(--v); outline-offset: -2px; }
+    select option:disabled { opacity: .5; cursor: not-allowed; }
+    @media (prefers-reduced-motion: no-preference) {
+      select::picker-icon { transition: rotate .18s; }
+      select:open::picker(select) { animation: openPicker .14s ease-out; }
+      @keyframes openPicker { from { opacity: 0; translate: 0 -3px; } }
+    }
+  }
+}
 </style>
 <meta name="theme-color" content="#ffd84d">
 </head>
@@ -357,17 +476,20 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <g fill="#15132e"><use href="#trees" transform="translate(35 114) scale(3.8)"/><use href="#trees" transform="translate(222 272) scale(2)"/><use href="#trees" transform="translate(1155 89) scale(-4 4)"/><use href="#trees" transform="translate(944 265) scale(-2 2)"/>
 <path d="M0 370l298 64 91 9 142 53 138-14 166-40 128-16 237-62v236H0Z"/></g>
 </symbol></defs></svg>
-<nav><a class="logo" href="#top"><img id="mark" alt="" width="30" height="30">Substone</a><a href="#features">Features</a><a href="#styles">Styles</a><a href="#install">Install</a><a href="#faq">FAQ</a></nav>
+<nav aria-label="Main"><a class="logo" href="#top"><img id="mark" alt="" width="30" height="30">Substone</a><a href="#styles">Styles</a><a href="#features">How it works</a><a href="#exports">Export</a><a href="#faq">FAQ</a><a class="get" href="#install">Download ↓</a></nav>
 <div class="bar" id="bar"></div>
 <main id="top">
 <header class="hero"><div class="w">
 <div class="hero-copy">
+<div class="eyebrow"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></svg>For creators &amp; video editors</div>
 <h1 aria-label="Captions that pop.">Captions
 <span class="headline" aria-hidden="true">that
 <span class="roll"><span>pop.</span><span>flow.</span><span>move.</span><span>hit.</span><span>pop.</span></span>
 <svg class="swoop" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M5 15Q110 -2 291 9Q120 7 63 17" fill="none" stroke="var(--v)" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
-<p>Turn speech into subtitles on your PC. Check the words, pick a style and save your video without uploading it.</p>
-<a class="btn dark" href="#install">Download for Windows 11</a><a class="btn" href="https://github.com/harshhhhal/substone">View on GitHub</a></div>
+<p>Automatically caption your reels, podcasts and films. Fine-tune the timing, pick a style and export on your PC.</p>
+<div class="hero-actions"><a class="btn dark" href="#install">Download for Windows 11<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arrow" d="M12 2v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg></a>
+<a class="btn" href="#styles"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2Q3 0 5 1L15 8 5 15Q3 16 3 14Z"/></svg>Try the demo</a></div>
+<div class="perks">Free <i></i> No account <i></i> No uploads</div></div>
 <div class="showcase" aria-hidden="true">
 <div class="phone"><svg class="scene" aria-hidden="true"><use href="#lake"/></svg><div id="cap"></div></div>
 <svg class="spark" viewBox="0 0 90 104"><path fill="var(--v)" d="M34 0Q37 41 68 44Q37 48 34 88Q30 48 0 44Q30 41 34 0Z"/><path fill="var(--ink)" d="M74 60Q75 79 90 82Q75 84 74 104Q72 84 58 82Q72 79 74 60Z"/></svg>
@@ -375,33 +497,21 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <svg class="miniwave" viewBox="0 0 270 32" preserveAspectRatio="none"><g id="bars" fill="#b9a7ff"></g><path id="needle" d="M0 0v32" stroke="#ffd84d" stroke-width="3"/></svg>
 </div></div>
 </div></header>
-<section class="w"><p class="say" id="say">Drop in a video. Substone writes the captions and matches them to your voice. You make the final edits.</p></section>
-<section class="w stats" style="padding:0"><div><b data-n="57">57</b>caption templates</div><div><b data-n="25">25</b>language choices</div><div><b data-n="7">7</b>speech recognition options</div><div><b data-n="0">0</b>uploads</div></section>
-<section class="w">
-<h2>From clip to captions</h2>
-<div class="tour">
-<div class="chapters" role="group" aria-label="Preview each step">
-<button class="chapter" aria-pressed="true"><i>01</i><b>Choose a clip</b><span>Drag a video or audio file from your computer into Substone.</span></button>
-<button class="chapter" aria-pressed="false"><i>02</i><b>Check the words</b><span>Substone writes and times the captions. Double-click any word to fix it.</span></button>
-<button class="chapter" aria-pressed="false"><i>03</i><b>Pick a style</b><span>Highlight a single line or give the whole video the same look.</span></button>
-<button class="chapter" aria-pressed="false"><i>04</i><b>Save your video</b><span>Save a video with captions built in, or keep the subtitles in a separate file.</span></button>
+<section class="w" id="styles">
+<div class="demo-grid" id="demo">
+<div>
+<h2>Find your style</h2>
+<p class="intro">Try three of the 97 templates in Substone 1.2. Switch from bold, animated words to steady film subtitles on the same clip.</p>
+<button type="button" class="look-order" id="lookOrder" data-order="high" aria-controls="looks" title="Reverse motion order">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M4 10h7M4 15h4M18 4v16m-4-4 4 4 4-4"/></svg>
+<span aria-live="polite">Most motion first</span></button>
+<div class="looks" id="looks" role="group" aria-label="Preview caption styles">
+<button data-look="headline" aria-pressed="true"><span aria-hidden="true">AA</span>Headliner</button>
+<button data-look="podcast" aria-pressed="false"><span aria-hidden="true">Aa</span>Podcast Clip</button>
+<button data-look="film" aria-pressed="false"><span aria-hidden="true">Aa</span>Film Dialogue</button>
 </div>
-<p class="instruction" id="instruction" aria-live="polite"></p>
-<div class="win" aria-hidden="true">
-<header><b><img id="appMark" alt="">Substone</b><span>sunset.mp4</span></header>
-<div class="frame"><svg class="scene" aria-hidden="true"><use href="#lake"/></svg>
-<div><div class="clip"><svg class="scene" aria-hidden="true"><use href="#lake"/></svg> sunset.mp4 <svg viewBox="0 0 32 34"><path d="M2 2L29 17L17 20L12 32Z" fill="#ffd84d" stroke="#121316" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
-<div hidden><p><time>00:00</time>We made it</p><p><time>00:02</time>just in time</p><p><time>00:04</time>for the sunset.</p></div>
-<div class="styled" hidden><span>WE <em>MADE IT</em></span></div>
-<div hidden><svg class="done" viewBox="0 0 24 24"><path d="M4 12l6 6 10-12" fill="none" stroke="currentColor" stroke-width="3"/></svg>Video saved</div>
 </div>
-<div class="player">▶ &nbsp; 00:01 / 00:06 <strong id="phase">Clip added</strong></div>
-<div class="timeline"><span>We made it</span><span>just in time</span><span>for the sunset.</span></div>
-<div class="timeline"><svg id="audio" viewBox="0 0 600 36" preserveAspectRatio="none"></svg></div>
-</div></div></section>
-<section class="w" id="demo">
-<h2>One word at a time</h2>
-<p class="intro">Watch the highlight follow the words in this silent clip. Tap any word to jump to it.</p>
+<div class="preview">
 <div class="movie">
 <div class="night">
 <svg class="scene" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -425,52 +535,92 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <path fill="#161336" d="M0 395h1200v85H0z"/>
 <path fill="#161336" opacity=".68" d="M0 365h1200v35H0z"/>
 </svg>
-<div id="lyric" aria-hidden="true"></div>
+<div id="lyric" data-look="headline" aria-hidden="true"></div>
 </div>
 <div class="transport">
 <button id="play" aria-label="Play clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 3L21 12 6 21Z"/></svg></button>
 <div id="words" role="group" aria-label="Jump to a word"></div>
 <time id="elapsed">0:00 / 0:06</time>
 </div></div>
+<p class="hint">Silent preview · Select a word to jump to it.</p>
+</div></div>
 </section>
-<div class="w subs"><span>Want to see a subtitle file? Save this clip’s captions:</span><button data-sub="srt">Sample .srt</button><button data-sub="vtt">Sample .vtt</button></div>
-<div class="run" aria-hidden="true"><div data-run="-1">Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ Pop it. Bounce it. Glide it ✦ </div></div>
-<section class="w" id="features" style="padding-top:0"><h2>Everything in one studio</h2><div class="bento">
-<div class="box wide ink"><div class="wave" aria-hidden="true"><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.53s"></i><i style="animation-delay:-0.26s"></i><i style="animation-delay:-0.79s"></i><i style="animation-delay:-0.52s"></i><i style="animation-delay:-0.25s"></i><i style="animation-delay:-0.78s"></i><i style="animation-delay:-0.51s"></i><i style="animation-delay:-0.24s"></i><i style="animation-delay:-0.77s"></i><i style="animation-delay:-0.5s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.76s"></i><i style="animation-delay:-0.49s"></i><i style="animation-delay:-0.22s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-0.48s"></i><i style="animation-delay:-0.21s"></i><i style="animation-delay:-0.74s"></i><i style="animation-delay:-0.47s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.73s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.19s"></i><i style="animation-delay:-0.72s"></i><i style="animation-delay:-0.45s"></i><i style="animation-delay:-0.18s"></i><i style="animation-delay:-0.71s"></i><i style="animation-delay:-0.44s"></i><i style="animation-delay:-0.17s"></i></div><div><h3>Let Substone do the typing</h3><p>Substone listens to your clip and writes the captions on your PC. Choose Automatic to let it pick the settings.</p></div></div>
-<div class="box"><div class="fix" aria-hidden="true"><s>their</s><b>there</b></div><div><h3>Fix any word</h3><p>Double-click and type.</p></div></div>
-<div class="box vio"><div class="tl" aria-hidden="true"><i style="--w:55%;--l:0"></i><i style="--w:40%;--l:30%;animation-delay:-1s"></i><i style="--w:48%;--l:12%;animation-delay:-2s"></i></div><div><h3>Adjust the timing</h3><p>Drag a caption to change when it appears and how long it stays.</p></div></div>
-<div class="box yel"><div class="tags"><span style="animation-delay:0s">MP4</span><span style="animation-delay:1s">Overlay</span><span style="animation-delay:2s">SRT</span><span style="animation-delay:3s">VTT</span><span style="animation-delay:4s">ASS</span></div><div><h3>Export how you like</h3><p>Save a finished video, a separate caption layer or a subtitle file.</p></div></div>
-<div class="box ink"><div class="lock">0 uploads</div><div><h3>Private by design</h3><p>Your files stay on your computer. You don’t need an account.</p></div></div>
-</div></section>
-<section class="w" id="languages" style="padding-top:0">
-<h2>Say it in your language</h2>
-<p class="intro">25 languages to choose from, or let Substone detect it. Accuracy varies by language and model.</p>
-<div class="hello"><strong id="greet" aria-live="polite">नमस्ते</strong><span id="greetName">Hindi</span></div>
-<div class="filters" id="langs" role="group" aria-label="Languages"></div>
+
+<section class="w" id="features">
+<h2>From clip to captions</h2>
+<div class="tour">
+<div class="chapters" role="group" aria-label="Preview each step">
+<button class="chapter" aria-pressed="true"><i>01</i><b>Choose a clip</b><span>Drag a video or audio file from your computer into Substone.</span></button>
+<button class="chapter" aria-pressed="false"><i>02</i><b>Check the words</b><span>Substone writes and times each line. Double-click a word to fix it or drag a caption to adjust its timing.</span></button>
+<button class="chapter" aria-pressed="false"><i>03</i><b>Pick a style</b><span>Preview a template on your clip. Apply it to one line or the whole video.</span></button>
+<button class="chapter" aria-pressed="false"><i>04</i><b>Save your video</b><span>Export a finished video, a transparent layer for your editor or a subtitle file.</span></button>
+</div>
+<p class="instruction" id="instruction" aria-live="polite"></p>
+<div class="win" aria-hidden="true">
+<header><b><img id="appMark" alt="">Substone</b><span>sunset.mp4</span></header>
+<div class="frame"><svg class="scene" aria-hidden="true"><use href="#lake"/></svg>
+<div><div class="clip"><svg class="scene" aria-hidden="true"><use href="#lake"/></svg> sunset.mp4 <svg viewBox="0 0 32 34"><path d="M2 2L29 17L17 20L12 32Z" fill="#ffd84d" stroke="#121316" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
+<div hidden><p><time>00:00</time>We made it</p><p><time>00:02</time>just in time</p><p><time>00:04</time>for the sunset.</p></div>
+<div class="styled" hidden><span>WE <em>MADE IT</em></span></div>
+<div hidden><svg class="done" viewBox="0 0 24 24"><path d="M4 12l6 6 10-12" fill="none" stroke="currentColor" stroke-width="3"/></svg>Video saved</div>
+</div>
+<div class="player">▶ &nbsp; 00:01 / 00:06 <strong id="phase">Clip added</strong></div>
+<div class="timeline"><span>We made it</span><span>just in time</span><span>for the sunset.</span></div>
+<div class="timeline"><svg id="audio" viewBox="0 0 600 36" preserveAspectRatio="none"></svg></div>
+</div></div></section>
+<section class="w" id="languages">
+<details>
+<summary><svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18"/></svg>
+<span>25 language options<small>Let Substone detect the language or choose it yourself.</small></span><span class="hello" aria-hidden="true"><strong dir="auto" id="greet">Hello</strong><small id="greetName">English</small></span></summary>
+<ul>
+<li data-greeting="مرحبا">Arabic</li>
+<li data-greeting="নমস্কার">Bengali</li>
+<li data-greeting="你好">Chinese</li>
+<li data-greeting="Hello">English</li>
+<li data-greeting="Bonjour">French</li>
+<li data-greeting="Hallo">German</li>
+<li data-greeting="નમસ્તે">Gujarati</li>
+<li data-greeting="नमस्ते">Hindi</li>
+<li data-greeting="Kaise ho?">Hinglish</li>
+<li data-greeting="Halo">Indonesian</li>
+<li data-greeting="Ciao">Italian</li>
+<li data-greeting="こんにちは">Japanese</li>
+<li data-greeting="ನಮಸ್ಕಾರ">Kannada</li>
+<li data-greeting="안녕하세요">Korean</li>
+<li data-greeting="നമസ്കാരം">Malayalam</li>
+<li data-greeting="नमस्कार">Marathi</li>
+<li data-greeting="Olá">Portuguese</li>
+<li data-greeting="ਸਤ ਸ੍ਰੀ ਅਕਾਲ">Punjabi</li>
+<li data-greeting="Привет">Russian</li>
+<li data-greeting="Hola">Spanish</li>
+<li data-greeting="வணக்கம்">Tamil</li>
+<li data-greeting="నమస్కారం">Telugu</li>
+<li data-greeting="Merhaba">Turkish</li>
+<li data-greeting="سلام">Urdu</li>
+<li data-greeting="Xin chào">Vietnamese</li></ul>
+</details>
 </section>
-<section class="w" id="styles">
-<h2>Find your caption style</h2>
-<p class="intro">Try 57 templates with your own words. Start with a style below, then type a line to see how it reads.</p>
-<div class="gallery-head">
-<div class="filters" id="filters" role="group" aria-label="Style groups"></div>
-<div class="pages" role="group" aria-label="Browse templates">
-<button id="prevLooks" aria-label="Previous templates">←</button>
-<span id="lookRange" aria-live="polite"></span>
-<button id="nextLooks" aria-label="Next templates">→</button>
+<section class="w" id="exports">
+<h2>Three ways to export</h2>
+<div class="formats">
+<article>
+<div class="format-art finished" aria-hidden="true"><div><svg class="scene"><use href="#lake"/></svg><b>WE <em>MADE IT</em></b></div></div>
+<h3>Post a finished video</h3><p>Save an MP4 with captions built in. Viewers can follow your reel with the sound off.</p>
+</article>
+<article>
+<div class="format-art layer" aria-hidden="true"><div><b>WE <em>MADE IT</em></b></div></div>
+<h3>Keep editing</h3><p>Export just the captions on a transparent background. Place them above your footage in your video editor.</p>
+</article>
+<article>
+<div class="format-art file" aria-hidden="true"><div><b>00:00</b> Last train<br><b>00:01</b> to the city<br><b>00:03</b> just before…</div></div>
+<h3>Give viewers a choice</h3><p>Upload subtitles separately so viewers can turn them on or off.</p>
+<div class="subs">Samples <button data-sub="srt" aria-label="Download SRT sample">SRT ↓</button><button data-sub="vtt" aria-label="Download VTT sample">VTT ↓</button></div>
+</article>
 </div>
-</div>
-<div class="samples" id="picks" role="group" aria-label="Caption styles"></div>
-<div class="studio"><h3>Try <span id="chosen"></span></h3><input id="own" maxlength="28" placeholder="Type your caption here" aria-label="Your caption text"><div id="view" data-m="Still" aria-live="polite"></div><div class="ctl" id="motion" role="group" aria-label="Motion"><strong>Motion</strong><button aria-pressed="true">Still</button><button aria-pressed="false">Pop</button><button aria-pressed="false">Rise</button><button aria-pressed="false">Blur</button><button aria-pressed="false">Flip</button></div><div class="ctl" role="group" aria-label="Highlight color"><strong>Last word</strong><button class="sw" style="--c:#ffd84d" data-c="#ffd84d" aria-label="Yellow highlight" aria-pressed="false"></button><button class="sw" style="--c:#2bffb3" data-c="#2bffb3" aria-label="Mint highlight" aria-pressed="false"></button><button class="sw" style="--c:#ff8fd0" data-c="#ff8fd0" aria-label="Pink highlight" aria-pressed="false"></button><button class="sw" style="--c:#ff6a3d" data-c="#ff6a3d" aria-label="Orange highlight" aria-pressed="false"></button></div><p class="note">These are simplified previews. In Substone, star a template to keep it in Favorites.</p></div></section>
-<div class="run" aria-hidden="true"><div data-run="1">Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ Your PC. Your files. Your captions ✦ </div></div>
-<section class="w" id="pc">
-<h2>What will your PC use?</h2>
-<p class="intro">Pick your hardware to see the speech model Automatic mode would choose.</p>
-<div class="picker"><div><fieldset><legend>NVIDIA graphics card</legend><label><input type="radio" name="gpu" value="0" checked><span>None</span></label><label><input type="radio" name="gpu" value="2"><span>Under 4 GB</span></label><label><input type="radio" name="gpu" value="4"><span>4 GB</span></label><label><input type="radio" name="gpu" value="6"><span>6 to 8 GB</span></label><label><input type="radio" name="gpu" value="10"><span>10 GB or more</span></label></fieldset><fieldset><legend>Processor threads</legend><label><input type="radio" name="cpu" value="2"><span>2</span></label><label><input type="radio" name="cpu" value="4"><span>4 to 6</span></label><label><input type="radio" name="cpu" value="8" checked><span>8 or more</span></label></fieldset><fieldset><legend>Memory (RAM)</legend><label><input type="radio" name="ram" value="2"><span>Under 4 GB</span></label><label><input type="radio" name="ram" value="4"><span>4 to 6 GB</span></label><label><input type="radio" name="ram" value="8" checked><span>8 GB or more</span></label></fieldset></div>
-<output aria-live="polite"><small>Automatic picks</small><b id="model">Small</b><span id="modelNote"></span></output></div>
 </section>
 <section class="w" id="install">
 <h2>Get started on Windows 11</h2>
-<p class="intro">Choose one method for 64-bit Windows 11. Stay online for setup and your first transcription.</p>
+<p class="intro">Choose one method for 64-bit Windows 11. The EXE and npm install the latest published release. For the newest changes on GitHub, choose Source ZIP.</p>
 <div class="install-tabs" id="installTabs" hidden>
 <button id="tab-exe" aria-controls="method-exe">Windows EXE</button>
 <button id="tab-npm" aria-controls="method-npm">npm</button>
@@ -536,16 +686,31 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <details><summary>How do I update a ZIP installation?</summary><p>Download a fresh ZIP and extract it into a separate folder. Keep your old folder until you’ve backed up your projects. Automatic updates are available with the EXE and npm installations.</p></details>
 <details><summary>Can’t find start.bat?</summary><p>Open the extracted <strong>substone-main</strong> folder. If there’s another folder with the same name inside, open that too. Windows may show the file as <strong>start</strong>. In File Explorer, choose <strong>View → Show → File name extensions</strong> to see the full name.</p></details>
 </div>
-<div class="setup-note"><strong>First time?</strong> Substone opens in your browser. Keep the setup window open while you work. Windows may ask for administrator approval. Setup automatically accepts the license agreements for the tools it installs. When you add your first clip, Substone downloads the files it needs to recognize speech.</div>
+<details><summary>What happens during setup?</summary><p>Stay online until you’ve captioned your first clip. Windows may ask for administrator approval. Setup accepts the license agreements for the tools it installs. Substone opens in your browser. Keep the setup window open while you work.</p></details>
 <details><summary>Did Windows block a file?</summary><p>The unsigned EXE preview and the source ZIP may trigger Windows security warnings. If Smart App Control or another Windows protection blocks a file, stop setup and leave protection on. Check <a href="https://github.com/harshhhhal/substone/releases">Windows releases</a> for a signed version. If one isn’t available, <a href="https://github.com/harshhhhal/substone/blob/main/docs/TROUBLESHOOTING.md#windows-blocked-a-file">find the blocked file name</a> and <a href="https://github.com/harshhhhal/substone/issues">report the message</a>. On a work or school PC, ask your IT team.</p></details>
 
 </section>
-<section class="w" id="faq" style="padding-top:0"><h2>Good to know</h2>
+<section class="w" id="pc">
+<div class="auto-model">
+<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
+<div><h2>Which speech model should I use?</h2>
+<p>Leave it on <strong>Automatic</strong>. Substone picks a model for your PC the first time you create captions. Click the pulse icon to follow the download. After that, you can use the model offline.</p>
+<details><summary>Estimate the model download</summary>
+<div class="picker">
+<label>Compatible NVIDIA graphics card<select id="gpu"><option value="0">None (use my processor)</option><option value="2">Under 4 GB</option><option value="4">4–5 GB</option><option value="6">6–9 GB</option><option value="10">10 GB or more</option></select></label>
+<label>Processor threads<select id="cpu"><option value="2">Under 4</option><option value="4">4–7</option><option value="8" selected>8 or more</option></select></label>
+<label>Memory (RAM)<select id="ram"><option value="2">Under 4 GB</option><option value="4">4–6 GB</option><option value="7" selected>7 GB or more</option></select></label>
+<output aria-live="polite"><strong id="model"></strong> <span id="modelNote"></span></output>
+</div></details></div>
+</div></section>
+<section class="w" id="faq" style="padding-top:0"><h2>Common questions</h2>
+<details><summary>Where can I find all 97 templates?</summary><p>Open <strong>Templates</strong> in Substone 1.2 or later. Click <strong>Most motion first</strong> to see quieter styles first in each category. If your library looks different, try <strong>Settings → Check for updates</strong>. The <a id="sourceGuide" href="#install">Source ZIP</a> includes the new library even before the update reaches the installer.</p></details>
+<details><summary>Can I animate just a few words?</summary><p>Yes. In <strong>Captions</strong>, hold <strong>Ctrl</strong> and click the words. Open <strong>Motion</strong>, preview an effect, then choose <strong>Selected words</strong>. Version 1.2 includes 53 motion presets.</p></details>
 <details><summary>Does it work offline?</summary><p>Yes, once setup is done and the speech files have downloaded.</p></details>
 <details><summary>Do I need a graphics card?</summary><p>No. A compatible NVIDIA graphics card just speeds things up.</p></details>
-<details><summary>Which languages work?</summary><p>Substone can recognize the language automatically, or you can pick from 25 options, including English, Hindi, Hinglish, Marathi and Tamil. Accuracy varies.</p></details>
+<details><summary>Which languages work?</summary><p>Substone offers <a href="#languages">25 language options</a>, including Hindi, Hinglish and English. Accuracy varies by language and recording quality.</p></details>
 <details><summary>How do I save a favorite style?</summary><p>In the editor, open Templates. Hover over a style and click its star. You’ll find it under Favorites the next time you open Substone in the same browser.</p></details>
-<details><summary>Can I import my own subtitles?</summary><p>Yes, SRT and VTT files.</p></details></section>
+<details><summary>Can I import my own subtitles?</summary><p>Yes. Import an SRT or VTT file to edit the words, timing and style without transcribing the audio again.</p></details></section>
 </main>
 <footer class="end">
 <div class="w">
@@ -556,14 +721,13 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <div class="footgrid">
 <div><a class="logo" href="#top"><img id="footMark" width="38" height="38" alt="">Substone</a>
 <p>Create and edit subtitles on your PC. Your clips stay with you.</p></div>
-<div><strong>Explore</strong><a href="#demo">Caption demo</a><a href="#features">Features</a><a href="#styles">Try the styles</a></div>
-<div><strong>Help &amp; project</strong><a href="#install">Setup guide</a><a href="#faq">Common questions</a><a href="https://github.com/harshhhhal/substone">GitHub ↗</a></div>
+<div><strong>Explore</strong><a href="#demo">Caption demo</a><a href="#features">How it works</a><a href="#exports">Export options</a></div>
+<div><strong>Help &amp; project</strong><a href="#install">Setup guide</a><a href="#pc">Speech models</a><a href="#faq">Common questions</a><a href="https://github.com/harshhhhal/substone">GitHub ↗</a></div>
 </div>
-<div class="credit"><a class="by" href="https://harshhhhal.vercel.app/"><img src="https://github.com/harshhhhal.png?size=56" alt="" onerror="this.hidden=true">Built by harshhhhal</a><a href="#top">Back to top ↑</a></div>
+<div class="credit"><a class="by" href="https://harshhhhal.vercel.app/"><img loading="lazy" src="https://github.com/harshhhhal.png?size=56" alt="" onerror="this.hidden=true">Built by harshhhhal</a><a href="#top">Back to top ↑</a></div>
 </div>
 </footer>
 <script>
-const safe=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const $=id=>document.getElementById(id),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const spans=t=>t.split(" ").map((w,i)=>`<span style="display:inline-block;animation-delay:${i*90}ms">${w}</span>`).join(" ");
 $("bars").innerHTML=Array.from({length:54},(_,i)=>{
@@ -577,129 +741,6 @@ function mark(){
  $("needle").style.transform=`translateX(${45+n*90}px)`;
 }
 cap();if(!still)setInterval(()=>{if(++n>=$("cap").children.length){n=0;l=(l+1)%lines.length;cap()}else mark()},720);
-const scene='<svg class="scene" aria-hidden="true"><use href="#lake"/></svg>';
-const groups={
- Creator:[
- ["Talking Head","It took practice.","font-weight:700;--accent:#ffe155;text-shadow:0 .05em .1em black","bottom"],
- ["Podcast Clip","I hear that a lot.","font-weight:700;--accent:#74f5c4;background:#12191deb;padding:.14em .32em;border-radius:.32em","bottom"],
- ["Screen Tutorial","Tap to open it.","background:#ffedaa;color:#211c13;font-weight:700;padding:.15em .32em;border-radius:.16em;text-shadow:none","top"],
- ["Day in My Life","We got up early.","color:#ffe0ed;font-weight:700;text-shadow:0 .06em .06em #341b2c","bottom"],
- ["Follow Along","Breathe out slowly.","font-weight:700;--accent:#74e9ff;text-shadow:0 .04em .1em #000","bottom"],
- ["Quick Tip","Save a copy first.","background:#fcfaff;color:#211a32;--accent:#6132bb;font-weight:700;padding:.15em .26em;border-radius:.24em;text-shadow:none","bottom"],
- ["Headliner","WE MADE IT","font-family:Anton,Impact,sans-serif;color:#ffd84d"],
- ["Studio Pill","every word","background:#121316;border-radius:1em;padding:.08em .42em"],
- ["Tower","EMPIRE","font-family:Anton,Impact,sans-serif;letter-spacing:.11em;transform:scaleY(1.35)"],
- ["Block Party","RIGHT NOW","font-family:Unbounded,sans-serif;font-weight:800;background:#6949f7;padding:.08em .2em;letter-spacing:-.035em"]],
- Editorial:[
- ["Field Interview","I grew up here.","background:#0b1925d9;padding:.22em .32em","bottom-left"],
- ["Print Edition","It began in June.","font-family:'Instrument Serif',Georgia,serif;background:#fff2db;color:#281f1c;--accent:#963519;padding:.18em .34em;text-shadow:none","bottom"],
- ["Video Essay","The city changed.","--accent:#ffddb2;font-weight:500","bottom"],
- ["News Desk","The vote is over.","background:#153e8b;font-weight:700;padding:.2em .32em","top-left"],
- ["Reading Guide","Read it out loud.","background:#f6faf5;color:#1a252d;--accent:#a12737;text-shadow:none;padding:.18em .3em","bottom"],
- ["Pull Quote","We had no map.","background:#16171be0;font-weight:700;--accent:#ffdb86;padding:.22em .36em","bottom-left"],
- ["Magazine","the quiet art","font-family:'Instrument Serif',Georgia,serif;font-style:italic;color:#ffe1bf"],
- ["Two Voice","Two voices","font-family:Georgia,serif;font-style:italic;letter-spacing:.04em"],
- ["Plate","three things","background:#fff6e8;color:#161419;padding:.04em .25em;text-shadow:none"]],
- Cinematic:[
- ["Film Dialogue","Are you coming?","font-weight:500;text-shadow:0 .04em .06em #000,0 0 .1em #000","bottom"],
- ["Festival Yellow","Wait for me.","font-weight:700;color:#ffe269;text-shadow:0 .05em .04em #000","bottom"],
- ["Period Drama","You have my word.","font-family:'Instrument Serif',Georgia,serif;color:#fff1d3;letter-spacing:.02em","bottom"],
- ["Closed Captions","[door closes]","background:black;padding:.16em .28em;font-weight:700","bottom"],
- ["Above Credits","Look behind you.","background:#000a;padding:.14em .28em;border-radius:.12em","top"],
- ["Midnight Blue","Is anyone there?","color:#d4efff;letter-spacing:.025em;font-weight:700;text-shadow:0 .04em .1em #061023","bottom"],
- ["Title Card","FAR AWAY","font-family:'Instrument Serif',Georgia,serif;letter-spacing:.18em"],
- ["Dream Haze","felt different","font-family:Georgia,serif;font-style:italic;text-shadow:0 0 .23em white"],
- ["Afterimage","NEVER BACK","font-family:Anton,Impact,sans-serif;text-shadow:.08em .08em #ef5757,.16em .16em #592967"],
- ["Signal","FUTURE","font-family:Unbounded,sans-serif;font-weight:800;text-shadow:-.05em 0 cyan,.05em 0 magenta"]],
- Handmade:[
- ["Marker Notes","real secret","font-family:Caveat,cursive;background:#d6470b;padding:0 .2em;rotate:-3deg"],
- ["Annotate","look here","text-decoration:underline wavy #ffd84d;text-underline-offset:.14em"],
- ["Journal","little moments","font-family:Caveat,cursive;color:#ffe2a1;rotate:-5deg"],
- ["Underlined","one habit","font-family:Unbounded,sans-serif;border-bottom:.12em solid #ffd84d"]],
- Playful:[
- ["Bubblegum","oh wow","font-family:Unbounded,sans-serif;font-weight:800;color:#ff98d3;text-shadow:0 .09em #632d87"],
- ["Arcade","LEVEL UP","font-family:monospace;font-weight:800;color:#2bffb3;text-shadow:0 0 .4em #2bffb3"],
- ["Pop Up 3D","STAND OUT","font-family:Anton,Impact,sans-serif;text-shadow:0 .06em #8453ff,0 .12em #4727aa;rotate:-6deg"],
- ["Neon Flood","VOLUME UP","font-family:Anton,Impact,sans-serif;text-shadow:0 0 .2em #ff20ab,0 0 .5em #ff20ab"]],
- Artistic:[
- ["Cut & Paste","BREAK THE RULES","background:#ffefce;color:#21152c;font-family:Anton,Impact,sans-serif;padding:.1em .24em;rotate:-4deg;text-shadow:.06em .04em #f690bc"],
- ["Study Break","one more chapter","font-family:Caveat,cursive;background:repeating-linear-gradient(#fffceb 0 1.1em,#aac4dd 1.1em 1.15em);color:#24416c;padding:.15em .35em;text-shadow:none"],
- ["Love Letter","thinking of you","font-family:'Instrument Serif',Georgia,serif;font-style:italic;color:#9a254c;background:#ffe2e9;padding:.14em .4em;rotate:-3deg;text-shadow:none"],
- ["Rubber Stamp","FINAL WARNING","font-family:Anton,Impact,sans-serif;color:#ff8b76;border:.1em double;padding:.1em .22em;rotate:-5deg;background:#230f18ba"],
- ["Root Access","system online","font-family:monospace;background:#03160f;color:#6effa2;padding:.22em .36em;border:1px solid;text-shadow:0 0 .4em #33c889"],
- ["Popup Window","Are you sure?","font-weight:700;background:#eee;color:#201a4f;border-top:.35em solid #907aff;padding:.16em .4em;text-shadow:none;box-shadow:.12em .12em #17114a"],
- ["Blue Bubble","Wait for me","background:#1878ee;border-radius:.7em .7em .1em .7em;padding:.24em .48em"],
- ["Camcorder","SUMMER REPLAY","font-family:monospace;font-weight:700;letter-spacing:.03em;--accent:#fef28a"],
- ["Boarding Pass","NEXT STOP TOKYO","font-family:Anton,Impact,sans-serif;background:#f3ede3;color:#222338;--accent:#be3717;padding:.18em .35em;border-right:.12em dashed;text-shadow:none"],
- ["Air Mail","wish you were here","font-family:Caveat,cursive;padding:.14em .3em;color:#24345d;background:#fff5df;border:.08em dashed #aa382e;rotate:-4deg;text-shadow:none"],
- ["Scenic Route","Take the detour","background:#075849;--accent:#ffec87;border:.07em solid white;border-radius:.2em;padding:.16em .32em;font-weight:700"],
- ["True North","BEYOND THE RIDGE","font-family:'Instrument Serif',Georgia,serif;letter-spacing:.06em;--accent:#ffe2a0"],
- ["Photo Finish","FULL THROTTLE","font-family:Anton,Impact,sans-serif;font-style:italic;background:#ff522c;color:#160e0c;--accent:#fffbea;padding:.16em .38em;text-shadow:none"],
- ["Varsity","HOME TEAM","font-weight:700;color:#ffe29b;text-shadow:0 .06em #15234e,0 .13em #fa7154"],
- ["Combo Meter","PERFECT COMBO","font-weight:700;--accent:#a6ff3d;border-bottom:.1em solid #a6ff3d;text-shadow:.07em .07em #101125"],
- ["Match Point","WHAT A SAVE","font-weight:700;--accent:#34ffcd;background:#201650;border-left:.14em solid #34ffcd;padding:.14em .3em"],
- ["Soundcheck","FEEL THE BASS","font-family:Anton,Impact,sans-serif;--accent:#ffd84d;text-shadow:.04em .04em .12em #140d33"],
- ["Needle Drop","on repeat","font-family:'Instrument Serif',Georgia,serif;background:#271713;color:#ffe6c6;--accent:#ffac7a;border-radius:1em;padding:.1em .46em"],
- ["Backstage","ONE MORE SONG","font-family:Anton,Impact,sans-serif;background:#181324;letter-spacing:.07em;padding:.16em .3em;border-inline:.08em dashed #ffd84d"],
- ["Starfall","under your spell","font-family:'Instrument Serif',Georgia,serif;--accent:#ffdaff;text-shadow:0 0 .32em #be87ff"]]
-};
-let looks,k=0,categoryIndex=0,offset=0;
-const pageSize=4;
-const view=$("view");
-function fitCaption(){
- const label=view.lastElementChild;
- let size=view.hasAttribute("data-position")?Math.min(50,view.clientWidth*.071):Math.min(106,view.clientWidth*.15);
- label.style.fontSize=size+"px";
- while(size>14&&(label.offsetHeight>view.clientHeight*.72||label.scrollWidth>view.clientWidth*.92)){
-  size-=2;label.style.fontSize=size+"px";
- }
-}
-function pick(i){
- k=i;
- const [name,example,style,position]=looks[i];
- if(position)view.dataset.position=position;
- else delete view.dataset.position;
- view.innerHTML=scene+'<div style="'+style+'">'+spans(safe($("own").value.trim()||example))+'</div>';
- $("chosen").textContent=name;
- [...$("picks").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===offset+j));
- fitCaption();
-}
-function showLooks(start){
- offset=start;
- looks=Object.values(groups)[categoryIndex];
- const visible=looks.slice(start,start+pageSize);
- $("prevLooks").disabled=start===0;
- $("nextLooks").disabled=start+visible.length===looks.length;
- $("lookRange").textContent=(start+1)+"–"+(start+visible.length)+" of "+looks.length;
- $("picks").replaceChildren();
- visible.forEach(([title,example,style,position],i)=>{
-  const card=document.createElement("button");
-  card.className="sample";
-  card.setAttribute("aria-label","Preview "+title);
-  card.style.setProperty("--tone",(((start+i)*76+categoryIndex*35)%360)+"deg");
-  if(position)card.dataset.sub="";
-  card.innerHTML=scene+'<b style="'+style+'">'+safe(example).replace(/(\S+)$/,"<em>$1</em>")+'</b><small>'+safe(title)+'</small>';
-  card.onclick=()=>pick(start+i);
-  $("picks").append(card);
- });
- pick(start);
-}
-$("prevLooks").onclick=()=>showLooks(offset-pageSize);
-$("nextLooks").onclick=()=>showLooks(offset+pageSize);
-Object.keys(groups).forEach((name,index)=>{
- const tab=document.createElement("button");
- tab.textContent=name;
- tab.onclick=()=>{
-  categoryIndex=index;
-  [...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",b===tab));
-  showLooks(0);
- };
- $("filters").append(tab);
-});
-$("filters").firstChild.click();
-new ResizeObserver(fitCaption).observe(view);
-document.fonts.ready.then(fitCaption);
-$("own").oninput=()=>pick(k);
 document.querySelectorAll(".install-logo").forEach(img=>img.src=document.querySelector("link[rel=icon]").href);
 const installTabs=$("installTabs"),methods=[...installTabs.children];
 installTabs.setAttribute("role","tablist");
@@ -725,6 +766,7 @@ methods.forEach((tab,i)=>{
  };
 });
 chooseMethod(methods[0]);installTabs.hidden=false;
+$("sourceGuide").onclick=()=>chooseMethod($("tab-zip"));
 $("copyInstall").onclick=async()=>{
  const btn=$("copyInstall");
  try{await navigator.clipboard.writeText($("installCommand").textContent);btn.textContent="Copied!"}
@@ -745,35 +787,26 @@ $("audio").innerHTML=Array.from({length:150},(_,i)=>{
  const h=3+30*Math.abs(Math.sin(i*.23)*Math.cos(i*1.7));
  return '<rect x="'+i*4+'" y="'+(36-h)/2+'" width="2.5" height="'+h+'" rx="1" fill="#ad99ff"/>';
 }).join("");
-const say=$("say");say.innerHTML=say.textContent.split(" ").map(w=>`<span>${w}</span>`).join(" ");
-function light(){const r=say.getBoundingClientRect(),q=(innerHeight*.85-r.top)/(innerHeight*.45);[...say.children].forEach((e,i,a)=>e.classList.toggle("lit",i<q*a.length))}
-addEventListener("scroll",light,{passive:true});light();
 addEventListener("scroll",()=>{$("bar").style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
-document.querySelectorAll(".box").forEach(b=>b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.setProperty("--mx",e.clientX-r.left+"px");b.style.setProperty("--my",e.clientY-r.top+"px")});
 $("mark").src=$("footMark").src=$("appMark").src;
 if(!still&&"IntersectionObserver" in window){
 const enter=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");enter.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll("h2").forEach(t=>{t.innerHTML=t.textContent.split(" ").map((w,i)=>`<span class="wd" style="--d:${i*80}ms">${w}</span>`).join(" ");enter.observe(t)});
-document.querySelectorAll(".box,.steps li,details,#view,.chapter,.stats>div,.footgrid>div,.setup-note,.filters").forEach(e=>{e.style.setProperty("--d",[...e.parentNode.children].indexOf(e)%3*.12+"s");e.classList.add("rv");enter.observe(e)});
-const phone=document.querySelector(".showcase"),head=document.querySelector(".hero .w>div"),studio=document.querySelector(".studio"),runs=[...document.querySelectorAll("[data-run]")];
-const movie=document.querySelector(".movie"),win=document.querySelector(".win"),gallery=$("picks");
+document.querySelectorAll(".steps li,#faq details,.chapter,.formats article,.footgrid>div,.auto-model").forEach(e=>{e.style.setProperty("--d",[...e.parentNode.children].indexOf(e)%3*.12+"s");e.classList.add("rv");enter.observe(e)});
+const phone=document.querySelector(".showcase"),head=document.querySelector(".hero-copy");
+const movie=document.querySelector(".movie"),win=document.querySelector(".win");
 function revealProgress(el,vh){
  const rect=el.getBoundingClientRect();
  return Math.min(1,Math.max(0,(vh-rect.top)/Math.min(vh*.52,rect.height*.82)));
 }
 function move(){const y=scrollY,vh=innerHeight;
-if(y<vh*1.2&&innerWidth>760){phone.style.transform=`translateY(${y*.18}px) rotate(${y*.015}deg)`;head.style.transform=`translateY(${y*.08}px)`}
-runs.forEach(r=>{const d=+r.dataset.run,t=r.parentNode.getBoundingClientRect().top;r.style.transform=`translateX(${(d<0?0:-900)+d*(vh-t)*.6}px)`});
+if(innerWidth<=760){phone.style.transform=head.style.transform=""}
+else if(y<vh*1.2){phone.style.transform=`translateY(${y*.18}px) rotate(${y*.015}deg)`;head.style.transform=`translateY(${y*.08}px)`}
 const movieProgress=revealProgress(movie,vh);
 movie.style.transform="scale(" + (.88+.12*movieProgress) + ") rotate(" + (movieProgress-1)*3 + "deg)";
 const tilt=1-revealProgress(win,vh);
 win.style.transform="perspective(1200px) scale("+(1-tilt*.1)+") rotateX("+tilt*16+"deg) rotateY("+tilt*10+"deg) translateY("+tilt*45+"px)";
-const spread=1-revealProgress(gallery,vh);
-[...gallery.children].forEach((card,i,all)=>{
- const a=i-(all.length-1)/2;
- card.style.transform="translate("+(-a*spread*20)+"%,"+(spread*(18+Math.abs(a)*14))+"%) rotate("+a*spread*8+"deg)";
-});
-const q=Math.min(1,Math.max(0,(vh-studio.getBoundingClientRect().top)/(vh*.7)));studio.style.scale=.9+q*.1}
+}
 let pending=false;
 function requestMove(){
  if(pending)return;
@@ -833,11 +866,19 @@ new IntersectionObserver(([entry])=>{
  if(!entry.isIntersecting)setPlaying(false);
  else if(!still&&!hasStarted&&entry.intersectionRatio>=.7)setPlaying(true);
 },{threshold:[0,.7]}).observe(document.querySelector(".movie"));
-$("motion").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("view").dataset.m=b.textContent;[...$("motion").children].forEach(x=>x.setAttribute("aria-pressed",x===b));pick(k)};
-document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{$("view").classList.add("hl");$("view").style.setProperty("--hl",b.dataset.c);document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("lookOrder").onclick=()=>{
+ const button=$("lookOrder"),low=button.dataset.order==="high";
+ button.dataset.order=low?"low":"high";
+ button.querySelector("span").textContent=low?"Least motion first":"Most motion first";
+ $("looks").append(...Array.from($("looks").children).reverse());
+};
+document.querySelectorAll(".looks button").forEach(button=>{
+ button.onclick=()=>{
+  document.querySelectorAll(".looks button").forEach(b=>b.setAttribute("aria-pressed",b===button));
+  $("lyric").dataset.look=button.dataset.look;
+ };
+});
 if(!still){
-const count=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;count.unobserve(e.target);const el=e.target,n=+el.dataset.n,t0=performance.now();(function step(t){const q=Math.min(1,Math.max(0,(t-t0)/1200));el.textContent=Math.round(n*(1-(1-q)**3));if(q<1)requestAnimationFrame(step)})(t0)}));
-document.querySelectorAll("[data-n]").forEach(e=>count.observe(e));
 document.querySelectorAll(".btn").forEach(b=>{b.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`};b.onpointerleave=()=>b.style.transform=""})}
 let last=0;const nav=document.querySelector("nav");nav.style.transition="translate .3s";
 addEventListener("scroll",()=>{nav.style.translate=scrollY>last&&scrollY>300?"-50% -90px":"-50% 0";last=scrollY},{passive:true});
@@ -861,28 +902,30 @@ const paint=drawClip;
 drawClip=t=>{paint(t);seek.value=t};
 seek.oninput=()=>{hasStarted=true;setPlaying(false);drawClip(+seek.value)};
 // Highlight the current section in the dock.
-const links=[...document.querySelectorAll('nav a:not(.logo)')];
+const links=[...document.querySelectorAll('nav a:not(.logo)')].sort((a,b)=>document.querySelector(a.hash).offsetTop-document.querySelector(b.hash).offsetTop);
 function spy(){const on=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.4).pop();links.forEach(a=>a.setAttribute("aria-current",a===on))}
 addEventListener("scroll",spy,{passive:true});spy();
 // One open question at a time.
 document.querySelectorAll("#faq details").forEach(d=>d.name="faq");
-// Replay a style card's entrance on hover.
-$("picks").addEventListener("pointerover",e=>{const c=e.target.closest(".sample");if(!c||c.contains(e.relatedTarget)||still)return;c.classList.remove("replay");void c.offsetWidth;c.classList.add("replay")});
-
-// Language showcase.
-const tongues="English:Hello|Hinglish:Kaise ho?|Hindi:नमस्ते|Marathi:नमस्कार|Malayalam:നമസ്കാരം|Tamil:வணக்கம்|Telugu:నమస్కారం|Kannada:ನಮಸ್ಕಾರ|Bengali:নমস্কার|Gujarati:નમસ્તે|Punjabi:ਸਤ ਸ੍ਰੀ ਅਕਾਲ|Urdu:سلام|Arabic:مرحبا|Chinese:你好|French:Bonjour|German:Hallo|Indonesian:Halo|Italian:Ciao|Japanese:こんにちは|Korean:안녕하세요|Portuguese:Olá|Russian:Привет|Spanish:Hola|Turkish:Merhaba|Vietnamese:Xin chào".split("|").map(x=>x.split(":"));
-let tongue=2,hands=false,onScreen=false;
-function speak(i){tongue=i;const g=$("greet");g.textContent=tongues[i][1];g.dir="auto";g.style.animation="none";void g.offsetWidth;g.style.animation="";$("greetName").textContent=tongues[i][0];[...$("langs").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j))}
-tongues.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>{hands=true;$("greet").setAttribute("aria-live","polite");speak(i)};$("langs").append(b)});
-$("greet").setAttribute("aria-live","off");speak(2);
-new IntersectionObserver(([e])=>onScreen=e.isIntersecting).observe($("languages"));
-if(!still)setInterval(()=>{if(onScreen&&!hands)speak((tongue+1)%tongues.length)},1800);
+const tongues=[...document.querySelectorAll("[data-greeting]")];
+if(!still){
+ let tongue=tongues.findIndex(el=>el.textContent===$("greetName").textContent),onScreen=false;
+ new IntersectionObserver(([e])=>onScreen=e.isIntersecting).observe($("languages"));
+ setInterval(()=>{
+  if(!onScreen||document.hidden||document.querySelector("#languages details").open)return;
+  tongue=(tongue+1)%tongues.length;
+  $("greet").textContent=tongues[tongue].dataset.greeting;
+  $("greetName").textContent=tongues[tongue].textContent;
+  $("greet").animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:300});
+ },2600);
+}
 // Mirrors the app's Automatic model choice.
 function recommend(){
- const v=n=>+document.querySelector(`input[name=${n}]:checked`).value,gpu=v("gpu"),cpu=v("cpu"),ram=v("ram");
- const m=gpu?(gpu>=10?"Large":gpu>=6?"Medium":gpu>=4?"Small":"Base"):(ram>=8&&cpu>=8?"Small":ram>=4&&cpu>=4?"Base":"Tiny");
+ const gpu=+$("gpu").value,cpu=+$("cpu").value,ram=+$("ram").value;
+ for(const id of ["cpu","ram"])$(id).parentElement.hidden=Boolean(gpu);
+ const m=gpu?(gpu>=10?"Large":gpu>=6?"Medium":gpu>=4?"Small":"Base"):(ram>=7&&cpu>=8?"Small":ram>=4&&cpu>=4?"Base":"Tiny");
  $("model").textContent=m;
- $("modelNote").textContent={Tiny:"About 75 MB to download",Base:"About 145 MB to download",Small:"About 485 MB to download",Medium:"About 1.5 GB to download",Large:"About 3.1 GB to download"}[m]+(gpu?", runs on your graphics card":", runs on your processor");
+ $("modelNote").textContent=" · About "+{Tiny:"75 MB",Base:"145 MB",Small:"485 MB",Medium:"1.5 GB",Large:"3.1 GB"}[m]+(gpu?" download · Uses your graphics card":" download · Uses your processor");
 }
 document.querySelector(".picker").onchange=recommend;recommend();
 // Sample subtitle files made from the train clip.

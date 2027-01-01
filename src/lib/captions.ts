@@ -1,4 +1,4 @@
-import type { Caption, GroupingSettings, Word } from '../types';
+import type { Caption, CaptionStyle, GroupingSettings, Word } from '../types';
 import { clamp, round, uid } from './util';
 
 export const captionText = (c: Caption) => c.words.map((w) => w.text).join(' ');
@@ -25,16 +25,48 @@ export function retext(c: Caption, text: string): Caption {
   if (parts.length === c.words.length) {
     return { ...c, edited: true, words: c.words.map((w, i) => ({ ...w, text: parts[i] })) };
   }
-  const fresh = timeWords(parts.join(' '), c.start, c.end);
-  return { ...c, edited: true, words: fresh };
+  // Retain the two untouched ends of a line, including IDs used by
+  // selection, keyword marks, spelling overrides and per-word motion.
+  const before = c.words.slice();
+  let left = 0, right = 0;
+  while (left < parts.length && before[left]?.text === parts[left]) left++;
+  while (right < parts.length - left && right < before.length - left &&
+    before[before.length - right - 1].text === parts[parts.length - right - 1]) right++;
+  const prefix = before.slice(0, left);
+  const suffix = before.slice(before.length - right);
+  const changed = parts.slice(left, parts.length - right);
+  let start = prefix.at(-1)?.end ?? c.start;
+  let end = suffix[0]?.start ?? c.end;
+  if (changed.length && end - start < changed.length * .025) {
+    // Insertions between touching words borrow only the adjacent intervals.
+    const prev = prefix.at(-1);
+    if (prev) {
+      start = round((prev.start + prev.end) / 2);
+      prefix[prefix.length - 1] = { ...prev, end: start };
+    }
+    if (suffix.length) {
+      end = round((suffix[0].start + suffix[0].end) / 2);
+      suffix[0] = { ...suffix[0], start: end };
+    }
+  }
+  const fresh = timeWords(changed.join(' '), start, end);
+  let cursor = left;
+  const middle = fresh.map(word => {
+    const match = before.findIndex((w, i) => i >= cursor && i < before.length - right && w.text === word.text);
+    if (match < 0) return word;
+    cursor = match + 1;
+    return { ...before[match], start: word.start, end: word.end };
+  });
+  return { ...c, edited: true, words: [...prefix, ...middle, ...suffix] };
 }
 
-const make = (words: Word[], like: Pick<Caption, 'styleId' | 'animationId' | 'speaker'>, edited = false): Caption => ({
+const make = (words: Word[], like: Caption, edited = false): Caption => ({
   id: uid('cap'),
   start: words[0].start,
   end: words[words.length - 1].end,
   words,
   styleId: like.styleId,
+  styleOverride: like.styleOverride,
   animationId: like.animationId,
   speaker: like.speaker,
   edited,
@@ -44,7 +76,7 @@ const make = (words: Word[], like: Pick<Caption, 'styleId' | 'animationId' | 'sp
  * Re-group captions. Word text is never changed, so manual corrections survive.
  * Each word keeps the style and animation of the caption it came from.
  */
-export function regroup(caps: Caption[], g: GroupingSettings): Caption[] {
+export function regroup(caps: Caption[], g: GroupingSettings, duration?: number): Caption[] {
   const flat = caps.flatMap((c) => c.words.map((w) => ({ w, c })));
   const out: Caption[] = [];
   let bucket: typeof flat = [];
@@ -58,7 +90,9 @@ export function regroup(caps: Caption[], g: GroupingSettings): Caption[] {
     if (prev) {
       const tooLong = item.w.end - bucket[0].w.start > g.maxDuration;
       const pause = item.w.start - prev.w.end > 0.8;
-      if (tooLong || pause || prev.c.speaker !== item.c.speaker) flush();
+      const differentStyle = prev.c !== item.c && (prev.c.styleId !== item.c.styleId ||
+        prev.c.animationId !== item.c.animationId || JSON.stringify(prev.c.styleOverride) !== JSON.stringify(item.c.styleOverride));
+      if (tooLong || pause || differentStyle || prev.c.speaker !== item.c.speaker) flush();
     }
     bucket.push(item);
     const limit = g.mode === 'words' ? g.wordsPerCaption : g.maxWords;
@@ -66,16 +100,18 @@ export function regroup(caps: Caption[], g: GroupingSettings): Caption[] {
     if (bucket.length >= limit || chars >= g.maxChars * 2 || (g.mode === 'sentence' && sentenceEnd.test(item.w.text))) flush();
   }
   flush();
-  return applyTiming(out, g);
+  return applyTiming(out, g, duration);
 }
 
 /** Enforce minimum duration, maximum duration and gap between neighbouring captions. */
-export function applyTiming(caps: Caption[], g: GroupingSettings): Caption[] {
+export function applyTiming(caps: Caption[], g: GroupingSettings, duration = Infinity): Caption[] {
   return caps.map((c, i) => {
     const next = caps[i + 1];
     const lastWordStart = c.words[c.words.length - 1]?.start ?? c.start;
     let end = clamp(c.end, c.start + g.minDuration, c.start + Math.max(g.maxDuration, g.minDuration));
     if (next) end = Math.min(end, Math.max(lastWordStart + 0.05, next.start - g.gap));
+    if (duration > c.start) end = Math.min(end, duration);
+    if (lastWordStart >= end && end - c.start >= .1) return resizeCaption(c, c.start, end);
     return fit({ ...c, end: round(end) });
   });
 }
@@ -111,9 +147,13 @@ export function moveCaption(c: Caption, start: number): Caption {
 }
 
 export function resizeCaption(c: Caption, start: number, end: number): Caption {
-  const s = round(Math.max(0, Math.min(start, end - 0.1)));
+  const s = round(Math.max(0, start));
   const e = round(Math.max(end, s + 0.1));
-  const words = c.words.map((w) => ({ ...w }));
+  // Keep inner timestamps when trimming silence. Compress proportionally
+  // when the trim would otherwise leave a word with no screen time.
+  const compress = c.words.some(w => w.end <= s || w.start >= e);
+  const retime = (t: number) => round(s + (t - c.start) / Math.max(.001, c.end - c.start) * (e - s));
+  const words = c.words.map(w => compress ? { ...w, start: retime(w.start), end: retime(w.end) } : { ...w });
   if (words.length) {
     words[0].start = s;
     words[words.length - 1].end = e;
@@ -165,3 +205,39 @@ export function breakLines(words: string[], maxChars: number, maxLines: number):
 }
 
 export const activeCaptions = (caps: Caption[], t: number) => caps.filter((c) => t >= c.start && t < c.end);
+
+/** Group words into rows. Stacked layouts give each keyword a row of its own. */
+export function captionRows(c: Caption, s: CaptionStyle, keys: Set<string>, maxChars: number, time: number): number[][] {
+  const all = c.words.map((_, i) => i);
+  if ((s.layout === 'phrase' || s.layout === 'bracket') && s.wrap && keys.size) {
+    // Keep adjacent highlights together, even when the user picks a whole phrase.
+    const runs: number[][] = [];
+    for (const i of all) {
+      if (!i || keys.has(c.words[i].id) !== keys.has(c.words[i - 1].id)) runs.push([]);
+      runs[runs.length - 1].push(i);
+    }
+    if (runs.length <= s.maxLines) return runs;
+  }
+  if (s.layout === 'solo') {
+    // Hold the last word through short pauses, including when seeking backwards.
+    const next = c.words.findIndex(w => w.start > time);
+    return all.length ? [[next < 0 ? all.length - 1 : Math.max(0, next - 1)]] : [];
+  }
+  if ((s.layout === 'pairs' || s.layout === 'spread') && s.wrap) {
+    const count = Math.max(s.layout === 'pairs' ? 2 : 4, Math.ceil(all.length / Math.max(1, s.maxLines)));
+    return Array.from({ length: Math.ceil(all.length / count) }, (_, i) => all.slice(i * count, (i + 1) * count));
+  }
+  if (s.layout === 'stack' || s.layout === 'steps') {
+    const out: number[][] = [];
+    let run: number[] = [];
+    for (const i of all) {
+      if (keys.has(c.words[i].id)) { if (run.length) out.push(run); out.push([i]); run = []; }
+      else { run.push(i); if (run.length === 3) { out.push(run); run = []; } }
+    }
+    if (run.length) out.push(run);
+    if (s.wrap && out.length <= s.maxLines) return out;
+  }
+  if (!s.wrap) return [all];
+  const starts = breakLines(c.words.map((w) => w.text), maxChars, s.maxLines);
+  return starts.map((from, i) => all.slice(from, starts[i + 1]));
+}

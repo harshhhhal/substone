@@ -12,8 +12,9 @@ export const shortTime = (t: number) => stamp(t).slice(3, 11);
 
 export function parseTime(s: string): number | null {
   const parts = s.trim().replace(',', '.').split(':');
-  if (!parts.length || parts.length > 3 || parts.some((x) => x === '' || isNaN(Number(x)))) return null;
-  return parts.reduce((acc, x) => acc * 60 + Number(x), 0);
+  if (parts.length > 3 || parts.some(x => !/^(?:\d+\.?\d*|\.\d+)$/.test(x))) return null;
+  const seconds = parts.reduce((acc, x) => acc * 60 + Number(x), 0);
+  return Number.isFinite(seconds) ? seconds : null;
 }
 
 export function download(name: string, content: string | Blob, type = 'text/plain;charset=utf-8') {

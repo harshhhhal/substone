@@ -5,7 +5,7 @@
 import type { AnimationCategory, AnimationPreset, Easing, Emphasis, Entrance, Exit } from '../types';
 import { clamp } from './util';
 
-export const ENTRANCES: Entrance[] = ['None', 'Slam', 'Toss', 'Jelly', 'Mask Rise', 'Sweep Bar', 'Iris', 'Ink Write', 'Cascade', 'Liquid', 'Tracking', 'Shutter', 'Decode', 'Cursor Type', 'Split Join', 'Echo Trail', 'Chroma Snap', 'Depth Build', 'Fade', 'Pop', 'Bounce', 'Slide Up', 'Slide Down', 'Zoom In', 'Zoom Out', 'Typewriter', 'Blur Reveal', 'Flip', 'Split Reveal'];
+export const ENTRANCES: Entrance[] = ['None', 'Slam', 'Toss', 'Jelly', 'Mask Rise', 'Sweep Bar', 'Iris', 'Ink Write', 'Cascade', 'Liquid', 'Tracking', 'Shutter', 'Decode', 'Cursor Type', 'Split Join', 'Echo Trail', 'Chroma Snap', 'Depth Build', 'Fade', 'Pop', 'Rise and Pop', 'Bounce', 'Slide Up', 'Slide Down', 'Zoom In', 'Zoom Out', 'Typewriter', 'Blur Reveal', 'Flip', 'Split Reveal'];
 export const EMPHASES: Emphasis[] = ['None', 'Glide Pill', 'Marker', 'Scribble Circle', 'Scribble Underline', 'Focus Pull', 'Keyword Swell', 'Outline Fill', 'Lift', 'Wave', 'Punch', 'Shake', 'Elastic', 'Color Shift', 'Karaoke', 'Highlight Box', 'Underline'];
 export const EXITS: Exit[] = ['None', 'Mask Drop', 'Letter Fall', 'Wipe Out', 'Dissolve Up', 'Collapse', 'Fade Out', 'Slide Out', 'Zoom Out', 'Blur Out', 'Scale Down'];
 export const EASINGS: Easing[] = ['linear', 'easeIn', 'easeOut', 'easeInOut', 'back', 'elastic', 'bounce'];
@@ -52,12 +52,24 @@ export interface Frame {
 }
 export const rest = (): Frame => ({ opacity: 1, x: 0, y: 0, scale: 1, sx: 1, sy: 1, rotate: 0, flip: 0, blur: 0 });
 
-export interface Unit { i: number; n: number }
+export interface Unit { i: number; n: number; keyword?: boolean }
 const ONE: Unit = { i: 0, n: 1 };
 const vec = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] } as const;
 const GLYPHS = 'ABCDEFGHKMNPRSTVXZ0123456789#%&$';
 const hash = (a: number, b: number) => Math.abs(Math.floor(Math.sin(a * 91.7 + b * 47.3) * 10000));
 const MASK = 'inset(-12% -20% -6% -20%)';
+
+/** Leave a readable hold between a staggered entrance and the exit on short cues.
+ * Never move the start of a spoken word away from its audio timestamp. */
+export function fitMotion(a: AnimationPreset, seconds: number, units: number): AnimationPreset {
+  const span = Math.max(.01, seconds);
+  const exitDuration = a.exit === 'None' ? a.exitDuration : Math.min(a.exitDuration, span * .24);
+  const budget = (span - (a.exit === 'None' ? 0 : exitDuration)) * .8;
+  const required = a.delay + a.duration + Math.max(0, units - 1) * a.stagger;
+  const ratio = required > budget ? budget / required : 1;
+  if (ratio === 1 && exitDuration === a.exitDuration) return a;
+  return { ...a, exitDuration, delay: a.delay * ratio, duration: a.duration * ratio, stagger: a.stagger * ratio };
+}
 
 export function entranceFrame(a: AnimationPreset, t: number, startAt: number, unit: Unit = ONE): Frame {
   const f = rest();
@@ -79,6 +91,10 @@ export function entranceFrame(a: AnimationPreset, t: number, startAt: number, un
   const fadeIn = clamp(a.opacity + (1 - a.opacity) * raw * 3, 0, 1);
   const [vx, vy] = vec[a.direction];
   switch (a.entrance) {
+    case 'Rise and Pop':
+      return unit.keyword
+        ? { ...f, scale: a.scale + (1 - a.scale) * ease('back', raw * raw), origin: '50% 88%', opacity: fadeIn }
+        : { ...f, y: a.y * inv, opacity: fadeIn };
     case 'Slam': {
       const land = clamp(raw / 0.55, 0, 1);
       const after = clamp((raw - 0.55) / 0.45, 0, 1);
@@ -187,6 +203,7 @@ export interface Accent { color?: string; box?: string; underline?: string; fill
 
 /** Per-word effects. `isTarget` says whether this word is the one the preset acts on. */
 export function emphasize(a: AnimationPreset, f: Frame, t: number, start: number, end: number, isTarget = true): Accent {
+  if (!isTarget) return {};
   const on = t >= start && t < end;
   const since = t - start;
   const k = a.intensity;
@@ -243,6 +260,10 @@ const layer: Partial<AnimationPreset> = { category: 'Layered' };
 const basic: Partial<AnimationPreset> = { category: 'Basics', level: 'caption', timing: 'stagger' };
 
 export const BUILT_IN_ANIMATIONS: AnimationPreset[] = [
+  p('Rise and Pop', { entrance: 'Rise and Pop', y: 44, duration: .24, scale: .12, easing: 'easeOut' }),
+  p('Spoken Fade', { duration: .14, opacity: .4 }),
+  p('Spoken Rise', { entrance: 'Slide Up', y: 18, duration: .19, opacity: .35 }),
+  p('Mint Tracker', { category: 'Highlights', entrance: 'None', emphasis: 'Highlight Box', accent: '#82f2cd' }),
   p('Impact Slam', { entrance: 'Slam', duration: 0.34, exit: 'Collapse', exitDuration: 0.16 }),
   p('Card Toss', { entrance: 'Toss', duration: 0.45, exit: 'Dissolve Up' }),
   p('Jelly Drop', { entrance: 'Jelly', duration: 0.6 }),

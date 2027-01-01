@@ -8,7 +8,9 @@ faster-whisper==1.2.1
 ctranslate2==4.9.5
 # Used by faster-whisper; kept to ranges so the optional WhisperX install can resolve them.
 numpy>=1.26,<3
-huggingface-hub>=0.21
+# Separate network transfer and file reconstruction progress.
+huggingface-hub>=2.9.0
+tqdm>=4.42.1
 filelock>=3.12
 onnxruntime>=1.14,<2
 av>=11
