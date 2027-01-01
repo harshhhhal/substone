@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="aHsEQLl0mMUUy5zgigerGpMGUKsm34vKuUIl6QOdNfQ" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Substone | Automatic Subtitles &amp; Video Captions for Windows 11</title>
+<title>Substone | Automatic Subtitles &amp; Video Captions</title>
 <meta name="description" content="Generate subtitles from video or audio on your Windows 11 PC. Edit timing, style captions and export video or SRT files. No account or uploads needed.">
 <link rel="canonical" href="https://substone.vercel.app/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -31,7 +32,7 @@
   "description": "Generate subtitles from video or audio on your Windows 11 PC. Edit timing, style captions and export video or SRT files. No account or uploads needed.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Windows 11 (64-bit)",
-  "downloadUrl": "https://github.com/harshhhhal/substone/archive/refs/heads/main.zip",
+  "installUrl": "https://substone.vercel.app/#install",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
@@ -235,6 +236,24 @@ nav{gap:14px;font-size:14px;padding-right:16px}
 #words button:hover{background:var(--v)}
 #words button[aria-current=true]{background:var(--y);color:var(--ink)}
 #elapsed{font-size:14px;font-variant-numeric:tabular-nums}
+.install-tabs:not([hidden]){display:inline-flex;max-width:100%;padding:5px;background:#efede4;border-radius:32px;gap:4px}
+.install-tabs button{color:var(--ink);border:none;padding:12px clamp(10px,2vw,26px);font-size:clamp(13px,2vw,16px)}
+.install-tabs button:hover{background:#fff}
+.install-tabs button[aria-selected=true]{background:var(--ink);color:var(--y)}
+.method{margin:24px 0;overflow-wrap:anywhere}
+.method-title{font:800 22px Unbounded,system-ui;margin-bottom:12px}
+.method[role=tabpanel] .method-title{display:none}
+.method-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.method-head p{max-width:60ch;color:#43414c}
+.method-head .btn{margin:0;flex:none}
+.method-head a:not(.btn),#install details a{color:#5034bc;text-decoration:underline}
+.install-command{display:flex;align-items:center;gap:20px;padding:9px 10px 9px 20px;background:var(--ink);color:white;border-radius:18px;flex:none}
+.install-command button{background:var(--y);color:var(--ink);min-width:86px}
+#install code{overflow-wrap:anywhere;font-size:.93em}
+.method .terminal{background:var(--ink);color:#fff;border-color:white;font-family:monospace}
+.method .setup-tip>strong{white-space:nowrap}
+@media(max-width:850px){.method-head,.method p.setup-tip{align-items:flex-start;flex-direction:column;gap:12px}.install-command{box-sizing:border-box;width:100%;justify-content:space-between;gap:6px;font-size:15px;padding-left:12px}.install-command button{padding:9px;min-width:66px}}
+@media(max-width:370px){.install-tabs button{padding-inline:7px;font-size:12px}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;counter-reset:setup;padding:0;margin:30px 0}
 .steps li{counter-increment:setup}
 .steps h3{display:flex;align-items:center;gap:10px;font-size:clamp(18px,1.8vw,22px);line-height:1.2;margin:20px 0 10px}
@@ -451,8 +470,48 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 </section>
 <section class="w" id="install">
 <h2>Get started on Windows 11</h2>
-<p class="intro">Keep your PC online for setup and your first video. After that, you can work offline.</p>
-<a class="btn dark" href="https://github.com/harshhhhal/substone/archive/refs/heads/main.zip">Download Substone<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arrow" d="M12 2v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg></a>
+<p class="intro">Choose one method for 64-bit Windows 11. Stay online for setup and your first transcription.</p>
+<div class="install-tabs" id="installTabs" hidden>
+<button id="tab-exe" aria-controls="method-exe">Windows EXE</button>
+<button id="tab-npm" aria-controls="method-npm">npm</button>
+<button id="tab-zip" aria-controls="method-zip">Source ZIP</button>
+</div>
+<div class="method" id="method-exe">
+<h3 class="method-title">Windows EXE</h3>
+<div class="method-head">
+<p id="releaseNote" role="status">Look for the online installer under GitHub Releases. If it isn’t listed, choose npm or Source ZIP.</p>
+<a class="btn dark" id="exeLink" href="https://github.com/harshhhhal/substone/releases">Check Windows releases ↗</a>
+</div>
+<ol class="steps">
+<li><div class="guide" aria-hidden="true"><div class="sheet"><i>↓</i> Windows x64</div></div>
+<h3>Get the installer</h3><p>Look for <strong>Substone-Setup.exe</strong> or <strong>Substone-Setup-UNSIGNED.exe</strong> under Assets. No ZIP extraction needed.</p></li>
+<li><div class="guide" aria-hidden="true"><div class="sheet"><img class="install-logo" alt=""> Substone Setup</div></div>
+<h3>Run setup</h3><p>Close Substone, double-click the installer and press <strong>Enter</strong>. It installs Node.js if needed and downloads the latest published version of Substone.</p></li>
+<li><div class="guide" aria-hidden="true"><div class="sheet"><img class="install-logo" alt=""> Substone</div></div>
+<h3>Use your shortcut</h3><p>The editor opens in your browser. Next time, use the <strong>Substone</strong> shortcut on your Desktop or Start menu.</p></li>
+</ol>
+<p class="setup-note setup-tip"><strong>Quick tip</strong><span>You can delete the installer after setup. Use <strong>Settings → Check for updates</strong> to get new versions. If Windows blocks the installer, stop and leave protection on.</span></p>
+</div>
+<div class="method" id="method-npm">
+<h3 class="method-title">npm</h3>
+<div class="method-head">
+<p>One command installs Substone and adds shortcuts. You’ll need <a href="https://nodejs.org/en/download">Node.js LTS</a>, which includes npm.</p>
+<div class="install-command"><code id="installCommand">npx substone@latest</code><button id="copyInstall" aria-live="polite">Copy</button></div>
+</div>
+<ol class="steps">
+<li><div class="guide" aria-hidden="true"><div class="sheet"><i>↓</i> Node.js LTS</div></div>
+<h3>Check for Node.js</h3><p>Already have Node.js LTS? Skip ahead. Otherwise, download the Windows installer and follow its prompts.</p></li>
+<li><div class="guide" aria-hidden="true"><div class="sheet terminal">&gt;_ Command Prompt</div></div>
+<h3>Run the command</h3><p>Open <strong>Command Prompt</strong> from Start. Paste the command above and press <strong>Enter</strong>. If npm asks to install Substone, type <strong>y</strong> and press <strong>Enter</strong>.</p></li>
+<li><div class="guide" aria-hidden="true"><div class="sheet"><img class="install-logo" alt=""> Substone</div></div>
+<h3>Use your shortcut</h3><p>Wait for the editor to open in your browser. Next time, use the <strong>Substone</strong> shortcut on your Desktop or in the Start menu.</p></li>
+</ol>
+<details><summary>How do I update or uninstall?</summary><p>Finish any exports or transcriptions, save your work and choose <strong>Settings → Check for updates</strong>. If a new version is available, Substone installs it and restarts.</p><p>Still on 1.0.0? Close Substone and run <code>npx substone@latest update</code> once in Command Prompt to get the update button.</p><p>To remove the app and shortcuts, close Substone and run <code>npx substone@latest uninstall</code>. Your workspace files stay on your PC.</p></details>
+</div>
+<div class="method" id="method-zip">
+<h3 class="method-title">Source ZIP</h3>
+<div class="method-head"><p>Download the GitHub project files and open Substone with the included <strong>start.bat</strong> launcher.</p>
+<a class="btn dark" href="https://github.com/harshhhhal/substone/archive/refs/heads/main.zip">Download source ZIP<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arrow" d="M12 2v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg></a></div>
 <ol class="steps">
 <li>
 <div class="guide" aria-hidden="true"><div class="sheet"><i>↓</i> substone-main.zip</div></div>
@@ -465,7 +524,7 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <p>Right-click the ZIP file, choose <strong>Extract All…</strong> and click <strong>Extract</strong>. Open the new folder.</p>
 </li>
 <li>
-<div class="guide" aria-hidden="true"><div class="sheet"><img id="setupMark" alt=""> start.bat</div></div>
+<div class="guide" aria-hidden="true"><div class="sheet"><img class="install-logo" alt=""> start.bat</div></div>
 <h3>Open Substone</h3>
 <p>Double-click <strong>start.bat</strong> in the extracted folder. Substone opens in your browser. Keep the setup window open while you work.</p>
 </li>
@@ -474,8 +533,12 @@ output{background:var(--y);border-radius:28px;padding:28px;display:grid;place-co
 <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffd84d" d="M12 22c0-4-5-5-5-11a9 9 0 0 1 18 0c0 6-5 7-5 11z"/><path d="M12 26h8m-6 4h4m-2-8v-8m-3-3 3 3 3-3"/></svg>
 <p><strong>Quick tip</strong> Before running <strong>start.bat</strong>, move the whole <strong>substone-main</strong> folder you extracted to <strong>Documents</strong>. That way, clearing <strong>Downloads</strong> won’t delete Substone.</p>
 </aside>
-<div class="setup-note"><strong>First time?</strong> Windows may ask for administrator approval. Setup automatically accepts the license agreements for the tools it installs. When you add your first clip, Substone downloads the files it needs to recognize speech.</div>
-<details><summary>Can’t find start.bat?</summary><p>Look inside the extracted folder. If you see another folder called <strong>substone-main</strong>, open it. Windows may show the file as <strong>start</strong>. To see the full name in File Explorer, choose <strong>View → Show → File name extensions</strong>.</p></details>
+<details><summary>How do I update a ZIP installation?</summary><p>Download a fresh ZIP and extract it into a separate folder. Keep your old folder until you’ve backed up your projects. Automatic updates are available with the EXE and npm installations.</p></details>
+<details><summary>Can’t find start.bat?</summary><p>Open the extracted <strong>substone-main</strong> folder. If there’s another folder with the same name inside, open that too. Windows may show the file as <strong>start</strong>. In File Explorer, choose <strong>View → Show → File name extensions</strong> to see the full name.</p></details>
+</div>
+<div class="setup-note"><strong>First time?</strong> Substone opens in your browser. Keep the setup window open while you work. Windows may ask for administrator approval. Setup automatically accepts the license agreements for the tools it installs. When you add your first clip, Substone downloads the files it needs to recognize speech.</div>
+<details><summary>Did Windows block a file?</summary><p>The unsigned EXE preview and the source ZIP may trigger Windows security warnings. If Smart App Control or another Windows protection blocks a file, stop setup and leave protection on. Check <a href="https://github.com/harshhhhal/substone/releases">Windows releases</a> for a signed version. If one isn’t available, <a href="https://github.com/harshhhhal/substone/blob/main/docs/TROUBLESHOOTING.md#windows-blocked-a-file">find the blocked file name</a> and <a href="https://github.com/harshhhhal/substone/issues">report the message</a>. On a work or school PC, ask your IT team.</p></details>
+
 </section>
 <section class="w" id="faq" style="padding-top:0"><h2>Good to know</h2>
 <details><summary>Does it work offline?</summary><p>Yes, once setup is done and the speech files have downloaded.</p></details>
@@ -637,6 +700,55 @@ $("filters").firstChild.click();
 new ResizeObserver(fitCaption).observe(view);
 document.fonts.ready.then(fitCaption);
 $("own").oninput=()=>pick(k);
+document.querySelectorAll(".install-logo").forEach(img=>img.src=document.querySelector("link[rel=icon]").href);
+const installTabs=$("installTabs"),methods=[...installTabs.children];
+installTabs.setAttribute("role","tablist");
+installTabs.setAttribute("aria-label","Installation method");
+function chooseMethod(tab){
+ methods.forEach(button=>{
+  const panel=$(button.getAttribute("aria-controls")),active=tab===button;
+  button.setAttribute("aria-selected",String(active));
+  button.tabIndex=active?0:-1;
+  panel.hidden=!active;
+ });
+}
+methods.forEach((tab,i)=>{
+ const panel=$(tab.getAttribute("aria-controls"));
+ tab.setAttribute("role","tab");
+ panel.setAttribute("role","tabpanel");
+ panel.setAttribute("aria-labelledby",tab.id);
+ tab.onclick=()=>chooseMethod(tab);
+ tab.onkeydown=e=>{
+  const next={ArrowRight:(i+1)%methods.length,ArrowLeft:(i+methods.length-1)%methods.length,Home:0,End:methods.length-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();chooseMethod(methods[next]);methods[next].focus();
+ };
+});
+chooseMethod(methods[0]);installTabs.hidden=false;
+$("copyInstall").onclick=async()=>{
+ const btn=$("copyInstall");
+ try{await navigator.clipboard.writeText($("installCommand").textContent);btn.textContent="Copied!"}
+ catch{const range=document.createRange();range.selectNodeContents($("installCommand"));getSelection().removeAllRanges();getSelection().addRange(range);btn.textContent="Ctrl+C"}
+ setTimeout(()=>btn.textContent="Copy",2200);
+};
+async function checkWindowsRelease(){
+ try{
+  const response=await fetch("https://api.github.com/repos/harshhhhal/substone/releases/tags/windows-installer",{credentials:"omit",referrerPolicy:"no-referrer"});
+  const unavailable="The online installer isn’t listed on GitHub yet. To install today, choose npm or Source ZIP.";
+  if(response.status===404){$("releaseNote").textContent=unavailable;return}
+  if(!response.ok)return;
+  const release=await response.json();
+  const assets=release.assets.filter(a=>a.state==="uploaded"&&a.browser_download_url==="https://github.com/harshhhhal/substone/releases/download/windows-installer/"+a.name);
+  const asset=assets.find(a=>a.name==="Substone-Setup.exe")||assets.find(a=>a.name==="Substone-Setup-UNSIGNED.exe");
+  if(!asset){$("releaseNote").textContent=unavailable;return}
+  $("exeLink").href=asset.browser_download_url;
+  $("exeLink").innerHTML='Download Windows EXE<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arrow" d="M12 2v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg>';
+  $("releaseNote").textContent="Get the latest Substone with one small download.";
+  if(asset.name.includes("UNSIGNED"))$("releaseNote").textContent="Unsigned preview. Windows may block this installer. Keep protection enabled.";
+  $("method-exe").querySelector("li p").textContent="Click Download Windows EXE, then find "+asset.name+" in Downloads.";
+ }catch{/* Keep the link to the public releases page when GitHub is unavailable. */}
+}
+checkWindowsRelease();
 const chapters=document.querySelectorAll(".chapter");
 chapters.forEach((button,i)=>button.onclick=()=>{
  chapters.forEach(b=>b.setAttribute("aria-pressed",b===button));
@@ -655,7 +767,7 @@ function light(){const r=say.getBoundingClientRect(),q=(innerHeight*.85-r.top)/(
 addEventListener("scroll",light,{passive:true});light();
 addEventListener("scroll",()=>{$("bar").style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
 document.querySelectorAll(".box").forEach(b=>b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.setProperty("--mx",e.clientX-r.left+"px");b.style.setProperty("--my",e.clientY-r.top+"px")});
-$("mark").src=$("footMark").src=$("setupMark").src=$("appMark").src;
+$("mark").src=$("footMark").src=$("appMark").src;
 if(!still&&"IntersectionObserver" in window){
 const enter=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");enter.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll("h2").forEach(t=>{t.innerHTML=t.textContent.split(" ").map((w,i)=>`<span class="wd" style="--d:${i*80}ms">${w}</span>`).join(" ");enter.observe(t)});

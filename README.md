@@ -4,7 +4,7 @@ Substone turns speech into timed subtitles and animated captions on your compute
 
 Substone opens in your browser and processes your media locally with [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper). You don’t need an account or an API key. Once setup is complete and your chosen speech model has downloaded, you can work offline.
 
-**[Download for Windows](https://github.com/harshhhhal/substone/archive/refs/heads/main.zip)** · [Installation](#install-substone) · [First project](#how-to-use-substone) · [Troubleshooting](#troubleshooting)
+**[Install on Windows 11](#install-substone)** · [First project](#how-to-use-substone) · [Troubleshooting](#troubleshooting)
 
 ## Choose a workflow
 
@@ -21,11 +21,45 @@ Substone opens in your browser and processes your media locally with [Faster-Whi
 
 The Windows launcher supports **Windows 11, 64-bit**. You can transcribe on a CPU or use a compatible NVIDIA GPU to speed things up.
 
-### First launch
+**Choose one method.** Stay online for setup and your first transcription. Substone opens in your browser at [127.0.0.1:5173](http://127.0.0.1:5173). Keep the launcher window open while you work.
 
-1. [Download Substone as a ZIP](https://github.com/harshhhhal/substone/archive/refs/heads/main.zip) and extract it to a folder you can write to. If you already cloned the repository, open the cloned folder.
-2. Connect to the internet and double-click `start.bat`. Review any Windows installation prompts.
-3. Wait for Substone to open in your browser at [127.0.0.1:5173](http://127.0.0.1:5173). Keep the terminal window open while you work.
+### 1. Windows EXE
+
+The small online installer downloads the latest published Substone version. No extraction is needed.
+
+1. Open [GitHub Releases](https://github.com/harshhhhal/substone/releases) and look under **Assets** for `Substone-Setup.exe` or the unsigned preview `Substone-Setup-UNSIGNED.exe`. If neither is available yet, choose npm or the source ZIP below.
+2. Close Substone, double-click the installer and press **Enter** to continue. Setup uses Windows Package Manager to install Node.js LTS if needed, then installs Substone from npm and GitHub.
+3. Wait for the browser to open. Next time, use the **Substone** shortcut on your Desktop or Start menu. You can delete the downloaded installer afterward.
+
+The EXE and npm methods share one installation. You can update from Settings without downloading another installer.
+ If Windows blocks any file, stop and keep protection enabled. See [Windows download help](docs/TROUBLESHOOTING.md#windows-blocked-a-file).
+
+### 2. npm
+
+Choose this for one-command setup with Desktop and Start menu shortcuts.
+
+1. Install [Node.js LTS](https://nodejs.org/en/download) if you don’t already have it. It includes npm.
+2. Open **Command Prompt**, paste the command below and press **Enter**. If npm asks to install `substone`, type **y** and press **Enter**.
+
+```cmd
+npx substone@latest
+```
+
+3. Wait for Substone to open. Next time, use the **Substone** shortcut. The app lives in `%LOCALAPPDATA%\Substone`.
+
+**Updating either installation** · In version 1.1.0 or later, save your work, finish any transcriptions or exports and choose **Settings → Check for updates**. If a newer version is available, Substone installs it and restarts. Leave the tab open.
+
+**Still on 1.0.0?** Close Substone and run `npx substone@latest update` once in Command Prompt to get the update button.
+
+**Uninstalling** · Close Substone and run `npx substone@latest uninstall`. This removes the app and shortcuts and keeps your workspace files.
+
+### 3. Source ZIP
+
+Choose this to work from a copy of the GitHub project. Updates are manual. Extract each new version into a separate folder and back up your projects before removing the old one.
+
+1. [Download the source ZIP](https://github.com/harshhhhal/substone/archive/refs/heads/main.zip). Find `substone-main.zip` in **Downloads**.
+2. Right-click it, choose **Extract All…** and extract to **Documents**. This keeps Substone safe when you clear Downloads.
+3. Open the extracted **substone-main** folder and double-click **start.bat**. Use that same file next time. This launcher is unsigned. If Windows blocks it, stop and see [Windows download help](docs/TROUBLESHOOTING.md#windows-blocked-a-file).
 
 <details>
 <summary>What the launcher installs and how to use Git instead</summary>
@@ -46,7 +80,7 @@ The launcher prepares the Python environment and installs the web app dependenci
 
 ### Start and stop
 
-Double-click `start.bat` in the same folder. To stop Substone, finish any running jobs, save your work, and press **Ctrl+C** in the terminal.
+Reopen Substone with the Substone shortcut (EXE or npm) or `start.bat` (source ZIP), depending on how you installed it. To stop Substone, finish any running jobs, save your work, and press **Ctrl+C** in the terminal.
 
 ## How to use Substone
 
@@ -197,6 +231,8 @@ Enable **Settings → Autosave** to save edits as you work. To resume, reopen Su
 | Rendered files | A separate job folder under `backend/exports/` |
 | Diagnostic log | `backend/logs/backend.log` |
 
+With npm, the `data`, `models`, `exports` and `logs` folders live under `%LOCALAPPDATA%\Substone\workspace` instead of `backend`.
+
 Use the same browser profile when you return, and avoid clearing its site data if you want to keep them. Before deleting the Substone folder, back up your project data and save a copy of any finished exports elsewhere.
 
 ## Troubleshooting
@@ -209,9 +245,9 @@ Use the same browser profile when you return, and avoid clearing its site data i
 | The properties panel is missing | Select **Show properties** near **Export**. The panel hides automatically on narrower windows. |
 | Rendering takes longer than playback | Video encoding uses the CPU. Try 720p for a draft before rendering the final version at full resolution. |
 | The editor feels cramped | Maximize the browser window. The editor needs at least 900 pixels of width. |
-| The GPU isn’t being used | Open **Settings** to see which device Substone detected. Run `backend\diagnose.bat` for more detail. |
+| The GPU isn’t being used | Open **Settings** to see which device Substone detected. In a source checkout, run `backend\diagnose.bat` for more detail. |
 
-For installation errors, run `start.bat --check` from a terminal in the project folder to check dependencies without installing anything. See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for more help.
+To check dependencies, run `npx substone@latest doctor` for EXE or npm installs, or `start.bat --check` in the source folder. Use Command Prompt for these commands. See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for more help.
 
 <details>
 <summary>Launcher commands for setup and diagnostics</summary>

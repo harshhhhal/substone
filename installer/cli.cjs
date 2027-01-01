@@ -7,8 +7,8 @@ const { createHash } = require('node:crypto');
 const { createInterface } = require('node:readline/promises');
 const { version } = require('./package.json');
 
-const revision = '863914f445546d96b6fdbca82d04c615a71add85';
-const digest = 'a3d50b7f8b648c54327873336e32e4aee145f3395f60200c5bab4da33326145a';
+const revision = '069de78d17468c4d232d15280678b7ea855f57a2';
+const digest = 'd719103d3febdc5f4df25d95587423b28a6d6e61217958b5b4f8b33e673fa798';
 const url = 'https://codeload.github.com/harshhhhal/substone/zip/' + revision;
 const marker = '.substone-npm';
 const system = name => path.join(process.env.SystemRoot, 'System32', name);

@@ -1,5 +1,13 @@
 # Troubleshooting
 
+## Windows blocked a file
+
+If Smart App Control, SmartScreen, Defender or a device policy blocks a file, stop setup. Leave protection enabled. A blocked launcher cannot print diagnostics. The GitHub source ZIP uses unsigned batch files. Check [Releases](https://github.com/harshhhhal/substone/releases) for a signed Windows build. If none is available, report the block or ask your administrator.
+
+Note the time and the exact file name. For a Smart App Control block, open **Event Viewer → Applications and Services Logs → Microsoft → Windows → CodeIntegrity → Operational**. Look for event **3077** at that time. For a Defender detection, check **Windows Security → Protection history**. Share only the file name and message, with personal paths removed. The blocked file might be a dependency. See [Microsoft’s testing guide](https://learn.microsoft.com/windows/apps/develop/smart-app-control/test-your-app-with-smart-app-control).
+
+## Other startup problems
+
 Start with `backend\diagnose.bat`, then the end of `backend\logs\backend.log`.
 
 | What you see | What to do |
