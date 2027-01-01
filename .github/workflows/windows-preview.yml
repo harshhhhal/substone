@@ -1,0 +1,34 @@
+name: Windows installer preview
+on:
+  push:
+    tags: [windows-installer]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and check the unsigned installer
+        shell: powershell
+        run: |
+          .\installer\windows\build.ps1 -CheckOnly
+          .\installer\windows\build.ps1 -Unsigned
+          Set-Location dist/windows
+          Rename-Item Substone-Setup-UNSIGNED.exe Substone-Setup.exe
+          .\Substone-Setup.exe --check
+          if ($LASTEXITCODE) { throw 'Installer version check failed' }
+          $hash = (Get-FileHash Substone-Setup.exe -Algorithm SHA256).Hash
+          Set-Content Substone-Setup.exe.sha256 "$hash  Substone-Setup.exe" -Encoding ascii
+      - name: Publish the unsigned preview
+        working-directory: dist/windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-installer --verify-tag --prerelease --title "Substone for Windows 11 (unsigned preview)" --notes "Download Substone-Setup.exe for Windows 11 x64. This preview is unsigned. If Windows blocks it, stop and keep protection enabled. Full setup on a clean Windows 11 PC is untested. Close Substone, run the installer and press Enter to download the latest stable version." Substone-Setup.exe Substone-Setup.exe.sha256
