@@ -1,8 +1,11 @@
 import json
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .. import __version__
+from ..config import LOOPBACK
+from ..services.indic_access import check_access
 from ..services import hardware, updates
 from ..services.export import get_renderer
 from ..services.transcription import align, indic, models
@@ -48,6 +51,7 @@ def system_info(s: Services = Depends(services)):
         "recommended": recommended,
         "last_run": json.loads(last["result"])["engine"] if last else None,
         "issues": hw.issues,
+        "allow_model_download": s.settings.allow_model_download,
         "indic_runtime": indic.ready(s.settings),
         "models": [{"id": n, "downloaded": models.is_downloaded(models.model_dir(s.settings, n)), "download_mb": mb}
                    for n, (_, mb) in models.CATALOG.items()],
@@ -55,6 +59,26 @@ def system_info(s: Services = Depends(services)):
         "rendering": {"available": renderer.available, "reason": "" if renderer.available else renderer.reason},
         "ffmpeg": {"available": s.ffmpeg.available, "version": s.ffmpeg.version()},
     }
+
+
+@router.post("/system/indic-access/{action}")
+def indic_access(action: str, request: Request, s: Services = Depends(services)):
+    origin = request.headers.get("origin")
+    if (not request.client or request.client.host not in LOOPBACK
+            or origin not in s.settings.origins or urlsplit(origin).hostname not in LOOPBACK
+            or request.headers.get("content-type") != "application/json"):
+        raise HTTPException(403, "Use the local Substone window to sign in.")
+    if not s.settings.allow_model_download:
+        return {"state": "disabled"}
+    if action in ("core", "flex"):
+        return check_access(action)
+    if action == "login":
+        return s.login.start()
+    if action == "status":
+        return s.login.status()
+    if action == "cancel":
+        return s.login.cancel()
+    raise HTTPException(400, "Unknown sign-in action.")
 
 
 @router.post("/system/models/{name}/{action}")

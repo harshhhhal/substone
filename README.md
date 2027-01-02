@@ -155,7 +155,14 @@ Open **Settings → System** to see the recommended model, available GPU memory,
 
 **Engine** defaults to Faster-Whisper, including in older projects. **Auto** is opt-in until comparative tests on English, Hindi, Marathi, Tamil and Hinglish are complete. English and international languages use Whisper. Supported Indian languages use Core for native output and Flex for mixed or Romanized output. Auto chooses Flex for Hinglish, Chhattisgarhi and Haryanvi. The Whisper **Model** menu chooses a size.
 
-**Built with Indic-Transcribe Core and Indic-Transcribe Flex from Bodhan AI / AI4Bharat.** Review the [model license](https://github.com/Bodhan-AI/bodhan-model-info/blob/main/licenses/indic-open-model-license/v1/Indic_Open_Model_License.md). Open `backend/indic_access.bat`, approve the Hugging Face device login in your browser, and request access on the [Core](https://huggingface.co/bodhan-ai/indic-transcribe-core) or [Flex](https://huggingface.co/bodhan-ai/indic-transcribe-flex) page. The Hugging Face client stores the login locally.
+**Built with Indic-Transcribe Core and Indic-Transcribe Flex from Bodhan AI / AI4Bharat.** Review the [model license](https://github.com/Bodhan-AI/bodhan-model-info/blob/main/licenses/indic-open-model-license/v1/Indic_Open_Model_License.md). Each user needs their own free Hugging Face account for the first download. Installed models work offline.
+
+1. Choose **Download** next to Core or Flex in **Settings → Models**, or select the engine and click **Transcribe**. Substone checks access for that model.
+2. If prompted, choose **Sign in with Hugging Face**, copy the code, then choose **Open Hugging Face**. Enter the code and approve the sign-in. Keep the Substone dialog open. The Hugging Face client stores the login on this PC.
+3. If the model needs approval, use **Review Core terms** or **Review Flex terms**. Submit the request on Hugging Face with the same account. Access is separate for [Core](https://huggingface.co/bodhan-ai/indic-transcribe-core) and [Flex](https://huggingface.co/bodhan-ai/indic-transcribe-flex).
+4. Return to Substone. It checks again when you return to the tab. Choose **Check again** if needed. If approval is pending, close the dialog and retry later. After approval, continue the download.
+
+You can use `backend/indic_access.bat` as a fallback on Windows. Keep device codes private. Substone does not ask you to paste an access token.
 
 **Settings → Models** lets you install or remove managed model files. Each Indic download is about 4.9 GB plus a shared PyTorch environment in `.indic-env` under the model directory. The first Indic download or transcription prepares it. Run `backend/setup_indic.bat` to repair it. Standard Windows PyTorch wheels may be CPU-only. For GPU use, install matching CUDA builds of torch and torchaudio in that environment. If GPU inference fails, Substone retries on CPU.
 

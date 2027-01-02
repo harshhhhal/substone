@@ -3,6 +3,8 @@ import type { TranscriptionSettings } from '../types';
 import { useEditor } from '../store/editor';
 import { useApp, mediaKey } from '../store/app';
 import { transcribe } from '../services/transcription';
+import { IndicAccess } from '../components/IndicAccess';
+import type { IndicProfile } from '../services/api';
 import { active, taskProgress, useActivity } from '../store/activity';
 import { MediaPreview } from '../components/MediaPreview';
 import { Spinner } from '../components/Activity';
@@ -26,6 +28,7 @@ export function Setup() {
   const task = useActivity(s => s.tasks.find(t => t.kind === 'transcription' && t.projectId === project.id));
   const progress = task && active(task) ? taskProgress(task) : null;
   const [busy, setBusy] = useState(false);
+  const [access, setAccess] = useState<IndicProfile>();
   const picker = useRef<HTMLInputElement>(null);
   const t = project.transcription;
   const engine = t.engine ?? 'whisper';
@@ -50,6 +53,10 @@ export function Setup() {
 
   const start = () => {
     if (project.captions.some(c => c.edited) && !confirm('Replace the current captions, including manual corrections?')) return;
+    if (indic && status?.configured && !status.info?.models?.some(m => m.id === 'indic-' + engine && m.downloaded)) {
+      setAccess(engine);
+      return;
+    }
     void transcribe(project, mediaBlob);
   };
 
@@ -93,7 +100,8 @@ export function Setup() {
           <fieldset disabled={!!progress || busy} className="space-y-3">
             <Select label="Engine" value={engine} options={[['whisper', 'Faster-Whisper'], ['auto', 'Auto (experimental)'], ['core', 'Indic-Transcribe Core'], ['flex', 'Indic-Transcribe Flex']]} onChange={v => set({ engine: v })} />
             {engine === 'auto' && <p className="text-mute">Indian languages use Core, or Flex for mixed and romanized output. English and other languages use Whisper.</p>}
-            {engine !== 'whisper' && <p className="text-mute">Indic models require Bodhan AI access. First use downloads the selected model and a separate runtime. See Settings → Models.</p>}
+            {indic && !backendInfo?.models?.some(m => m.id === 'indic-' + engine && m.downloaded) &&
+              <p className="text-mute">First use checks your Hugging Face access and downloads about 4.9 GB{!backendInfo?.indic_runtime && ' plus the Indic runtime'}. After that, you can transcribe offline.</p>}
             {(engine === 'flex' || engine === 'auto') && <Select label="Indic output" value={t.mode ?? 'native'} options={[['native', 'Native'], ['mixed', 'Mixed script'], ['romanized', 'Romanized only']]} onChange={mode => set({ mode })} />}
             {engine !== 'whisper' && t.mode === 'romanized' && engine !== 'core' && <p className="text-cue">For reversible script switching, start with native or mixed text.</p>}
             <Select label="Language" value={t.language} options={LANGUAGES} onChange={(v) => set({ language: v })} />
@@ -116,6 +124,14 @@ export function Setup() {
           {status && !status.configured && <p className="my-3 text-cue">Demo mode uses sample captions instead of your audio.</p>}
           {status?.configured && !status.connected && <p className="my-3 text-cue">{status.message}</p>}
           {task?.status === 'failed' && <p role="alert" className="my-3 text-bad">{task.stage}</p>}
+          {engine === 'auto' && task?.status === 'failed' && /access required for indic-(core|flex)/.test(task.stage) &&
+            <Button onClick={() => setAccess(task.stage.includes('indic-core') ? 'core' : 'flex')}>Check Hugging Face access</Button>}
+          {access && <IndicAccess profile={access} confirmReady={engine === 'auto'} label="Download and transcribe" onClose={() => setAccess(undefined)}
+            onContinue={() => {
+              setAccess(undefined);
+              if (engine === 'auto') start();
+              else void transcribe(project, mediaBlob);
+            }} />}
           {progress ? (
             <div className="task-inline" role="status">
               <div className="flex items-center gap-2"><Spinner />{progress.download ? 'Downloading model' : progress.stage}

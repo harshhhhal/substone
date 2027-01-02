@@ -1,7 +1,8 @@
 import { useTheme } from '../components/ThemeButton';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Cpu, Keyboard, RefreshCw, SlidersHorizontal } from 'lucide-react';
-import { backend, type SystemStatus } from '../services/api';
+import { backend, type IndicProfile, type SystemStatus } from '../services/api';
+import { IndicAccess } from '../components/IndicAccess';
 import { Spinner } from '../components/Activity';
 import { useApp } from '../store/app';
 import { LANGUAGES } from '../lib/styles';
@@ -12,11 +13,17 @@ const KEYS = [['Space', 'Play or pause'], ['Left / Right', 'Move 1 second (Shift
 
 function Models({ info }: { info: NonNullable<SystemStatus['info']> }) {
   const [models, setModels] = useState(info.models);
+  const [access, setAccess] = useState<IndicProfile>();
   const [job, setJob] = useState<AbortController>();
   const [message, setMessage] = useState('');
   useEffect(() => setModels(info.models), [info.models]);
-  const manage = async (id: string, installed: boolean) => {
+  const manage = async (id: string, installed: boolean, approved = false) => {
     if (!backend.manageModel || job || (installed && !confirm(`Remove ${id} from this PC?`))) return;
+    if (!installed && !approved && (id === 'indic-core' || id === 'indic-flex')) {
+      setMessage('');
+      setAccess(id === 'indic-core' ? 'core' : 'flex');
+      return;
+    }
     const controller = new AbortController();
     setJob(controller);
     setMessage('Starting…');
@@ -31,12 +38,14 @@ function Models({ info }: { info: NonNullable<SystemStatus['info']> }) {
   return <div className="space-y-2 border-t border-line pt-4">
     <h2 className="font-semibold">Models</h2>
     <p className="text-mute">Tiny detects languages. Choose a language manually if Tiny is unavailable.</p>
-    <p className="text-mute">Run backend/indic_access.bat to sign in and request access to Indic-Transcribe by Bodhan AI / AI4Bharat for {['core', 'flex'].map(kind =>
-      <a key={kind} className="text-pick underline mr-1" target="_blank" rel="noreferrer" href={'https://huggingface.co/bodhan-ai/indic-transcribe-' + kind}>{kind}</a>)}.
+    <p className="text-mute">Built with Indic-Transcribe Core and Flex from Bodhan AI / AI4Bharat. Choose Download to sign in with your own Hugging Face account and request access.
       {!info.indic_runtime && ' The first Indic download installs a separate runtime.'}</p>
+    {info.allow_model_download === false && <p className="text-cue">Downloads are disabled on this PC.</p>}
+    {access && <IndicAccess profile={access} label="Continue download" onClose={() => setAccess(undefined)}
+      onContinue={() => { setAccess(undefined); void manage('indic-' + access, false, true); }} />}
     {models.map(m => <div key={m.id} className="flex items-center justify-between gap-2">
-      <span>{m.id} <small className="text-mute">~{m.download_mb} MB</small></span>
-      <Button disabled={!!job} variant="quiet" onClick={() => manage(m.id, m.downloaded)}>{m.downloaded ? 'Remove' : 'Download'}</Button>
+      <span>{m.id === 'indic-core' ? 'Indic-Transcribe Core' : m.id === 'indic-flex' ? 'Indic-Transcribe Flex' : m.id} <small className="text-mute">~{m.download_mb} MB</small></span>
+      <Button disabled={!!job || (!m.downloaded && info.allow_model_download === false)} variant="quiet" onClick={() => manage(m.id, m.downloaded)}>{m.downloaded ? 'Remove' : 'Download'}</Button>
     </div>)}
     {message && <p role="status" className="text-mute">{message}</p>}
     {job && <Button onClick={() => job.abort()}>Cancel</Button>}

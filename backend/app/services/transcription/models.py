@@ -132,6 +132,7 @@ def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None]
 
 def _download(target: Path, name: str, on_status: Callable[[str], None] | None, *, repair=False) -> None:
     from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalTokenNotFoundError
     from tqdm import tqdm
 
     repo, size_mb = CATALOG[name]
@@ -180,6 +181,7 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None, 
                     options["force_download"] = True
                 if name in REVISIONS:
                     options["revision"] = REVISIONS[name]
+                    options["token"] = True
                 snapshot_download(repo, local_dir=target, allow_patterns=indic_files(name) if name in REVISIONS else FILES, **options)
                 break
             except PermissionError:
@@ -190,8 +192,9 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None, 
     except PermissionError:
         raise
     except Exception as e:
-        if name in REVISIONS and getattr(getattr(e, "response", None), "status_code", None) in (401, 403):
-            raise JobError(f"Request access at https://huggingface.co/{repo}, then run backend/indic_access.bat and retry.") from e
+        if name in REVISIONS and (isinstance(e, LocalTokenNotFoundError)
+                                  or getattr(getattr(e, "response", None), "status_code", None) in (401, 403)):
+            raise JobError(f"Hugging Face access required for {name}. Sign in and review the model terms in Settings → Models.") from e
         log.error("Model download failed: %s", e)
         raise JobError(f"Couldn't download the '{name}' model. Check your internet connection and free disk space, "
                        f"then try again or run download_models.bat {name}. ({type(e).__name__})") from e

@@ -11,6 +11,7 @@ export interface Progress { stage: string; percent: number; jobId?: string; queu
 export interface SystemInfo {
   models?: { id: string; downloaded: boolean; download_mb: number }[];
   indic_runtime?: boolean;
+  allow_model_download?: boolean;
   app_version?: string;
   automatic_updates?: boolean;
   name: string | null;
@@ -28,7 +29,13 @@ export interface SystemStatus { connected: boolean; configured: boolean; gpu: st
 export interface TranscribeResult { language?: string; captions: Caption[]; source: 'sample' | 'backend'; warnings?: string[] }
 export interface RenderResult { status: 'completed' | 'simulated'; url?: string }
 
+export type IndicProfile = 'core' | 'flex';
+export type AccessAction = IndicProfile | 'login' | 'status' | 'cancel';
+export type AccessResult = { state: 'pending'; code: string; url: string } |
+  { state: 'idle' | 'signed_out' | 'restricted' | 'connected' | 'ready' | 'denied' | 'expired' | 'unavailable' | 'disabled' };
+
 export interface Backend {
+  indicAccess?(action: AccessAction): Promise<AccessResult>;
   romanize?(words: string[], language: string): Promise<string[]>;
   manageModel?(name: string, action: 'download' | 'delete', progress: (p: Progress) => void, signal: AbortSignal): Promise<void>;
   checkUpdate?(): Promise<{ state: 'current' | 'installing' | 'manual'; version: string; latest: string }>;
@@ -118,6 +125,7 @@ export function httpBackend(base: string): Backend {
   };
   return {
     romanize: (words, language) => call('/api/romanize', json({ words, language })),
+    indicAccess: action => call('/api/system/indic-access/' + action, { ...json({}), signal: AbortSignal.timeout(30000) }),
     async manageModel(name, action, progress, signal) {
       const { job_id } = await call(`/api/system/models/${name}/${action}`, json({}));
       await follow(`/api/jobs/${job_id}`, progress, signal);

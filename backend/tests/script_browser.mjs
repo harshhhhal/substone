@@ -32,10 +32,46 @@ try {
   page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
   page.setDefaultTimeout(60000);
   page.on('pageerror', e => console.error(e));
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  // Exercise the account UI without changing the tester's real login or fetching weights.
+  let phase = 'signed_out';
+  await page.route('**/api/system/indic-access/*', async route => {
+    const action = route.request().url().split('/').pop();
+    if (action === 'login') phase = 'pending';
+    if (action === 'status' && phase === 'pending') phase = 'restricted';
+    const json = phase === 'pending' ? { state: phase, code: 'TEST-CODE', url: 'https://huggingface.co/device' }
+      : { state: action === 'status' ? (phase === 'restricted' ? 'connected' : 'idle') : phase };
+    await route.fulfill({ json });
+  });
+  await page.route('**/api/system/gpu', async route => {
+    const response = await route.fetch();
+    const info = await response.json();
+    for (const m of info.models) if (m.id === 'indic-flex') m.downloaded = false;
+    await route.fulfill({ response, json: { ...info, allow_model_download: true } });
+  });
+  await page.goto(app + '/#/settings', { waitUntil: 'domcontentloaded' });
+  await page.getByText('Indic-Transcribe Flex', { exact: false }).locator('..').getByRole('button', { name: 'Download' }).click();
+  await click('Sign in with Hugging Face');
+  await page.getByText('TEST-CODE').waitFor();
+  const terms = page.getByRole('link', { name: 'Review Flex terms' });
+  await terms.waitFor();
+  assert.equal(await terms.getAttribute('href'), 'https://huggingface.co/bodhan-ai/indic-transcribe-flex');
+  phase = 'ready';
+  await click('Check again');
+  await page.getByRole('button', { name: 'Continue download' }).waitFor();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  console.log('Hugging Face sign-in, terms and access confirmation UI passed');
+  await page.unroute('**/api/system/gpu');
+  await page.unroute('**/api/system/indic-access/*');
   await page.goto(app, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('media-input').setInputFiles(file);
+  const engine = page.getByRole('combobox', { name: 'Engine' });
+  await engine.selectOption('core');
+  await click('Transcribe');
+  await page.getByRole('dialog').getByText(/Downloads are disabled/).waitFor();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await engine.selectOption('whisper');
   await page.getByRole('combobox', { name: 'Model' }).selectOption('tiny');
-  const click = name => page.getByRole('button', { name, exact: true }).click();
   await click('Transcribe');
   await page.waitForURL('**/#/editor/*', { timeout: 90000 });
   const row = page.getByTestId('row').first();

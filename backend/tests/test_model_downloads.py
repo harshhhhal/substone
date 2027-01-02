@@ -43,8 +43,9 @@ def test_download_without_directory_renames(settings, monkeypatch, name):
     def deny_rename(*args, **kwargs):
         raise PermissionError("Windows directory lock")
 
-    def snapshot(repo, *, local_dir, allow_patterns, revision=None):
+    def snapshot(repo, *, local_dir, allow_patterns, revision=None, token=None):
         assert revision == models.REVISIONS.get(name)
+        assert token is (True if name in models.REVISIONS else None)
         calls.append(repo)
         assert local_dir == target
         populate(local_dir)

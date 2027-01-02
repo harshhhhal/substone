@@ -112,6 +112,11 @@ def run_transcription(payload: dict, ctx) -> dict:
     choice, mode = route(settings, language, hinglish)
     whisper_name = models.real_name(model_choice, cfg)
     name = whisper_name if choice == "whisper" else f"indic-{choice}"
+    if (settings.get("engine") == "auto" and choice != "whisper" and cfg.allow_model_download
+            and not models.is_downloaded(models.model_dir(cfg, name))):
+        from ..indic_access import check_access
+        if check_access(choice)["state"] in ("signed_out", "restricted"):
+            raise JobError(f"Hugging Face access required for {name}. Sign in to continue.")
     path = models.ensure_model(cfg, name, lambda s: ctx.progress(s, 9))
     ctx.check()
 

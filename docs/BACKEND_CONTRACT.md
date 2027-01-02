@@ -16,6 +16,7 @@ The client is `httpBackend` in `src/services/api.ts`. Errors are `{ "detail": "r
 | `POST /api/transcribe` | `{ media_id, project_id, settings: TranscriptionSettings, grouping: GroupingSettings }` | `{ job_id }` |
 | `POST /api/romanize` | `{ language, words }` up to 1,000 strings | Readings in source order. Spaces within a reading retain the original interval. |
 | `POST /api/system/models/{name}/{action}` | JSON `{}`, catalogue name and `download` or `delete` | `{ job_id }` in the transcription queue. Poll the usual job route. |
+| `POST /api/system/indic-access/{action}` | JSON `{}` from an allowed loopback origin. Use `core` or `flex` to check access, `login` to start device authorization, `status` to poll or `cancel` to stop. | `{ state }`. Only pending responses include the user-facing `code` and Hugging Face `url`. Device credentials and tokens stay with the backend. |
 | `GET /api/jobs/{id}` | | `{ job_id, kind, status, cancelled, stage, progress, error, result? }` |
 | `POST /api/jobs/{id}/cancel` | | the job |
 | `POST /api/export` | `{ media_id, project, settings: ExportSettings, animations }` | `{ job_id }` |

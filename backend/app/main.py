@@ -73,6 +73,7 @@ def create_app(settings: Settings | None = None, *, runners: dict[str, str] | No
         try:
             yield
         finally:
+            app.state.services.login.cancel()
             jobs.stop()
             tempfile.tempdir = previous_temp
 
