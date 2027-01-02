@@ -1,3 +1,4 @@
+import { confirmAction, nameStyle } from '../Prompt';
 /** Left panel: templates, the motion library and media details. */
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Search, Star } from 'lucide-react';
@@ -125,7 +126,7 @@ export function TemplateLibrary() {
           ))}
         </> : (
           <>
-            <Button className="mb-3 w-full" onClick={() => { const name = prompt('Name this style', `${current.name} copy`)?.trim(); if (name) { saveStyle({ ...current, id: uid('style'), name }); notify(`Saved “${name}”.`); } }}>Save current style</Button>
+            <Button className="mb-3 w-full" onClick={async () => { const name = await nameStyle(`${current.name} copy`); if (name) { saveStyle({ ...current, id: uid('style'), name }); notify(`Saved “${name}”.`); } }}>Save current style</Button>
             <p className="mb-2 text-mute">Click a style to apply it to {selected.length ? 'the selection' : 'all captions'}. Motion stays as it is.</p>
             <div className="grid grid-cols-2 gap-2.5">
               {saved.map((s) => styleCard(s, <IconButton icon="trash" size={13} label={`Delete ${s.name}`} onClick={() => deleteStyle(s.id)} />))}
@@ -176,7 +177,7 @@ export function MotionLibrary() {
               }}
               tools={<>
                 <IconButton icon="copy" size={13} label={`Duplicate ${a.name}`} onClick={() => { saveAnimation({ ...a, id: uid('anim'), name: `${a.name} copy` }); setCat('Yours'); }} />
-                {!a.builtIn && <IconButton icon="trash" size={13} label={`Delete ${a.name}`} onClick={() => confirm(`Delete “${a.name}”? Captions using it will show no motion.`) && removeMotion(a.id)} />}
+                {!a.builtIn && <IconButton icon="trash" size={13} label={`Delete ${a.name}`} onClick={async () => { if (await confirmAction('Delete motion?', `Delete “${a.name}”? Captions using it will show no motion.`, 'Delete')) removeMotion(a.id); }} />}
               </>} />
           ))}
         </div>

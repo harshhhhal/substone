@@ -95,17 +95,43 @@
 .activity .activity-trigger { position: relative; width: 32px; height: 32px; border-radius: 50%; }
 .activity-orbit { position: absolute; inset: 0; border: 2px solid #ffd84d33; border-top-color: var(--color-cue); border-right-color: var(--color-cue); border-radius: 50%; animation: studio-spin 1.8s linear infinite; }
 .activity-count { position: absolute; right: -4px; top: -4px; min-width: 15px; padding: 0 3px; border-radius: 10px; background: var(--color-cue); color: #191717; font: 700 10px/15px Inter,sans-serif; }
-.activity-panel { position: absolute; top: calc(100% + 10px); right: -8px; z-index: 80; width: min(348px,calc(100vw - 24px)); max-height: min(500px,78vh); overflow: auto; padding: 13px 16px; background: #202128fa; border: 1px solid #ffffff1f; border-radius: 14px; box-shadow: 0 18px 60px #0008, 0 3px 12px #0003; }
+.activity-panel { position: absolute; top: calc(100% + 10px); right: -8px; z-index: 80; width: min(348px,calc(100vw - 24px)); max-height: min(500px,78vh); overflow: auto; padding: 13px 16px; color: var(--color-ink); background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 14px; box-shadow: 0 14px 44px #0002, 0 3px 10px #0001; }
+/* Resolve the workspace palette before the always-dark navigation overrides it. */
+:root {
+  --workspace-panel: var(--color-panel);
+  --workspace-ink: var(--color-ink);
+  --workspace-mute: var(--color-mute);
+  --workspace-raised: var(--color-raised);
+  --workspace-hover: var(--color-hover);
+  --workspace-line: var(--color-line);
+  --workspace-pick: var(--color-pick);
+  --workspace-bad: var(--color-bad);
+}
+.activity-panel {
+  --color-panel: var(--workspace-panel);
+  --color-ink: var(--workspace-ink);
+  --color-mute: var(--workspace-mute);
+  --color-raised: var(--workspace-raised);
+  --color-hover: var(--workspace-hover);
+  --color-line: var(--workspace-line);
+  --color-pick: var(--workspace-pick);
+  --color-bad: var(--workspace-bad);
+}
+.activity-panel button { color: var(--color-mute); }
+.activity-panel button:hover { background: var(--color-hover); color: var(--color-ink); }
+.task-row .task-cancel { font-size: 12px; font-weight: 600; background: var(--color-raised); color: var(--color-ink); border-radius: 20px; padding: 5px 10px; }
+.task-row .task-cancel:hover { color: var(--color-bad); background: var(--color-hover); }
+.task-row progress::-webkit-progress-bar { background: var(--color-hover); }
 .activity-panel h2 { font-size: 14px; font-weight: 600; }
 .task-row, .activity-idle, .activity-recent { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--color-line); }
 .activity-panel > div:first-child { padding-bottom: 8px; }
-.activity-idle { color: #b0b2c1; padding-bottom: 6px; }
+.activity-idle { color: var(--color-mute); padding-bottom: 6px; }
 .activity-idle svg { color: #76dcb1; }
-.activity-recent { font-size: 11px; color: #aeb0bf; margin-top: 9px; justify-content: space-between; padding-block: 6px; }
+.activity-recent { font-size: 11px; color: var(--color-mute); margin-top: 9px; justify-content: space-between; padding-block: 6px; }
 .task-row { align-items: flex-start; }
-.task-icon { background: #b7a2ff17; color: #c5b6ff; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
+.task-icon { background: var(--color-raised); color: var(--color-pick); flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
 .task-row strong { font-weight: 600; }
-.task-row p { color: #bcbec9; margin-top: 2px; }
+.task-row p { color: var(--color-mute); margin-top: 2px; }
 .task-row .task-stage { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
 .task-row progress, .task-inline progress { width: 100%; height: 5px; border-radius: 8px; display: block; overflow: hidden; accent-color: var(--color-cue); margin: 9px 0 6px; }
 .task-inline progress { margin: 13px 0; }

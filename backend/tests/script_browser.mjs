@@ -43,14 +43,17 @@ try {
       : { state: action === 'status' ? (phase === 'restricted' ? 'connected' : 'idle') : phase };
     await route.fulfill({ json });
   });
+  let baseInstalled = false;
   await page.route('**/api/system/gpu', async route => {
     const response = await route.fetch();
     const info = await response.json();
-    for (const m of info.models) if (m.id === 'indic-flex') m.downloaded = false;
+    for (const m of info.models) if (['base', 'indic-flex'].includes(m.id)) m.downloaded = m.id === 'base' && baseInstalled;
     await route.fulfill({ response, json: { ...info, allow_model_download: true } });
   });
   await page.goto(app + '/#/settings', { waitUntil: 'domcontentloaded' });
-  await page.getByText('Indic-Transcribe Flex', { exact: false }).locator('..').getByRole('button', { name: 'Download' }).click();
+  const picker = page.getByRole('combobox', { name: 'Manage model' });
+  await picker.selectOption('indic-flex');
+  await click('Download');
   await click('Sign in with Hugging Face');
   await page.getByText('TEST-CODE').waitFor();
   const terms = page.getByRole('link', { name: 'Review Flex terms' });
@@ -61,9 +64,71 @@ try {
   await page.getByRole('button', { name: 'Continue download' }).waitFor();
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   console.log('Hugging Face sign-in, terms and access confirmation UI passed');
+  await picker.selectOption('tiny');
+  await click('Remove');
+  await page.getByRole('dialog', { name: 'Remove Whisper Tiny?' }).getByText('Cancel').click();
+
+  // Keep the queue outside the page, just like a backend that survives reload.
+  let jobs = [{ id: 'first', kind: 'model', model: 'indic-core', action: 'download',
+    status: 'running', stage: 'Downloading the indic-core model: 1225 of about 4900 MB', percent: 1 }];
+  await page.route('**/api/jobs', route => route.fulfill({ json: jobs }));
+  let nextId = 0;
+  await page.route('**/api/system/models/base/download', route => {
+    const id = 'base-' + ++nextId;
+    jobs.push({ id, kind: 'model', model: 'base', action: 'download',
+      status: 'queued', stage: 'Waiting for another job to finish', percent: 0 });
+    return route.fulfill({ json: { job_id: id } });
+  });
+  await page.route('**/api/jobs/*/cancel', route => {
+    const id = route.request().url().split('/').at(-2);
+    jobs = jobs.filter(j => j.id !== id);
+    return route.fulfill({ json: { cancelled: true } });
+  });
+  await page.route('**/api/jobs/*', route => route.fulfill({ json: { cancelled: true, status: 'failed' } }));
+  await page.reload();
+  const list = page.getByRole('list', { name: 'Model activity' });
+  await list.getByText('25%').waitFor();
+  await picker.selectOption('base');
+  await click('Download');
+  await list.getByText('Queued', { exact: true }).waitFor();
+  await page.reload();
+  await list.getByText('25%').waitFor();
+  for (const model of ['indic-core', 'base']) {
+    await picker.selectOption(model);
+    assert.equal(await page.getByRole('button', { name: 'Download', exact: true }).count(), 0);
+  }
+  await click('Background activity');
+  const panel = page.locator('.activity-panel');
+  await panel.getByText('Whisper Base', { exact: true }).waitFor();
+  assert.doesNotMatch(await panel.innerText(), /Transcription/);
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+  await panel.getByRole('button', { name: 'Cancel Whisper Base' }).click();
+  await list.getByText('Whisper Base').waitFor({ state: 'hidden' });
+  await click('Close activity');
+  await list.getByRole('button', { name: 'Cancel Indic-Transcribe Core' }).click();
+  await list.waitFor({ state: 'hidden' });
+  assert.equal(jobs.length, 0);
+  // A completed job must replace Download with Remove without a manual reload.
+  await page.unroute('**/api/jobs/*');
+  await page.route('**/api/jobs/*', route => route.fulfill({ json: { status: 'completed', stage: 'Completed' } }));
+  await click('Download');
+  await list.getByText('Whisper Base').waitFor();
+  Object.assign(jobs[0], { status: 'running', stage: 'Downloading the base model: 29 of about 145 MB' });
+  await list.getByText('20%').waitFor();
+  baseInstalled = true;
+  jobs = [];
+  await page.getByRole('button', { name: 'Remove', exact: true }).waitFor();
+  await click('Switch to dark theme');
+  await click('Background activity');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(25, 25, 31)');
+  await click('Switch to light theme');
+  console.log('Model dialogs, queue, refresh, progress, cancellation and themes passed');
+  for (const path of ['jobs', 'jobs/*', 'jobs/*/cancel', 'system/models/base/download']) await page.unroute('**/api/' + path);
   await page.unroute('**/api/system/gpu');
   await page.unroute('**/api/system/indic-access/*');
   await page.goto(app, { waitUntil: 'domcontentloaded' });
+  await page.getByTestId('media-input').waitFor({ state: 'attached' });
+  assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).count(), 0);
   await page.getByTestId('media-input').setInputFiles(file);
   const engine = page.getByRole('combobox', { name: 'Engine' });
   await engine.selectOption('core');

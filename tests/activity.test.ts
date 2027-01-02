@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
-import { active, beginTask, combineTasks, taskProgress, useActivity } from '../src/store/activity';
+import { active, beginTask, combineTasks, modelName, transferModel, taskProgress, useActivity } from '../src/store/activity';
 
 beforeEach(() => { useActivity.setState({ tasks: [] }); });
 const example = { name: 'Clip', id: 'a', kind: 'export', stage: 'Queued', queued: true } as const;
@@ -28,4 +28,14 @@ it('never loses active work or reactivates a cancelled task on late progress', (
   job.fail(new DOMException('Cancelled', 'AbortError'));
   job.progress({ stage: 'Rendering', percent: 82 });
   expect(useActivity.getState().tasks[0].status).toBe('cancelled');
+});
+
+it('identifies queued model work and inline transfers without relabeling other jobs', () => {
+  const queued = { ...example, kind: 'model', model: 'indic-flex', action: 'download', percent: 0, status: 'queued' } as const;
+  expect(transferModel(queued)).toBe('indic-flex');
+  expect(modelName(queued.model)).toBe('Indic-Transcribe Flex');
+  const speech = { ...example, kind: 'transcription', status: 'running', percent: 9 } as const;
+  expect(transferModel(speech)).toBeUndefined();
+  expect(transferModel({ ...speech, stage: 'Downloading the large-v3 model: 102 of about 3090 MB' })).toBe('large-v3');
+  expect(modelName('large-v3')).toBe('Whisper Large-v3');
 });

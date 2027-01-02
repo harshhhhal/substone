@@ -30,6 +30,23 @@ def test_activity_feed_only_exposes_active_job_summaries(client):
                        "stage": "Rendering", "percent": 42, "status": "running"}
 
 
+def test_model_activity_and_duplicate_downloads(client):
+    db = client.app.state.services.db
+    for name, status in (("indic-core", "running"), ("tiny", "queued")):
+        db.run("""INSERT INTO jobs(id, kind, status, stage, request, created_at)
+                  VALUES (?, 'transcription', ?, 'Preparing', json_object(
+                      'name', ?, 'model_action', 'download', 'private', 'hidden'), 1)""", name, status, name)
+        response = client.post(f"/api/system/models/{name}/download", json={})
+        assert response.json() == {"job_id": name}
+    jobs = client.get("/api/jobs").json()
+    assert [(j["kind"], j["action"], j["model"]) for j in jobs] == [
+        ("model", "download", "indic-core"), ("model", "download", "tiny")]
+    assert "hidden" not in str(jobs)
+    assert client.get("/api/jobs/tiny").json()["kind"] == "model"
+    assert client.post("/api/jobs/tiny/cancel").json()["model"] == "tiny"
+    assert [j["id"] for j in client.get("/api/jobs").json()] == ["indic-core"]
+
+
 def test_only_local_pages_may_call(client):
     assert client.get("/api/health", headers={"Origin": "https://evil.example"}).status_code == 403
     assert client.get("/api/health", headers={"Host": "evil.example"}).status_code == 403

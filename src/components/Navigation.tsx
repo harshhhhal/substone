@@ -39,10 +39,10 @@ export function Navigation() {
       </button>
       <button type="button" aria-label="Go forward" title="Go forward" className={button}
         disabled={!forward} onClick={() => history.forward()}><ArrowRight size={18} /></button>
-      <a href="#/" aria-label="Home" title="Home · All projects" aria-current={home ? 'page' : undefined}
+      {!home && <a href="#/" aria-label="Home" title="Home · All projects"
         className="nav-home ml-1 flex h-8 items-center justify-center gap-1.5 rounded-full bg-white/10 px-2 text-xs font-semibold sm:px-3">
         <House size={16} aria-hidden /><span className="hidden sm:inline">Home</span>
-      </a>
+      </a>}
     </nav>
   );
 }

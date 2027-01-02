@@ -1,7 +1,7 @@
 import { backend } from './api';
 import { db } from '../lib/db';
 import { uid } from '../lib/util';
-import { active, beginTask, useActivity } from '../store/activity';
+import { active, beginTask, combineTasks, useActivity } from '../store/activity';
 import { useEditor } from '../store/editor';
 import { useApp } from '../store/app';
 import type { Project } from '../types';
@@ -10,7 +10,8 @@ import type { Project } from '../types';
 // the transcript, and newer manual changes take precedence.
 export async function transcribe(project: Project, file: Blob | null) {
   const { id, name } = project;
-  if (useActivity.getState().tasks.some(t => active(t) && t.projectId === id && t.kind === 'transcription')) return;
+  const { tasks, remote } = useActivity.getState();
+  if (combineTasks(tasks, remote).some(t => active(t) && t.projectId === id && t.kind === 'transcription')) return;
   const controller = new AbortController();
   const task = beginTask({ id: uid('speech'), kind: 'transcription', projectId: id, name,
     stage: 'Starting transcription', cancel: () => controller.abort() });

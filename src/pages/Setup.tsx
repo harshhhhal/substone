@@ -1,3 +1,4 @@
+import { confirmAction } from '../components/Prompt';
 import { useRef, useState } from 'react';
 import type { TranscriptionSettings } from '../types';
 import { useEditor } from '../store/editor';
@@ -5,7 +6,7 @@ import { useApp, mediaKey } from '../store/app';
 import { transcribe } from '../services/transcription';
 import { IndicAccess } from '../components/IndicAccess';
 import type { IndicProfile } from '../services/api';
-import { active, taskProgress, useActivity } from '../store/activity';
+import { active, combineTasks, taskProgress, useActivity } from '../store/activity';
 import { MediaPreview } from '../components/MediaPreview';
 import { Spinner } from '../components/Activity';
 import { ArrowRight, AudioLines, Cpu, Film, Upload } from 'lucide-react';
@@ -25,7 +26,9 @@ export function Setup() {
   const { mediaBlob, patch, edit, save } = useEditor();
   const notify = useApp((s) => s.notify);
   const status = useStatus();
-  const task = useActivity(s => s.tasks.find(t => t.kind === 'transcription' && t.projectId === project.id));
+  const { tasks, remote } = useActivity();
+  const transcripts = combineTasks(tasks, remote).filter(t => t.kind === 'transcription' && t.projectId === project.id);
+  const task = transcripts.find(active) ?? transcripts[0];
   const progress = task && active(task) ? taskProgress(task) : null;
   const [busy, setBusy] = useState(false);
   const [access, setAccess] = useState<IndicProfile>();
@@ -51,8 +54,8 @@ export function Setup() {
     finally { setBusy(false); }
   };
 
-  const start = () => {
-    if (project.captions.some(c => c.edited) && !confirm('Replace the current captions, including manual corrections?')) return;
+  const start = async () => {
+    if (project.captions.some(c => c.edited) && !await confirmAction('Replace captions?', 'This will replace your captions, including manual corrections.', 'Replace')) return;
     if (indic && status?.configured && !status.info?.models?.some(m => m.id === 'indic-' + engine && m.downloaded)) {
       setAccess(engine);
       return;

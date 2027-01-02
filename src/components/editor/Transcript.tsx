@@ -1,3 +1,4 @@
+import { confirmAction } from '../Prompt';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { backend } from '../../services/api';
 import { captionScript, convertScript, type Script } from '../../lib/script';
@@ -169,7 +170,7 @@ export function Transcript() {
     const style = styleOf(project.styles, focusCaption(project, selected, time)).id;
     const parsed = parseSubtitles(await f.text(), style, 'word_pop');
     if (!parsed.length) return notify(`No captions found in ${f.name}. Choose an SRT or VTT file.`);
-    if (captions.length && !confirm(`Replace ${captions.length} captions with ${parsed.length} from ${f.name}? You can undo this.`)) return;
+    if (captions.length && !await confirmAction('Replace captions?', `Replace ${captions.length} captions with ${parsed.length} from ${f.name}? You can undo this.`, 'Replace')) return;
     edit(() => ({ captions: parsed }));
     useEditor.getState().patch({ detectedLanguage: undefined, transcriptSource: 'imported', duration: project.media ? project.duration : Math.max(project.duration, parsed[parsed.length - 1].end + 1) });
   };

@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Cpu, Keyboard, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { backend, type IndicProfile, type SystemStatus } from '../services/api';
 import { IndicAccess } from '../components/IndicAccess';
-import { Spinner } from '../components/Activity';
+import { confirmAction } from '../components/Prompt';
+import { active, combineTasks, modelName, trackModel, transferModel, useActivity } from '../store/activity';
+import { Spinner, TaskRow } from '../components/Activity';
 import { useApp } from '../store/app';
 import { LANGUAGES } from '../lib/styles';
 import { Button, Segmented, Select, Toggle } from '../components/ui';
@@ -12,43 +14,83 @@ import { Shell, useStatus } from '../components/Shell';
 const KEYS = [['Space', 'Play or pause'], ['Left / Right', 'Move 1 second (Shift: 5 seconds)'], ['Home / End', 'Start or end'], ['Ctrl+Z', 'Undo'], ['Ctrl+Y or Ctrl+Shift+Z', 'Redo'], ['Ctrl+S', 'Save'], ['Delete', 'Delete selected captions'], ['Esc', 'Clear selection']];
 
 function Models({ info }: { info: NonNullable<SystemStatus['info']> }) {
-  const [models, setModels] = useState(info.models);
+  const { remote, tasks, synced, offline, modelRevision, error } = useActivity();
+  const [inventory, setInventory] = useState({ models: info.models, runtime: info.indic_runtime, revision: modelRevision });
+  const [selection, setSelection] = useState('');
+  const firstModel = remote.map(transferModel).find(Boolean);
+  useEffect(() => {
+    if (firstModel && !selection) setSelection(firstModel);
+  }, [firstModel, selection]);
   const [access, setAccess] = useState<IndicProfile>();
-  const [job, setJob] = useState<AbortController>();
+  const [pending, setPending] = useState('');
   const [message, setMessage] = useState('');
-  useEffect(() => setModels(info.models), [info.models]);
-  const manage = async (id: string, installed: boolean, approved = false) => {
-    if (!backend.manageModel || job || (installed && !confirm(`Remove ${id} from this PC?`))) return;
-    if (!installed && !approved && (id === 'indic-core' || id === 'indic-flex')) {
-      setMessage('');
+  const refreshing = inventory.revision !== modelRevision;
+  useEffect(() => {
+    if (!refreshing) return;
+    let stopped = false;
+    let timer: number;
+    async function update() {
+      const current = (await backend.status()).info;
+      if (stopped) return;
+      if (current?.models) setInventory({ models: current.models, runtime: current.indic_runtime, revision: modelRevision });
+      else timer = window.setTimeout(update, 3000);
+    }
+    void update();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [modelRevision, refreshing]);
+
+  const jobs = combineTasks(tasks, remote).filter(t => active(t) && transferModel(t));
+  const models = inventory.models;
+  if (!models?.length) return null;
+  const selected = models.find(m => m.id === selection) ?? models[0];
+  const busy = jobs.some(t => transferModel(t) === selected.id);
+  const indic = selected.id.startsWith('indic-');
+  const latest = tasks.find(t => t.model === selected.id && !active(t));
+  const manage = async (approved = false) => {
+    const { id, downloaded } = selected;
+    setSelection(id);
+    if (!backend.manageModel || pending || busy || offline || !synced || refreshing) return;
+    setMessage('');
+    if (downloaded && !await confirmAction('Remove ' + modelName(id) + '?',
+      'This deletes the model files from this PC. Your projects and captions will stay here.', 'Remove')) return;
+    if (!downloaded && !approved && indic) {
       setAccess(id === 'indic-core' ? 'core' : 'flex');
       return;
     }
-    const controller = new AbortController();
-    setJob(controller);
-    setMessage('Starting…');
+    setPending(id);
     try {
-      await backend.manageModel(id, installed ? 'delete' : 'download', p => setMessage(p.stage), controller.signal);
-      setModels((await backend.status()).info?.models);
-      setMessage(installed ? 'Removed ' + id : id + ' is ready.');
+      const action = downloaded ? 'delete' : 'download';
+      trackModel(await backend.manageModel(id, action), id, action);
     } catch (e) { setMessage((e as Error).message); }
-    finally { setJob(undefined); }
+    finally { setPending(''); }
   };
-  if (!models) return null;
-  return <div className="space-y-2 border-t border-line pt-4">
-    <h2 className="font-semibold">Models</h2>
-    <p className="text-mute">Tiny detects languages. Choose a language manually if Tiny is unavailable.</p>
-    <p className="text-mute">Built with Indic-Transcribe Core and Flex from Bodhan AI / AI4Bharat. Choose Download to sign in with your own Hugging Face account and request access.
-      {!info.indic_runtime && ' The first Indic download installs a separate runtime.'}</p>
-    {info.allow_model_download === false && <p className="text-cue">Downloads are disabled on this PC.</p>}
+  return <div className="space-y-3 border-t border-line pt-4">
+    <div className="flex items-center justify-between gap-2">
+      <h2 className="font-semibold">Models</h2>
+      <small className="text-mute">{models.filter(m => m.downloaded).length} installed</small>
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <select aria-label="Manage model" className="min-w-0 flex-[1_1_200px]" value={selected.id}
+        onChange={e => { setSelection(e.target.value); setMessage(''); }}>
+        {models.map(m => <option key={m.id} value={m.id}>{modelName(m.id)}{m.downloaded ? ' · Installed' : ''}</option>)}
+      </select>
+      {!busy && (offline || !synced || refreshing ? <span role="status" className="text-mute">{offline ? 'Reconnecting…' : 'Checking…'}</span>
+        : <Button disabled={!!pending || (!selected.downloaded && info.allow_model_download === false)}
+          variant={selected.downloaded ? 'plain' : 'primary'} onClick={() => void manage()}>
+          {pending === selected.id ? <Spinner /> : selected.downloaded ? 'Remove' : 'Download'}
+        </Button>)}
+    </div>
+    <p className="text-sm text-mute">~{selected.download_mb} MB
+      {selected.id === 'tiny' && ' · Tiny detects languages. Without it, choose a language manually.'}
+      {indic && ' · Built with Indic-Transcribe from Bodhan AI / AI4Bharat.'}
+      {indic && !selected.downloaded && ' Sign in with your Hugging Face account to request access.'}
+      {indic && !inventory.runtime && ' The first Indic download installs a separate runtime.'}</p>
+    {info.allow_model_download === false && <p className="text-mute">Downloads are disabled on this PC.</p>}
     {access && <IndicAccess profile={access} label="Continue download" onClose={() => setAccess(undefined)}
-      onContinue={() => { setAccess(undefined); void manage('indic-' + access, false, true); }} />}
-    {models.map(m => <div key={m.id} className="flex items-center justify-between gap-2">
-      <span>{m.id === 'indic-core' ? 'Indic-Transcribe Core' : m.id === 'indic-flex' ? 'Indic-Transcribe Flex' : m.id} <small className="text-mute">~{m.download_mb} MB</small></span>
-      <Button disabled={!!job || (!m.downloaded && info.allow_model_download === false)} variant="quiet" onClick={() => manage(m.id, m.downloaded)}>{m.downloaded ? 'Remove' : 'Download'}</Button>
-    </div>)}
-    {message && <p role="status" className="text-mute">{message}</p>}
-    {job && <Button onClick={() => job.abort()}>Cancel</Button>}
+      onContinue={() => { setAccess(undefined); void manage(true); }} />}
+    {!!jobs.length && <ul aria-label="Model activity">{jobs.map(t => <TaskRow key={t.id} task={t} />)}</ul>}
+    {(error || message || (!busy && latest?.status === 'failed')) &&
+      <p role="alert" className="text-bad">{error || message || latest?.stage}</p>}
   </div>;
 }
 

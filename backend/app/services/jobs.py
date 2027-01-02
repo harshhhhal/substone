@@ -25,6 +25,19 @@ LANES = {"transcription": "ai", "export": "media", "proxy": "media"}
 CANCEL_GRACE = 4.0  # seconds a job gets to stop by itself before its process is ended
 
 
+def model_activity(kind: str, request: str) -> dict:
+    """Expose only the public model identifier and operation, never the job payload."""
+    if kind != "transcription":
+        return {}
+    try:
+        payload = json.loads(request)
+    except (ValueError, TypeError):
+        return {}
+    if isinstance(payload, dict) and payload.get("model_action") in ("download", "delete") and payload.get("name"):
+        return {"kind": "model", "model": payload["name"], "action": payload["model_action"]}
+    return {}
+
+
 class JobContext:
     """What a runner can use while it works."""
 
@@ -128,6 +141,19 @@ class JobManager:
         with self._admission:
             if self._updating:
                 raise AppError("Substone is restarting for an update.")
+            # Model maintenance shares the transcription worker. Coalesce requests
+            # from multiple tabs under the same lock as queue admission.
+            if kind == "transcription" and payload.get("model_action"):
+                for job in self.db.all("""
+                    SELECT id, request FROM jobs
+                    WHERE kind='transcription' AND status IN ('queued','running')
+                """):
+                    existing = model_activity(kind, job["request"])
+                    if existing.get("model") != payload["name"]:
+                        continue
+                    if existing["action"] != payload["model_action"]:
+                        raise AppError("Another operation is in progress for this model.")
+                    return job["id"]
             return self._submit(kind, payload, project_id, media_id)
 
     def _submit(self, kind: str, payload: dict, project_id: str | None, media_id: str | None) -> str:
@@ -150,6 +176,7 @@ class JobManager:
         # reports 'failed' with `cancelled: true`.
         view = {"job_id": row["id"], "kind": row["kind"], "status": "failed" if cancelled else row["status"], "cancelled": cancelled,
                 "stage": row["stage"], "progress": row["progress"], "error": "Cancelled" if cancelled else row["error"]}
+        view.update(model_activity(row["kind"], row["request"]))
         if row["status"] == "completed" and row["result"]:
             view["result"] = json.loads(row["result"])
         return view

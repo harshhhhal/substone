@@ -37,7 +37,7 @@ export type AccessResult = { state: 'pending'; code: string; url: string } |
 export interface Backend {
   indicAccess?(action: AccessAction): Promise<AccessResult>;
   romanize?(words: string[], language: string): Promise<string[]>;
-  manageModel?(name: string, action: 'download' | 'delete', progress: (p: Progress) => void, signal: AbortSignal): Promise<void>;
+  manageModel?(name: string, action: 'download' | 'delete'): Promise<string>;
   checkUpdate?(): Promise<{ state: 'current' | 'installing' | 'manual'; version: string; latest: string }>;
   status(): Promise<SystemStatus>;
   transcribe(project: Project, file: Blob | null, onProgress: (p: Progress) => void, signal: AbortSignal): Promise<TranscribeResult>;
@@ -126,9 +126,9 @@ export function httpBackend(base: string): Backend {
   return {
     romanize: (words, language) => call('/api/romanize', json({ words, language })),
     indicAccess: action => call('/api/system/indic-access/' + action, { ...json({}), signal: AbortSignal.timeout(30000) }),
-    async manageModel(name, action, progress, signal) {
+    async manageModel(name, action) {
       const { job_id } = await call(`/api/system/models/${name}/${action}`, json({}));
-      await follow(`/api/jobs/${job_id}`, progress, signal);
+      return job_id;
     },
     checkUpdate: () => call('/api/system/update', { ...json({}), signal: AbortSignal.timeout(20000) }),
     async status() {

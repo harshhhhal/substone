@@ -1,3 +1,4 @@
+import { nameStyle } from '../Prompt';
 import { useRef, useState } from 'react';
 import type { AnimationPreset, CaptionStyle, KeywordStyle } from '../../types';
 import { useEditor, focusCaption, styleOf } from '../../store/editor';
@@ -161,7 +162,7 @@ function StyleActions({ current }: { current: CaptionStyle }) {
           styles: d.styles.map(s => s.id === current.id ? structuredClone(current) : s),
           captions: d.captions.map(c => ({ ...c, styleId: current.id, styleOverride: undefined })),
         }))}>Apply to all</Button>
-        <Button onClick={() => { const name = prompt('Name this style', current.name)?.trim(); if (name) { saveStyle({ ...current, id: uid('style'), name }); notify(`Saved “${name}”.`); } }}>Save preset</Button>
+        <Button onClick={async () => { const name = await nameStyle(current.name); if (name) { saveStyle({ ...current, id: uid('style'), name }); notify(`Saved “${name}”.`); } }}>Save preset</Button>
       </div>
     </Disclosure>
   );

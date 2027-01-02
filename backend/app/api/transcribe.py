@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from ..services.jobs import model_activity
 from ..services.romanization import romanize
 
 from ..core.languages import resolve_language
@@ -30,14 +31,20 @@ def transcribe(body: TranscribeRequest, s: Services = Depends(services)):
 @router.get("/jobs")
 def active_jobs(s: Services = Depends(services)):
     """Small activity feed across tabs. Never include job payloads or transcripts."""
-    return s.db.all("""
+    jobs = s.db.all("""
         SELECT j.id, j.kind, j.project_id AS projectId, j.status, j.stage,
+               CASE WHEN j.kind='transcription' THEN j.request END AS request,
                j.progress AS percent, COALESCE(p.name, m.original_name, 'Substone') AS name
         FROM jobs j LEFT JOIN projects p ON j.project_id=p.id
                     LEFT JOIN media m ON j.media_id=m.id
         WHERE j.status IN ('queued', 'running')
         ORDER BY j.status DESC, j.created_at
     """)
+    for job in jobs:
+        job.update(model_activity(job["kind"], job.pop("request")))
+        if job["kind"] == "model":
+            job["name"] = job["model"]
+    return jobs
 
 
 @router.get("/jobs/{job_id}")

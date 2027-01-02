@@ -3,7 +3,7 @@ import { useApp, useAnimations, findAnimation } from '../store/app';
 import { Thumb } from '../components/Thumb';
 import { LayoutGrid, List, Search, ArrowUpDown, FolderOpen, History, ArrowUpRight } from 'lucide-react';
 import { Spinner } from '../components/Activity';
-import { useActivity, active, taskProgress } from '../store/activity';
+import { combineTasks, useActivity, active, taskProgress } from '../store/activity';
 import { ProjectCover } from '../components/ProjectCover';
 import { StudioPreview } from '../components/StudioPreview';
 import './dashboard.css';
@@ -21,7 +21,8 @@ export function Dashboard() {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
-  const jobs = useActivity(s => s.tasks);
+  const { tasks, remote } = useActivity();
+  const jobs = combineTasks(tasks, remote);
   const picker = useRef<HTMLInputElement>(null);
 
   const importFile = async (f: File) => {
@@ -96,7 +97,7 @@ export function Dashboard() {
               <a href={`#/editor/${p.id}`}>
                 <ProjectCover project={p} />
                 {job && progress && <span className="project-task">
-                  <Spinner size={13} />{job.status === 'queued' ? 'Queued' : progress.download ? 'Downloading' : job.kind === 'export' ? 'Rendering' : 'Transcribing'}
+                  <Spinner size={13} />{job.status === 'queued' ? 'Queued' : progress.download ? 'Downloading' : job.kind === 'export' ? 'Rendering' : job.kind === 'proxy' ? 'Converting preview' : job.kind === 'import' ? 'Importing' : 'Transcribing'}
                   {progress.percent > 0 && ' ' + progress.percent + '%'}
                 </span>}
                 <span className="project-info">
