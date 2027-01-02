@@ -1,0 +1,6 @@
+# Optional isolated CPU environment. For NVIDIA, preinstall matching CUDA builds.
+torch==2.16.0
+torchaudio==2.11.1
+transformers==5.27.1
+sentencepiece==0.2.3
+soundfile==0.14.0

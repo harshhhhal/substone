@@ -15,7 +15,7 @@ export function keywordIds(c: Caption, s: CaptionStyle): Set<string> {
   }
   let best: { id: string; score: number } | null = null;
   for (const w of c.words) {
-    const b = bare(w.text);
+    const b = bare(w.nativeText ?? w.devanagari ?? w.text);
     if (!b || COMMON.has(b)) continue;
     const score = b.length + (/\d/.test(b) ? 6 : 0);
     if (!best || score > best.score) best = { id: w.id, score };

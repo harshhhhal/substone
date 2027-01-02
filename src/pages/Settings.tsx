@@ -10,6 +10,39 @@ import { Shell, useStatus } from '../components/Shell';
 
 const KEYS = [['Space', 'Play or pause'], ['Left / Right', 'Move 1 second (Shift: 5 seconds)'], ['Home / End', 'Start or end'], ['Ctrl+Z', 'Undo'], ['Ctrl+Y or Ctrl+Shift+Z', 'Redo'], ['Ctrl+S', 'Save'], ['Delete', 'Delete selected captions'], ['Esc', 'Clear selection']];
 
+function Models({ info }: { info: NonNullable<SystemStatus['info']> }) {
+  const [models, setModels] = useState(info.models);
+  const [job, setJob] = useState<AbortController>();
+  const [message, setMessage] = useState('');
+  useEffect(() => setModels(info.models), [info.models]);
+  const manage = async (id: string, installed: boolean) => {
+    if (!backend.manageModel || job || (installed && !confirm(`Remove ${id} from this PC?`))) return;
+    const controller = new AbortController();
+    setJob(controller);
+    setMessage('Starting…');
+    try {
+      await backend.manageModel(id, installed ? 'delete' : 'download', p => setMessage(p.stage), controller.signal);
+      setModels((await backend.status()).info?.models);
+      setMessage(installed ? 'Removed ' + id : id + ' is ready.');
+    } catch (e) { setMessage((e as Error).message); }
+    finally { setJob(undefined); }
+  };
+  if (!models) return null;
+  return <div className="space-y-2 border-t border-line pt-4">
+    <h2 className="font-semibold">Models</h2>
+    <p className="text-mute">Tiny detects languages. Choose a language manually if Tiny is unavailable.</p>
+    <p className="text-mute">Run backend/indic_access.bat to sign in and request access to Indic-Transcribe by Bodhan AI / AI4Bharat for {['core', 'flex'].map(kind =>
+      <a key={kind} className="text-pick underline mr-1" target="_blank" rel="noreferrer" href={'https://huggingface.co/bodhan-ai/indic-transcribe-' + kind}>{kind}</a>)}.
+      {!info.indic_runtime && ' The first Indic download installs a separate runtime.'}</p>
+    {models.map(m => <div key={m.id} className="flex items-center justify-between gap-2">
+      <span>{m.id} <small className="text-mute">~{m.download_mb} MB</small></span>
+      <Button disabled={!!job} variant="quiet" onClick={() => manage(m.id, m.downloaded)}>{m.downloaded ? 'Remove' : 'Download'}</Button>
+    </div>)}
+    {message && <p role="status" className="text-mute">{message}</p>}
+    {job && <Button onClick={() => job.abort()}>Cancel</Button>}
+  </div>;
+}
+
 function Updates({ status }: { status: SystemStatus | null }) {
   const [phase, setPhase] = useState<'idle' | 'checking' | 'installing' | 'manual'>('idle');
   const [message, setMessage] = useState('');
@@ -99,6 +132,7 @@ export function Settings() {
             ? 'Substone saves projects in this browser and in its local database. Fonts and presets stay in this browser.'
             : 'Projects, media copies, fonts and presets are stored in this browser on this computer. Clearing site data removes them.'}</p>
           <Updates status={status} />
+          {info && <Models info={info} />}
         </section>
         <section className="studio-card keyboard-card">
           <div className="card-heading"><Keyboard /><h2>Keyboard shortcuts</h2></div>

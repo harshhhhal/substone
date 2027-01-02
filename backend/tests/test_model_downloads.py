@@ -12,7 +12,8 @@ from app.services.transcription import models
 
 def populate(folder, vocabulary="vocabulary.json"):
     folder.mkdir(exist_ok=True)
-    for filename in ("model.bin", "config.json", "tokenizer.json", vocabulary):
+    for filename in (models.indic_files(folder.name) if folder.name in models.REVISIONS else ("model.bin", "config.json", "tokenizer.json", vocabulary)):
+        (folder / filename).parent.mkdir(parents=True, exist_ok=True)
         (folder / filename).write_bytes(b"fixture")
 
 
@@ -42,7 +43,8 @@ def test_download_without_directory_renames(settings, monkeypatch, name):
     def deny_rename(*args, **kwargs):
         raise PermissionError("Windows directory lock")
 
-    def snapshot(repo, *, local_dir, allow_patterns):
+    def snapshot(repo, *, local_dir, allow_patterns, revision=None):
+        assert revision == models.REVISIONS.get(name)
         calls.append(repo)
         assert local_dir == target
         populate(local_dir)

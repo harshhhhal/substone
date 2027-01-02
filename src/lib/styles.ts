@@ -10,7 +10,7 @@ export const BUILT_IN_FONTS = ['Montserrat', 'Inter', 'Poppins', 'Anton', 'Bebas
   'Raleway', 'Nunito', 'Quicksand', 'Libre Baskerville', 'Barlow Condensed', 'Lilita One', 'Press Start 2P', 'Bodoni Moda',
   'Khand', 'Tiro Devanagari Marathi', 'Kalam', 'Baloo 2',
   'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans Tamil', 'Noto Sans Telugu'];
-export const FONT_FALLBACK = '"Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Telugu",sans-serif';
+export const FONT_FALLBACK = '"Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Microsoft YaHei","Yu Gothic","Malgun Gothic","Leelawadee UI","Segoe UI",sans-serif';
 
 // Pick a matching Devanagari face before a Latin family with incidental script coverage.
 const devanagari = new Map<string, string>();
@@ -45,8 +45,10 @@ export const BUILT_IN_STYLES: CaptionStyle[] = [
 ];
 
 export const DEFAULT_GROUPING: GroupingSettings = { mode: 'sentence', wordsPerCaption: 3, maxChars: 32, maxWords: 7, minDuration: 0.6, maxDuration: 6, gap: 0.04 };
-export const DEFAULT_TRANSCRIPTION: TranscriptionSettings = { model: 'auto', language: 'Auto', device: 'cuda', computeType: 'int8_float16', wordTimestamps: true, vadFilter: true, diarization: false, initialPrompt: '' };
+export const DEFAULT_TRANSCRIPTION: TranscriptionSettings = { engine: 'whisper', mode: 'native', model: 'auto', language: 'Auto', device: 'cuda', computeType: 'int8_float16', wordTimestamps: true, vadFilter: true, diarization: false, initialPrompt: '' };
 export const LANGUAGES = [
   'Auto', 'English', 'Hinglish', 'Hindi', 'Marathi', 'Malayalam', 'Tamil', 'Telugu', 'Kannada', 'Bengali', 'Gujarati', 'Punjabi', 'Urdu',
+  'Assamese', 'Bhili', 'Bhojpuri', 'Bodo', 'Chhattisgarhi', 'Dogri', 'Haryanvi', 'Kashmiri', 'Konkani',
+  'Maithili', 'Manipuri', 'Nepali', 'Odia', 'Sanskrit', 'Santali', 'Sindhi', 'Greek', 'Thai',
   'Arabic', 'Chinese', 'French', 'German', 'Indonesian', 'Italian', 'Japanese', 'Korean', 'Portuguese', 'Russian', 'Spanish', 'Turkish', 'Vietnamese',
 ];

@@ -14,6 +14,8 @@ The client is `httpBackend` in `src/services/api.ts`. Errors are `{ "detail": "r
 | `POST /api/media/{id}/proxy` | | `{ job_id }` (make an MP4 preview copy) |
 | `GET /api/media/{id}/proxy` | | the MP4 file |
 | `POST /api/transcribe` | `{ media_id, project_id, settings: TranscriptionSettings, grouping: GroupingSettings }` | `{ job_id }` |
+| `POST /api/romanize` | `{ language, words }` up to 1,000 strings | Readings in source order. Spaces within a reading retain the original interval. |
+| `POST /api/system/models/{name}/{action}` | JSON `{}`, catalogue name and `download` or `delete` | `{ job_id }` in the transcription queue. Poll the usual job route. |
 | `GET /api/jobs/{id}` | | `{ job_id, kind, status, cancelled, stage, progress, error, result? }` |
 | `POST /api/jobs/{id}/cancel` | | the job |
 | `POST /api/export` | `{ media_id, project, settings: ExportSettings, animations }` | `{ job_id }` |
@@ -33,7 +35,7 @@ A transcription `result`:
     { captions: Caption[],                      // styleId and animationId are empty
       transcription: { language, languageName, languageProbability, languageDetected, duration, text,
                        segments: [{ id, start, end, text, words: [{ text, start, end, confidence? }] }] },
-      engine: { model, device, computeType, timestamps: "faster-whisper" | "whisperx" | "estimated", processingSeconds },
+      engine: { model, device, computeType, timestamps: "faster-whisper" | "whisperx" | "indic-attention", processingSeconds },
       warnings: string[] }
 
 ## Changes from the original proposal, and why
@@ -44,7 +46,10 @@ All are additions; the six original calls keep their request and response fields
 |---|---|
 | Cancel endpoints, called by the client on abort | Cancel only stopped polling; the server would have carried on. |
 | `settings.model` also accepts `auto` (now the default) | A sensible model per computer. Existing projects keep their choice. |
-| `settings.align` (optional) | Turns on WhisperX. |
+| `settings.engine` | `whisper` (default), `auto`, `core`, or `flex` |
+| `settings.mode` | `native`, `mixed`, or `romanized` for Flex. |
+| `settings.wordTimestamps` | Accepted for older clients. Speech recognition always requires actual word timings. |
+| `settings.align` (optional) | Turns on WhisperX for Faster-Whisper. |
 | `LANGUAGES` extended in the frontend | The requested Indian languages were missing from the menu. |
 | `name` is null unless the GPU can actually be used | A detected GPU without cuBLAS runs on the CPU. |
 | Project and media endpoints | Persistence in SQLite; preview copies. |

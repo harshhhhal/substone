@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 
 from ...config import Settings
-from ...core.languages import NAMES, resolve_language
+from ...core.languages import CORE, FLEX, WHISPER, NAMES, resolve_language
 from ...errors import JobError
 from .. import captions, hardware
 from ..ffmpeg import FFmpeg
-from . import align, engine, models
+from . import align, detection, engine, indic, models
 
 log = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ def build_options(cfg: Settings, request: dict) -> tuple[dict, bool]:
         "language": language,
         "task": "transcribe",  # never translate
         "beam_size": cfg.beam_size,
-        "word_timestamps": s["wordTimestamps"],
+        "word_timestamps": True,
         "vad_filter": s["vadFilter"],
         "initial_prompt": prompt or None,
         "language_detection_segments": 3,
@@ -48,8 +48,39 @@ def assemble(segments: list[dict], grouping: dict, duration: float) -> list[dict
     return captions.group(captions.clean_words(words, duration), grouping)
 
 
+def route(settings, language, hinglish):
+    choice = settings.get("engine", "whisper")
+    mode = settings.get("mode", "native")
+    if choice == "auto":
+        if language not in FLEX or (language == "en" and not hinglish):
+            choice = "whisper"
+        else:
+            choice = "flex" if hinglish or language not in CORE or mode != "native" else "core"
+            if hinglish and mode == "native":
+                mode = "mixed"
+    if language not in {"core": CORE, "flex": FLEX, "whisper": WHISPER}[choice]:
+        raise JobError(f"{choice} does not support {NAMES.get(language, language)}. Choose another engine.")
+    return choice, mode if choice == "flex" else "native"
+
+
+def whisper_segments(raw):
+    segments = []
+    for seg in raw:
+        if not seg.text.strip():
+            continue
+        words = [{"text": w.word.strip(), "start": float(w.start), "end": float(w.end),
+                  "confidence": float(w.probability)} for w in seg.words or [] if w.word.strip()]
+        if not words:
+            raise JobError("Whisper returned no word timings. Try a larger model.")
+        segments.append({"start": round(float(seg.start), 3), "end": round(float(seg.end), 3),
+                         "text": seg.text.strip(), "words": words})
+    return segments
+
+
 def run_transcription(payload: dict, ctx) -> dict:
     cfg = Settings(**payload["config"])
+    if "model_action" in payload:
+        return models.manage(cfg, payload["name"], payload["model_action"], ctx)
     request, info = payload["request"], payload["media_info"]
     started = time.monotonic()
     duration = float(info["duration"])
@@ -63,7 +94,6 @@ def run_transcription(payload: dict, ctx) -> dict:
     FFmpeg(cfg.ffmpeg_path, cfg.ffprobe_path).extract_audio(
         Path(payload["media_path"]), wav, duration, lambda p: ctx.progress("Extracting audio", 1 + 7 * p), lambda: ctx.cancelled)
     audio = read_wav(wav)
-    wav.unlink(missing_ok=True)
     if not audio.size:
         raise JobError("The audio track is empty.")
 
@@ -74,9 +104,14 @@ def run_transcription(payload: dict, ctx) -> dict:
         device, compute = "cpu", "int8"
     if settings.get("diarization"):
         warnings.append("Speaker identification is not available yet, so no speaker names were added.")
-    if hinglish:
-        warnings.append("Whisper has no Hinglish mode. Check the script and spelling: some words may be in Devanagari.")
-    name = models.real_name(model_choice, cfg)
+    threads = engine.cpu_threads(cfg, hw.cpu_count)
+    language, probability = options["language"], None
+    if language is None:
+        language, probability = detection.detect(cfg, audio, threads, ctx, warnings)
+        options["language"] = language
+    choice, mode = route(settings, language, hinglish)
+    whisper_name = models.real_name(model_choice, cfg)
+    name = whisper_name if choice == "whisper" else f"indic-{choice}"
     path = models.ensure_model(cfg, name, lambda s: ctx.progress(s, 9))
     ctx.check()
 
@@ -84,26 +119,20 @@ def run_transcription(payload: dict, ctx) -> dict:
         done = min(1.0, segment.end / duration) if duration else 0
         ctx.progress("Transcribing", 12 + 73 * done)
 
-    raw, meta, device, compute, engine_warnings = engine.run(
-        path, audio, options, device, compute, engine.cpu_threads(cfg, hw.cpu_count),
-        on_segment, lambda s: ctx.progress(s, 12 if s == "Transcribing" else 11), ctx.check)
-    warnings += engine_warnings
-
-    language = meta.language
-    if options["language"] is None and meta.language_probability < 0.5:
-        warnings.append(f"The language was hard to identify (guessed {NAMES.get(language, language)}, "
-                        f"{meta.language_probability:.0%} sure). If the text looks wrong, choose the language and transcribe again.")
-    segments = []
-    for seg in raw:
-        text = seg.text.strip()
-        if not text:
-            continue
-        if settings["wordTimestamps"] and seg.words:
-            words = [{"text": w.word.strip(), "start": float(w.start), "end": float(w.end), "confidence": float(w.probability)}
-                     for w in seg.words if w.word.strip()]
-        else:
-            words = captions.time_words(text, float(seg.start), float(seg.end))
-        segments.append({"start": round(float(seg.start), 3), "end": round(float(seg.end), 3), "text": text, "words": words})
+    if choice == "whisper":
+        if hinglish:
+            warnings.append("Whisper has no Hinglish mode. Check the script and spelling: some words may be in Devanagari.")
+        raw, _, device, compute, engine_warnings = engine.run(
+            path, audio, options, device, compute, threads,
+            on_segment, lambda s: ctx.progress(s, 12 if s == "Transcribing" else 11), ctx.check)
+        warnings += engine_warnings
+        segments = whisper_segments(raw)
+        method = "faster-whisper"
+    else:
+        indic.ensure_runtime(cfg, lambda s: ctx.progress(s, 10))
+        segments, device, compute = indic.run(cfg, path, wav, language, mode, device, choice, ctx, warnings)
+        method = "indic-attention"
+    wav.unlink(missing_ok=True)
     if not any(s["words"] for s in segments):
         raise JobError("No speech was detected. If there is speech, try turning off 'Skip silence', choosing the language, or a larger model.")
 
@@ -113,8 +142,8 @@ def run_transcription(payload: dict, ctx) -> dict:
             "transcription": {
                 "language": language,
                 "languageName": NAMES.get(language, language),
-                "languageProbability": round(float(meta.language_probability), 4) if options["language"] is None else None,
-                "languageDetected": options["language"] is None,
+                "languageProbability": round(probability, 4) if probability is not None else None,
+                "languageDetected": probability is not None,
                 "duration": duration,
                 "text": " ".join(s["text"] for s in segments),
                 "segments": [{"id": i, **s} for i, s in enumerate(segments)],
@@ -124,8 +153,7 @@ def run_transcription(payload: dict, ctx) -> dict:
             "warnings": warnings,
         }
 
-    method = "faster-whisper" if settings["wordTimestamps"] else "estimated"
-    if settings.get("align") and settings["wordTimestamps"]:
+    if settings.get("align") and choice == "whisper":
         ok, reason = align.availability()
         if not ok:
             warnings.append(f"Word timing was not refined. {reason}")
@@ -148,6 +176,6 @@ def run_transcription(payload: dict, ctx) -> dict:
 
 def retry_on_cpu(kind: str, payload: dict) -> dict | None:
     """If the process died on the GPU (a native crash), run the same job once on the CPU."""
-    if kind != "transcription" or payload.get("force_cpu") or payload["request"]["settings"]["device"] == "cpu" or not hardware.detect().cuda_usable:
+    if kind != "transcription" or "model_action" in payload or payload.get("force_cpu") or payload["request"]["settings"]["device"] == "cpu" or not hardware.detect().cuda_usable:
         return None
     return {**payload, "force_cpu": True, "warnings": ["The GPU process crashed, so this was run again on the CPU. See TROUBLESHOOTING.md."]}

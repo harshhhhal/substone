@@ -55,9 +55,9 @@ def test_detects_language_and_times_every_word(app_client):
     assert next(w for w in words if w["text"].lower().startswith("ask"))["start"] == pytest.approx(3.3, abs=0.7)
 
 
-def test_chosen_language_grouping_and_estimated_timing(app_client):
+def test_chosen_language_grouping_and_legacy_timing_flag(app_client):
     r = transcribe(app_client, language="English", wordTimestamps=False, grouping={"mode": "words", "wordsPerCaption": 2})
-    assert r["engine"]["timestamps"] == "estimated" and r["transcription"]["languageProbability"] is None
+    assert r["engine"]["timestamps"] == "faster-whisper" and r["transcription"]["languageProbability"] is None
     assert all(1 <= len(c["words"]) <= 2 for c in r["captions"])
     assert "country" in spoken(r)
 
@@ -67,3 +67,13 @@ def test_speaker_and_alignment_requests_are_answered_honestly(app_client):
     text = " ".join(r["warnings"])
     assert "Speaker identification" in text
     assert r["engine"]["timestamps"] == "whisperx" or "Word timing was not refined" in text
+
+
+@pytest.mark.parametrize("profile", ["core", "flex"])
+def test_indic_when_installed(app_client, profile):
+    if not models.is_downloaded(MODELS / f"indic-{profile}"):
+        pytest.skip(f"{profile} weights are optional")
+    result = transcribe(app_client, language="English", engine=profile, device="cpu")
+    assert result["engine"]["timestamps"] == "indic-attention"
+    assert "country" in spoken(result)
+    assert all(w["start"] < w["end"] for c in result["captions"] for w in c["words"])

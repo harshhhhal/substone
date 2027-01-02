@@ -8,7 +8,7 @@ from urllib.request import urlopen
 from ..errors import AppError
 
 ROOT = Path(__file__).resolve().parents[3]
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 
 def stable(value: str) -> tuple[int, ...]:

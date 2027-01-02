@@ -13,7 +13,31 @@ from ...errors import JobError
 log = logging.getLogger(__name__)
 
 # Download sizes are approximate. These are the repositories Faster-Whisper itself uses.
+REVISIONS = {
+    "indic-core": "fbc3f7fa0c35b68b5a1ee08f5dfd7c4d8099b0f0",
+    "indic-flex": "b76001e5eec0086c7e4392854c560b52772d472c",
+}
+INDIC_FILES = [
+    "config.json", "generation_config.json", "model.safetensors", "feature_extractor.safetensors",
+    "tokenizer_config.json", "tokenizer_multilingual.model", "tokenizer_spl_tokens.model",
+    "configuration_indic_canary.py", "feature_extraction_indic_canary.py", "modeling_indic_canary.py",
+    "tokenization_indic_canary.py", "indic_transcribe.py", "long_form.py", "lid.py", "inference.py",
+    "Bodhan_AI_Open_Model_License.md", "indic-open-license.md",
+]
+TIMESTAMPS = "timestamps/attention_timestamps/"
+
+
+def indic_files(name):
+    profile = name.split("-")[1]
+    modules = "__init__ align api capture data longform post segments vad writers".split()
+    return [*INDIC_FILES, *(TIMESTAMPS + m + ".py" for m in modules),
+            TIMESTAMPS + "data/confidence.json", TIMESTAMPS + f"data/{profile}/heads.json",
+            TIMESTAMPS + f"data/{profile}/offsets.json"]
+
+
 CATALOG = {
+    "indic-core": ("bodhan-ai/indic-transcribe-core", 4900),
+    "indic-flex": ("bodhan-ai/indic-transcribe-flex", 4900),
     "tiny": ("Systran/faster-whisper-tiny", 75),
     "base": ("Systran/faster-whisper-base", 145),
     "small": ("Systran/faster-whisper-small", 485),
@@ -44,6 +68,9 @@ def _has_files(path: Path) -> bool:
     def present(file: Path) -> bool:
         return file.is_file() and file.stat().st_size > 0
 
+    name = path.name.strip(".").removesuffix(".partial")
+    if name in REVISIONS:
+        return all(present(path / f) for f in indic_files(name))
     return all(present(path / f) for f in ("model.bin", "config.json", "tokenizer.json")) and any(
         present(path / f) for f in ("vocabulary.json", "vocabulary.txt")
     )
@@ -64,7 +91,7 @@ def is_downloaded(path: Path) -> bool:
         return False
 
 
-def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None] | None = None) -> Path:
+def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None] | None = None, *, repair=False) -> Path:
     """
     Returns the local folder of a model, downloading it first if needed. A download can't be
     interrupted from inside; cancelling ends the job's process, and the next attempt resumes.
@@ -72,10 +99,10 @@ def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None]
     if name not in CATALOG:
         raise JobError(f"Unknown model: {name}")
     target = model_dir(settings, name)
-    if is_downloaded(target):
+    if is_downloaded(target) and not repair:
         return target
     if not settings.allow_model_download:
-        raise JobError(f"The '{name}' model is not installed and downloading is turned off. Run download_models.bat {name}.")
+        raise JobError(f"The '{name}' model is not installed and downloading is turned off. Enable SS_ALLOW_MODEL_DOWNLOAD or supply the model locally.")
 
     try:
         settings.models_dir.mkdir(parents=True, exist_ok=True)
@@ -90,8 +117,8 @@ def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None]
                     on_status(f"Waiting for another download of {name}")
         try:
             target = model_dir(settings, name)
-            if not is_downloaded(target):
-                _download(target, name, on_status)
+            if repair or not is_downloaded(target):
+                _download(target, name, on_status, repair=repair)
             return target
         finally:
             lock.release()
@@ -103,7 +130,7 @@ def ensure_model(settings: Settings, name: str, on_status: Callable[[str], None]
                        "Retry to resume the download.") from e
 
 
-def _download(target: Path, name: str, on_status: Callable[[str], None] | None) -> None:
+def _download(target: Path, name: str, on_status: Callable[[str], None] | None, *, repair=False) -> None:
     from huggingface_hub import snapshot_download
     from tqdm import tqdm
 
@@ -149,7 +176,11 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None) 
         for attempt in range(4):
             try:
                 options = {"tqdm_class": TransferProgress} if on_status else {}
-                snapshot_download(repo, local_dir=target, allow_patterns=FILES, **options)
+                if repair:
+                    options["force_download"] = True
+                if name in REVISIONS:
+                    options["revision"] = REVISIONS[name]
+                snapshot_download(repo, local_dir=target, allow_patterns=indic_files(name) if name in REVISIONS else FILES, **options)
                 break
             except PermissionError:
                 if attempt == 3:
@@ -159,6 +190,8 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None) 
     except PermissionError:
         raise
     except Exception as e:
+        if name in REVISIONS and getattr(getattr(e, "response", None), "status_code", None) in (401, 403):
+            raise JobError(f"Request access at https://huggingface.co/{repo}, then run backend/indic_access.bat and retry.") from e
         log.error("Model download failed: %s", e)
         raise JobError(f"Couldn't download the '{name}' model. Check your internet connection and free disk space, "
                        f"then try again or run download_models.bat {name}. ({type(e).__name__})") from e
@@ -169,3 +202,30 @@ def _download(target: Path, name: str, on_status: Callable[[str], None] | None) 
         raise JobError(f"The '{name}' download is incomplete. Try again.")
     state.write_bytes(b"ready")
     publish()
+
+
+def manage(payload_cfg: Settings, name: str, action: str, ctx) -> dict:
+    if name not in CATALOG:
+        raise JobError("Unknown model.")
+    if action == "download":
+        def status(message):
+            ctx.progress(message, 1)
+        ensure_model(payload_cfg, name, status)
+        if name in REVISIONS:
+            from .indic import ensure_runtime
+            ensure_runtime(payload_cfg, status)
+    elif action == "delete":
+        root = payload_cfg.models_dir
+        with FileLock(root / f".{name}.lock", timeout=5):
+            target = model_dir(payload_cfg, name)
+            if target.resolve() != root.resolve() / target.name or not (target / STATE).is_file():
+                raise JobError("Only models installed by Substone can be removed here.")
+            files = indic_files(name) if name in REVISIONS else [*FILES[:-1], "vocabulary.txt", "vocabulary.json"]
+            for filename in [*files, STATE]:
+                file = target / filename
+                if file.resolve() != root.resolve() / target.name / filename:
+                    raise JobError("Cannot remove a linked model file.")
+                file.unlink(missing_ok=True)
+    else:
+        raise JobError("Unknown model action.")
+    return {"model": name, "action": action}

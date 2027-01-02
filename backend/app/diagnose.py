@@ -6,7 +6,7 @@ import sys
 from .config import get_settings
 from .services import hardware
 from .services.ffmpeg import FFmpeg
-from .services.transcription import align, models
+from .services.transcription import align, models, indic
 
 
 def main() -> int:
@@ -16,7 +16,7 @@ def main() -> int:
     hw = hardware.detect()
     rec = hardware.recommend(hw)
     print(f"Python      {platform.python_version()} on {platform.system()} {platform.release()}")
-    for package in ("faster-whisper", "ctranslate2", "fastapi", "whisperx", "nvidia-cublas-cu12"):
+    for package in ("uroman", "pykakasi", "pypinyin", "pythainlp", "faster-whisper", "ctranslate2", "fastapi", "whisperx", "nvidia-cublas-cu12"):
         try:
             print(f"{package:<20}{importlib.metadata.version(package)}")
         except importlib.metadata.PackageNotFoundError:
@@ -30,6 +30,7 @@ def main() -> int:
     print(f"Memory      {hw.ram_gb} GB RAM, {hw.cpu_count} CPU threads")
     print(f"Recommended {rec['model']} on {rec['device']} ({rec['compute_type']}): {rec['reason']}")
     print(f"Models      in {s.models_dir}")
+    print(f"Indic runtime: {indic.runtime(s) if indic.ready(s) else 'run setup_indic.bat'}")
     for name, (_, mb) in models.CATALOG.items():
         print(f"  {name:<16}{'downloaded' if models.is_downloaded(models.model_dir(s, name)) else f'not downloaded (about {mb} MB)'}")
     ok, reason = align.availability()

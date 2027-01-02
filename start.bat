@@ -193,6 +193,14 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'Could not install pip.' }
         }
         Confirm-PythonPackages 'requirements.txt'
+        if ($check) {
+            & $python -m app.download_models --check tiny
+            if ($LASTEXITCODE -ne 0) { Write-Warning 'Automatic language detection unavailable. Run setup or select a language manually.' }
+        } elseif (!(Test-Path -LiteralPath '.venv\.tiny-attempted') -or $env:STUDIO_MODE -eq '--setup-only') {
+            & $python -m app.download_models tiny
+            if ($LASTEXITCODE -ne 0) { Write-Warning 'Tiny could not be installed. Select a language manually or retry in Models.' }
+            Set-Content -LiteralPath '.venv\.tiny-attempted' -Value 'yes' -Encoding ASCII
+        }
         if (Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue) {
             try { Confirm-PythonPackages 'requirements-gpu.txt' }
             catch { Write-Warning "$_ GPU acceleration is optional. CPU mode is available." }

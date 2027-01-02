@@ -70,7 +70,9 @@ def test_languages():
     for name, code in {"Hindi": "hi", "Marathi": "mr", "Malayalam": "ml", "Tamil": "ta", "Telugu": "te", "Kannada": "kn",
                        "Bengali": "bn", "Gujarati": "gu", "Punjabi": "pa", "Urdu": "ur", "English": "en", "fr": "fr"}.items():
         assert resolve_language(name) == (code, False)
-    assert len(NAMES) == 100
+    assert len(NAMES) == 112
+    assert resolve_language('Odia') == ('or', False)
     from faster_whisper.tokenizer import _LANGUAGE_CODES
 
-    assert set(NAMES) == set(_LANGUAGE_CODES)
+    from app.core.languages import WHISPER
+    assert WHISPER == set(_LANGUAGE_CODES)

@@ -9,6 +9,8 @@ import { sampleCaptions } from '../lib/sample';
 export interface Progress { stage: string; percent: number; jobId?: string; queued?: boolean }
 /** Extra fields of GET /api/system/gpu. A backend that only sends `name` is still accepted. */
 export interface SystemInfo {
+  models?: { id: string; downloaded: boolean; download_mb: number }[];
+  indic_runtime?: boolean;
   app_version?: string;
   automatic_updates?: boolean;
   name: string | null;
@@ -23,10 +25,12 @@ export interface SystemInfo {
 }
 /** `configured` says a backend address is set, whether or not it answers. */
 export interface SystemStatus { connected: boolean; configured: boolean; gpu: string | null; message: string; info?: SystemInfo }
-export interface TranscribeResult { captions: Caption[]; source: 'sample' | 'backend'; warnings?: string[] }
+export interface TranscribeResult { language?: string; captions: Caption[]; source: 'sample' | 'backend'; warnings?: string[] }
 export interface RenderResult { status: 'completed' | 'simulated'; url?: string }
 
 export interface Backend {
+  romanize?(words: string[], language: string): Promise<string[]>;
+  manageModel?(name: string, action: 'download' | 'delete', progress: (p: Progress) => void, signal: AbortSignal): Promise<void>;
   checkUpdate?(): Promise<{ state: 'current' | 'installing' | 'manual'; version: string; latest: string }>;
   status(): Promise<SystemStatus>;
   transcribe(project: Project, file: Blob | null, onProgress: (p: Progress) => void, signal: AbortSignal): Promise<TranscribeResult>;
@@ -113,6 +117,11 @@ export function httpBackend(base: string): Backend {
     }
   };
   return {
+    romanize: (words, language) => call('/api/romanize', json({ words, language })),
+    async manageModel(name, action, progress, signal) {
+      const { job_id } = await call(`/api/system/models/${name}/${action}`, json({}));
+      await follow(`/api/jobs/${job_id}`, progress, signal);
+    },
     checkUpdate: () => call('/api/system/update', { ...json({}), signal: AbortSignal.timeout(20000) }),
     async status() {
       try {
@@ -131,7 +140,7 @@ export function httpBackend(base: string): Backend {
       const job = await follow(`/api/jobs/${job_id}`, onProgress, signal);
       const style = project.styles[0].id;
       const captions = (job.result.captions as Caption[]).map((c) => ({ ...c, styleId: c.styleId || style, animationId: c.animationId || 'word_pop' }));
-      return { captions, source: 'backend', warnings: job.result.warnings ?? [] };
+      return { captions, language: job.result.transcription?.language, source: 'backend', warnings: job.result.warnings ?? [] };
     },
     async render(project, settings, file, onProgress, signal, animations) {
       onProgress({ stage: 'Preparing media', percent: 0 });

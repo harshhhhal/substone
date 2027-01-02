@@ -14,7 +14,7 @@ const vowels: Record<string, string> = {
   'ॆ':'e', 'ॊ':'o', 'ः':'h', 'ॐ':'om',
 };
 const common: Record<string, string> = {
-  मैं:'main', हैं:'hain', में:'mein', नहीं:'nahi', यहाँ:'yahaan', वहाँ:'vahaan', हाँ:'haan', हूँ:'hoon',
+  आहात:'aahat', मैं:'main', हैं:'hain', में:'mein', नहीं:'nahi', यहाँ:'yahaan', वहाँ:'vahaan', हाँ:'haan', हूँ:'hoon',
   यह:'yeh', वह:'woh', वे:'ve', एक:'ek', और:'aur', बहुत:'bahut', क्योंकि:'kyunki', कौन:'kaun',
   हिंदी:'hindi', हिन्दी:'hindi', महाराष्ट्र:'maharashtra', मराठी:'marathi', आहे:'aahe', आहेत:'aahet',
   नाही:'nahi', माझं:'maajha', तुमचं:'tumcha', कसं:'kasa', मी:'mi', नाव:'naav', पुणे:'pune',
@@ -60,24 +60,99 @@ export function romanize(text: string): string {
 export type Script = 'original' | 'latin';
 
 export function captionScript(caps: Caption[]): Script | null {
-  if (caps.some(c => c.words.some(w => w.devanagari != null))) return 'latin';
-  return caps.some(c => c.words.some(w => /[\u0900-\u097f]/.test(w.text))) ? 'original' : null;
+  if (caps.some(c => c.words.some(w => w.nativeText != null || w.devanagari != null))) return 'latin';
+  return caps.some(c => c.words.some(w => needsRoman(w.text) || w.customRoman != null)) ? 'original' : null;
 }
 
-function switchWord(w: Word, script: Script): Word {
-  const { devanagari, romanOverride, ...word } = w;
+const nonLatin = /(?=\p{L})(?!\p{Script=Latin})./u;
+const needsRoman = (s: string) => nonLatin.test(s) || /[०-९।॥]/u.test(s);
+
+function switchWord(w: Word, script: Script, readings?: Map<string, string>): Word {
+  const { nativeText, devanagari, generatedRoman, romanOverride, customRoman, ...word } = w;
+  const source = nativeText ?? devanagari;
   if (script === 'latin') {
-    if (devanagari != null) return w;
-    const text = romanOverride?.source === w.text ? romanOverride.text : romanize(w.text);
-    return text === w.text ? w : { ...word, text, devanagari: w.text };
+    if (source != null) return w;
+    const text = customRoman ?? (romanOverride?.source === word.text ? romanOverride.text :
+      readings?.get(word.text) ?? romanize(word.text));
+    if (text === word.text && !customRoman) return w;
+    return { ...word, text, nativeText: word.text, generatedRoman: text, ...(customRoman ? { customRoman } : {}) };
   }
-  if (devanagari == null) return w;
-  // Romanization is lossy. Always restore the original Unicode string.
-  word.text = devanagari;
-  return w.text === romanize(devanagari) ? word
-    : { ...word, romanOverride: { source: devanagari, text: w.text } };
+  if (source == null) return w;
+  const edited = w.text !== (generatedRoman ?? romanize(source));
+  word.text = source;
+  if (readings && (edited || customRoman)) return { ...word, customRoman: w.text };
+  if (edited || customRoman || (readings && nonLatin.test(romanize(source)))) {
+    return { ...word, romanOverride: { source, text: w.text } };
+  }
+  return word;
 }
 
-export function switchScript(caps: Caption[], script: Script): Caption[] {
-  return caps.map(c => ({ ...c, words: c.words.map(w => switchWord(w, script)) }));
+export function joinReadings(words: Word[], text: string): Word {
+  const nativeParts = words.flatMap(w => w.nativeParts ?? [switchWord(w, 'original', new Map())]);
+  const first = nativeParts[0];
+  const last = nativeParts[nativeParts.length - 1];
+  return { ...first, nativeParts, nativeText: nativeParts.map(w => w.text).join(' '), text, end: last.end,
+    highlight: nativeParts.some(w => w.highlight), animationId: nativeParts.find(w => w.animationId)?.animationId };
+}
+
+function switchWords(words: Word[], script: Script, readings?: Map<string, string>) {
+  const result: Word[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (script === 'original' && w.nativeParts?.length) {
+      const group = w.nativeParts;
+      const from = group[0].start, span = group[group.length - 1].end - from;
+      const retime = (time: number) => span > 0 ? w.start + (time - from) / span * (w.end - w.start) : w.start;
+      const join = { ids: group.map(item => item.id), text: w.text };
+      result.push(...group.map((item, j) => ({ ...item, start: retime(item.start), end: retime(item.end),
+        romanJoin: j === 0 ? join : undefined })));
+    } else if (script === 'latin' && w.romanJoin?.ids.length &&
+      w.romanJoin.ids.every((id, j) => words[i + j]?.id === id)) {
+      const n = w.romanJoin.ids.length;
+      result.push(joinReadings(words.slice(i, i + n), w.romanJoin.text));
+      i += n - 1;
+    } else result.push(switchWord(w, script, readings));
+  }
+  return result;
+}
+
+export function switchScript(caps: Caption[], script: Script, readings?: Map<string, string>): Caption[] {
+  return caps.map(c => ({ ...c, words: switchWords(c.words, script, readings) }));
+}
+
+type Convert = (words: string[], language: string) => Promise<string[]>;
+
+// A reading can contain spaces. Keep it on its source word so a pronunciation
+// never invents additional acoustic boundaries or shifts the next keyword.
+export async function convertScript(caps: Caption[], script: Script, language: string, convert?: Convert) {
+  const readings = new Map<string, string>();
+  if (script === 'latin') {
+    const unique = new Set<string>();
+    for (const c of caps) for (const w of c.words) {
+      if (!w.customRoman && w.romanOverride?.source !== w.text && nonLatin.test(romanize(w.text))) unique.add(w.text);
+    }
+    const words = [...unique];
+    if (words.length && !convert) throw new Error('Connect the local backend to romanize this script.');
+    if (language === 'Auto' && words.some(w => /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w))) language = 'Japanese';
+    for (let i = 0; i < words.length; i += 500) {
+      const batch = words.slice(i, i + 500);
+      const result = await convert!(batch.map(romanize), language);
+      if (result.length !== batch.length || result.some(text => !text.trim() || nonLatin.test(text))) {
+        throw new Error('Romanization is unavailable for part of this script. Native text was kept.');
+      }
+      batch.forEach((word, index) => readings.set(word, result[index]));
+    }
+  }
+  const converted = switchScript(caps, script, readings);
+  if (script === 'latin') {
+    let sentenceStart = true;
+    for (const c of converted) for (const w of c.words) {
+      if (sentenceStart && w.nativeText && !w.customRoman && !w.nativeParts && w.generatedRoman === w.text) {
+        w.text = w.text.replace(/^[a-z]/, letter => letter.toUpperCase());
+        w.generatedRoman = w.text;
+      }
+      sentenceStart = /[.!?。！？؟]$/u.test(w.text);
+    }
+  }
+  return converted;
 }

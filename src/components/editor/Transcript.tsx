@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { captionScript, switchScript } from '../../lib/script';
+import { backend } from '../../services/api';
+import { captionScript, convertScript, type Script } from '../../lib/script';
 import { useShallow } from 'zustand/react/shallow';
 import { shiftSpeech } from '../../lib/captions';
 import type { Caption } from '../../types';
@@ -45,7 +46,7 @@ const Row = memo(function Row({ c, index, active, activeWord, picking }: { c: Ca
       if (!w || text.trim() === w.text) return;
       const parts = text.trim().split(/\s+/).filter(Boolean);
       if (!parts.length && c.words.length === 1) return;
-      const fresh = parts.length > 1 ? timeWords(text, w.start, w.end).map(part => ({ ...part, highlight: w.highlight, animationId: w.animationId })) : parts.length ? [{ ...w, text: parts[0] }] : [];
+      const fresh = parts.length > 1 && (w.nativeText || w.customRoman || w.romanOverride) ? [{ ...w, text: parts.join(' ') }] : parts.length > 1 ? timeWords(text, w.start, w.end).map(part => ({ ...part, highlight: w.highlight, animationId: w.animationId })) : parts.length ? [{ ...w, text: parts[0] }] : [];
       replace({ ...c, edited: true, words: c.words.flatMap((x) => (x.id === word ? fresh : [x])) });
     } else if (text.trim()) replace(retext(c, text));
   };
@@ -141,6 +142,17 @@ export function Transcript() {
   const notify = useApp((s) => s.notify);
   const { grouping: g, captions } = project;
   const script = useMemo(() => captionScript(captions), [captions]);
+  const [converting, setConverting] = useState(false);
+  const changeScript = async (next: Script) => {
+    if (next === script || converting) return;
+    setConverting(true);
+    try {
+      const converted = await convertScript(captions, next, project.detectedLanguage ?? project.transcription.language, backend.romanize);
+      if (useEditor.getState().project?.captions !== captions) return notify('Captions changed. Switch scripts again.');
+      edit(() => ({ captions: converted }));
+    } catch (e) { notify((e as Error).message); }
+    finally { setConverting(false); }
+  };
   const nudge = (seconds: number) => {
     const shifted = shiftSpeech(captions, seconds, project.duration);
     if (!shifted) return notify('That shift would move a word or caption outside the media.');
@@ -159,7 +171,7 @@ export function Transcript() {
     if (!parsed.length) return notify(`No captions found in ${f.name}. Choose an SRT or VTT file.`);
     if (captions.length && !confirm(`Replace ${captions.length} captions with ${parsed.length} from ${f.name}? You can undo this.`)) return;
     edit(() => ({ captions: parsed }));
-    useEditor.getState().patch({ transcriptSource: 'imported', duration: project.media ? project.duration : Math.max(project.duration, parsed[parsed.length - 1].end + 1) });
+    useEditor.getState().patch({ detectedLanguage: undefined, transcriptSource: 'imported', duration: project.media ? project.duration : Math.max(project.duration, parsed[parsed.length - 1].end + 1) });
   };
 
   const addFirst = () => {
@@ -189,11 +201,9 @@ export function Transcript() {
       {script && (
         <div className="mx-3 mb-2">
           <Segmented label="Caption script" value={script}
-            options={[{ id: 'original', text: 'Devanagari' }, { id: 'latin', text: 'English letters' }]}
-            onChange={next => {
-              if (next !== script) edit(d => ({ captions: switchScript(d.captions, next) }));
-            }} />
-          <p className="mt-1 text-center text-[11px] text-mute">Changes the script for preview and export.</p>
+            options={[{ id: 'original', text: 'Native Script' }, { id: 'latin', text: 'Romanized Script' }]}
+            onChange={changeScript} />
+          <p className="mt-1 text-center text-[11px] text-mute">{converting ? 'Romanizing locally…' : 'Changes the script for preview and export.'}</p>
         </div>
       )}
 

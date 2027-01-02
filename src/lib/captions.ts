@@ -1,4 +1,5 @@
 import type { Caption, CaptionStyle, GroupingSettings, Word } from '../types';
+import { joinReadings } from './script';
 import { clamp, round, uid } from './util';
 
 export const captionText = (c: Caption) => c.words.map((w) => w.text).join(' ');
@@ -22,6 +23,25 @@ export function timeWords(text: string, start: number, end: number): Word[] {
 export function retext(c: Caption, text: string): Caption {
   const parts = text.split(/\s+/).filter(Boolean);
   if (parts.join(' ') === captionText(c)) return c;
+  // Multi-syllable readings and manual joins share their original audio anchors.
+  // Match the unchanged ends by whole timed words, including embedded spaces.
+  if (c.words.some(w => w.nativeText != null || w.devanagari != null)) {
+    let a = 0, b = c.words.length;
+    let middle = parts.join(' ');
+    while (a < b && middle.startsWith(c.words[a].text + ' ')) {
+      middle = middle.slice(c.words[a++].text.length + 1);
+    }
+    while (b > a && middle.endsWith(' ' + c.words[b - 1].text)) {
+      middle = middle.slice(0, -c.words[--b].text.length - 1);
+    }
+    const changed = c.words.slice(a, b);
+    if (middle && changed.length && changed.some(w => w.nativeText != null || w.devanagari != null)) {
+      const chunks = middle.split(' ');
+      const replacement = chunks.length === changed.length ? changed.map((w, i) => ({ ...w, text: chunks[i] }))
+        : changed.length === 1 ? [{ ...changed[0], text: middle }] : [joinReadings(changed, middle)];
+      return { ...c, edited: true, words: [...c.words.slice(0, a), ...replacement, ...c.words.slice(b)] };
+    }
+  }
   if (parts.length === c.words.length) {
     return { ...c, edited: true, words: c.words.map((w, i) => ({ ...w, text: parts[i] })) };
   }

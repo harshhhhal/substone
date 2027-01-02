@@ -28,6 +28,8 @@ export function Setup() {
   const [busy, setBusy] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const t = project.transcription;
+  const engine = t.engine ?? 'whisper';
+  const indic = engine === 'core' || engine === 'flex';
   const m = project.media;
   const set = (p: Partial<TranscriptionSettings>) => patch({ transcription: { ...t, ...p } });
 
@@ -89,20 +91,26 @@ export function Setup() {
           <div className="card-heading"><AudioLines /><h2>Transcription</h2></div>
           <p className="mb-4 text-mute">Choose the language or let Substone detect it. Automatic picks a speech model for your PC.</p>
           <fieldset disabled={!!progress || busy} className="space-y-3">
+            <Select label="Engine" value={engine} options={[['whisper', 'Faster-Whisper'], ['auto', 'Auto (experimental)'], ['core', 'Indic-Transcribe Core'], ['flex', 'Indic-Transcribe Flex']]} onChange={v => set({ engine: v })} />
+            {engine === 'auto' && <p className="text-mute">Indian languages use Core, or Flex for mixed and romanized output. English and other languages use Whisper.</p>}
+            {engine !== 'whisper' && <p className="text-mute">Indic models require Bodhan AI access. First use downloads the selected model and a separate runtime. See Settings → Models.</p>}
+            {(engine === 'flex' || engine === 'auto') && <Select label="Indic output" value={t.mode ?? 'native'} options={[['native', 'Native'], ['mixed', 'Mixed script'], ['romanized', 'Romanized only']]} onChange={mode => set({ mode })} />}
+            {engine !== 'whisper' && t.mode === 'romanized' && engine !== 'core' && <p className="text-cue">For reversible script switching, start with native or mixed text.</p>}
             <Select label="Language" value={t.language} options={LANGUAGES} onChange={(v) => set({ language: v })} />
-            <Select label="Model" value={t.model} options={models} onChange={(v) => set({ model: v })} />
+            {!indic && <Select label="Model" value={t.model} options={models} onChange={(v) => set({ model: v })} />}
             {!status && <div className="engine-note"><Spinner />Getting ready to listen</div>}
             {backendInfo?.processing_mode && <div className="engine-note" data-testid="run-on">
               <Cpu size={18} /><div><strong>{useGpu ? backendInfo.name : 'CPU processing'}</strong>
               <p>The first time you use a model, Substone downloads it to your PC.</p></div></div>}
  <div className="-mx-4"><Disclosure title="Advanced">
             <Select label="Device" value={t.device} options={[['cuda', 'NVIDIA GPU (CUDA)'], ['cpu', 'CPU']]} onChange={(v) => set({ device: v, computeType: v === 'cpu' ? 'int8' : 'int8_float16' })} />
+            {!indic && <>
             <Select label="Compute type" value={t.computeType} options={t.device === 'cpu' ? ['int8'] : ['float16', 'int8_float16', 'int8']} onChange={(v) => set({ computeType: v })} />
-            <Toggle label="Word timestamps" value={t.wordTimestamps} onChange={(v) => set({ wordTimestamps: v })} />
             <Toggle label="Skip silent parts" value={t.vadFilter} onChange={(v) => set({ vadFilter: v })} />
             <Toggle label="Identify speakers" value={t.diarization} onChange={(v) => set({ diarization: v })} />
             {backendInfo?.alignment?.available && <Toggle label="Refine word timing (WhisperX)" value={!!t.align} onChange={(v) => set({ align: v })} />}
             <label className="block text-mute">Custom vocabulary<textarea className="mt-1 w-full text-ink" rows={3} value={t.initialPrompt} onChange={(e) => set({ initialPrompt: e.target.value })} placeholder="Names and terms the model should spell correctly" /></label>
+            </>}
             </Disclosure></div>
           </fieldset>
           {status && !status.configured && <p className="my-3 text-cue">Demo mode uses sample captions instead of your audio.</p>}

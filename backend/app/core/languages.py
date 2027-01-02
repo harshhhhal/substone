@@ -13,6 +13,13 @@ NAMES = dict(pair.split(":") for pair in (
     "my:Myanmar bo:Tibetan tl:Tagalog mg:Malagasy as:Assamese tt:Tatar haw:Hawaiian ln:Lingala ha:Hausa ba:Bashkir "
     "jw:Javanese su:Sundanese yue:Cantonese"
 ).split())
+WHISPER = frozenset(NAMES)
+NAMES.update(dict(pair.split(":") for pair in (
+    "brx:Bodo doi:Dogri ks:Kashmiri kok:Konkani mai:Maithili mni:Manipuri or:Odia sat:Santali "
+    "bho:Bhojpuri hne:Chhattisgarhi bgc:Haryanvi bhb:Bhili"
+).split()))
+CORE = frozenset("en as bn brx doi gu hi kn ks kok mai ml mni mr ne or pa sa sat sd ta te ur bho bhb".split())
+FLEX = CORE | {"hne", "bgc"}
 NAMES = {code: name.replace("_", " ") for code, name in NAMES.items()}
 _BY_NAME = {name.lower(): code for code, name in NAMES.items()}
 

@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+from ..services.romanization import romanize
 
 from ..core.languages import resolve_language
 from ..errors import AppError, MediaError
@@ -46,3 +48,19 @@ def job_status(job_id: str, s: Services = Depends(services)):
 @router.post("/jobs/{job_id}/cancel")
 def cancel_job(job_id: str, s: Services = Depends(services)):
     return s.jobs.cancel(job_id)
+
+
+class ScriptRequest(BaseModel):
+    language: str = Field(max_length=40)
+    words: list[str] = Field(max_length=1000)
+
+
+@router.post("/romanize")
+def romanize_words(body: ScriptRequest):
+    if any(len(word) > 4096 for word in body.words):
+        raise AppError("Split long caption words before romanizing.")
+    try:
+        resolve_language(body.language)
+    except ValueError as exc:
+        raise AppError("Unknown romanization language. Select the language in Setup.") from exc
+    return [romanize(word, body.language) for word in body.words]

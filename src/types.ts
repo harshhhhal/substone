@@ -3,7 +3,13 @@ export interface Word {
   id: string;
   text: string;
   /** Exact original while showing Latin letters, plus any custom spelling. */
-  devanagari?: string;
+  devanagari?: string; // Legacy native text
+  nativeText?: string;
+  generatedRoman?: string;
+  /** Original anchors for a joined spelling, or the IDs to join on the next switch. */
+  nativeParts?: Word[];
+  romanJoin?: { ids: string[]; text: string };
+  customRoman?: string;
   romanOverride?: { source: string; text: string };
   start: number;
   end: number;
@@ -164,6 +170,8 @@ export interface MediaInfo {
 
 export interface TranscriptionSettings {
   /** 'auto' lets the backend pick a model that suits this computer. */
+  engine?: 'auto' | 'whisper' | 'core' | 'flex';
+  mode?: 'native' | 'mixed' | 'romanized';
   model: 'auto' | 'tiny' | 'base' | 'small' | 'medium' | 'large';
   language: string;
   device: 'cuda' | 'cpu';
@@ -219,6 +227,7 @@ export interface Project {
   transcription: TranscriptionSettings;
   transcriptSource: 'none' | 'sample' | 'imported' | 'manual' | 'backend';
   grouping: GroupingSettings;
+  detectedLanguage?: string;
   captions: Caption[];
   styles: CaptionStyle[];
   motionPresets?: AnimationPreset[];

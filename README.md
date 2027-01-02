@@ -2,7 +2,7 @@
 
 Substone turns speech into timed subtitles and animated captions on your computer. Drop in a video or audio file, review the transcript, and choose how the words appear on screen. You can export a finished video, a transparent caption layer, or a separate subtitle file.
 
-Substone opens in your browser and processes your media locally with [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper). You don’t need an account or an API key. Once setup is complete and your chosen speech model has downloaded, you can work offline.
+Substone opens in your browser and processes your media locally. [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper) needs no account or API key. Optional Indic-Transcribe models require a Hugging Face account for the initial download. Once setup is complete and your chosen speech model has downloaded, you can work offline.
 
 **[Install on Windows 11](#install-substone)** · [First project](#how-to-use-substone) · [Troubleshooting](#troubleshooting)
 
@@ -77,7 +77,7 @@ cd substone
 
 The first launch can take a few minutes. The launcher uses Windows Package Manager to install missing tools, including Python 3.11, Node.js, FFmpeg, the Visual C++ runtime, and Chrome if needed. It accepts package and source agreements automatically. Some installations may require administrator approval.
 
-The launcher prepares the Python environment and installs the web app dependencies. Speech models download separately when you first use them. No configuration file is required for the default setup.
+The launcher prepares Python, the web app dependencies and multilingual Tiny for language detection. Other models download when requested. No configuration file is required for the default setup.
 
 </details>
 
@@ -149,7 +149,25 @@ Start with **Automatic** to let Substone recommend a model based on your hardwar
 
 Open **Settings → System** to see the recommended model, available GPU memory, and which device handled the last transcription. Under **New projects**, you can set the default language, model, and device for future recordings.
 
+### Language, engine and script
+
+**Language → Auto** runs multilingual Tiny on CPU with INT8. It samples up to five speech windows and averages the language probabilities. If the result is ambiguous, select the language manually. Mixed speech can trigger a warning. Tiny cannot identify all the dialects in the Indic catalogue.
+
+**Engine** defaults to Faster-Whisper, including in older projects. **Auto** is opt-in until comparative tests on English, Hindi, Marathi, Tamil and Hinglish are complete. English and international languages use Whisper. Supported Indian languages use Core for native output and Flex for mixed or Romanized output. Auto chooses Flex for Hinglish, Chhattisgarhi and Haryanvi. The Whisper **Model** menu chooses a size.
+
+**Built with Indic-Transcribe Core and Indic-Transcribe Flex from Bodhan AI / AI4Bharat.** Review the [model license](https://github.com/Bodhan-AI/bodhan-model-info/blob/main/licenses/indic-open-model-license/v1/Indic_Open_Model_License.md). Open `backend/indic_access.bat`, approve the Hugging Face device login in your browser, and request access on the [Core](https://huggingface.co/bodhan-ai/indic-transcribe-core) or [Flex](https://huggingface.co/bodhan-ai/indic-transcribe-flex) page. The Hugging Face client stores the login locally.
+
+**Settings → Models** lets you install or remove managed model files. Each Indic download is about 4.9 GB plus a shared PyTorch environment in `.indic-env` under the model directory. The first Indic download or transcription prepares it. Run `backend/setup_indic.bat` to repair it. Standard Windows PyTorch wheels may be CPU-only. For GPU use, install matching CUDA builds of torch and torchaudio in that environment. If GPU inference fails, Substone retries on CPU.
+
+Both Indic models use the official attention timestamp helper. Substone refuses uniformly spread fallback times. Whisper always requests word boundaries, including when an old project disabled them. Review low-confidence timings before publishing.
+
+**Captions → Native Script / Romanized Script** changes the displayed and exported text without repeating speech recognition. Start with native or mixed text to keep both versions. Flex’s Romanized-only output has no native original. Latin-only text hides the switch. Several syllables can share one spoken interval. Double-click a word to correct a reading. Short vowels in Arabic and Urdu, names, and ambiguous readings may need correction. For imported Japanese containing only kanji, select Japanese in Setup. Unsupported readings leave the caption unchanged.
+
+The local converter uses Devanagari rules, pypinyin (MIT), pykakasi (GPL-3.0-or-later), PyThaiNLP (Apache-2.0), and uroman. This project uses the universal romanizer software 'uroman' written by Ulf Hermjakob, USC Information Sciences Institute (2015-2020). See [uroman license and citation](https://pypi.org/project/uroman/) and the individual dependency licenses before redistributing software.
+
 ### Prepare for offline editing
+
+`start.bat --setup-only` prepares Tiny. `start.bat --check` verifies Tiny locally and warns if unavailable. Set `SS_MODELS_DIR` to change the model cache and `SS_ALLOW_MODEL_DOWNLOAD=false` to disable automatic model downloads. Offline startup remains available. Select a language manually if Tiny is missing.
 
 While connected to the internet, transcribe a short clip with the model you plan to use. You can also download models ahead of time from PowerShell in the Substone folder after setup.
 

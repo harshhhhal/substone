@@ -7,6 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class Word(BaseModel):
     id: str
     text: str
+    nativeText: str | None = None
+    nativeParts: list[dict[str, Any]] | None = None
+    romanJoin: dict[str, Any] | None = None
+    generatedRoman: str | None = None
+    customRoman: str | None = None
     devanagari: str | None = None
     romanOverride: dict[str, str] | None = None
     start: float
@@ -29,6 +34,8 @@ class Caption(BaseModel):
 
 
 class TranscriptionSettings(BaseModel):
+    engine: Literal["auto", "whisper", "core", "flex"] = "whisper"
+    mode: Literal["native", "mixed", "romanized"] = "native"
     model: Literal["auto", "tiny", "base", "small", "medium", "large"] = "auto"
     language: str = Field("Auto", max_length=40)
     device: Literal["auto", "cuda", "cpu"] = "auto"

@@ -30,14 +30,14 @@ export async function transcribe(project: Project, file: Blob | null) {
     }
     if (open) {
       editor.edit(() => ({ captions: result.captions }));
-      editor.patch({ transcriptSource: result.source });
+      editor.patch({ detectedLanguage: result.language, transcriptSource: result.source });
       await editor.save();
       const saved = useEditor.getState();
       if (saved.project?.id === id && saved.saveState === 'error') {
         throw new Error('Transcription finished but saving failed. Please save again in the editor.');
       }
     } else {
-      await db.put('projects', id, { ...current, captions: result.captions, transcriptSource: result.source, updatedAt: Date.now() });
+      await db.put('projects', id, { ...current, captions: result.captions, detectedLanguage: result.language, transcriptSource: result.source, updatedAt: Date.now() });
       await useApp.getState().refresh();
     }
     task.done();
