@@ -50,6 +50,36 @@ export interface KeywordStyle {
   plate?: string;
 }
 
+/** One voice inside a lockup. Sizes are multiples of the style's fontSize. */
+export interface LockupTier {
+  font: string;
+  weight: number;
+  italic?: boolean;
+  size: number;
+  /** Letter spacing in em, so it scales with the tier. */
+  tracking: number;
+  /** Line height of this tier. */
+  leading?: number;
+  /** Top margin in em of this tier. Negative values overlap the tier above. */
+  overlap?: number;
+  align: 'start' | 'center' | 'end';
+  color?: string;
+  textCase?: 'none' | 'uppercase' | 'lowercase';
+  /** CSS gradient painted into the glyphs. */
+  fill?: string;
+  /** CSS colour for a soft halo. */
+  glow?: string;
+}
+export interface Lockup {
+  lead: LockupTier;
+  hero: LockupTier;
+  tail: LockupTier;
+  /** Share of the caption box the hero line should fill, 0..1. */
+  fit: number;
+  /** Upper limit on how far a short hero word may grow. */
+  maxGrow?: number;
+}
+
 export type CaptionArtwork =
   | 'speech' | 'point'
   | 'finder' | 'torn' | 'ribbon' | 'twinkle'
@@ -100,7 +130,9 @@ export interface CaptionStyle {
   anchor: Anchor;
   width: number; // % of frame width
   /** 'subtitle' balances wrapped lines. 'stack' gives keywords their own line. */
-  layout?: 'lines' | 'subtitle' | 'stack' | 'solo' | 'pairs' | 'steps' | 'spread' | 'phrase' | 'bracket';
+  layout?: 'lines' | 'subtitle' | 'stack' | 'solo' | 'pairs' | 'steps' | 'spread' | 'phrase' | 'bracket' | 'lockup';
+  /** Three-tier type lockup, used when layout is 'lockup'. */
+  lockup?: Lockup;
   /** Alternating word rotation in degrees. */
   tilt?: number;
   /** Pick a word or ending phrase when no words are marked by hand. */

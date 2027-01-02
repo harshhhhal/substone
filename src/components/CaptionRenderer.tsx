@@ -1,9 +1,9 @@
 import './caption-art.css';
 import { memo, useLayoutEffect, useMemo, useRef, useState, useEffect, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { fitMotion } from '../lib/animation';
-import type { AnimationPreset, Caption, CaptionStyle } from '../types';
+import type { AnimationPreset, Caption, CaptionStyle, LockupTier } from '../types';
 import { applyExit, DRAWN, ease, emphasize, entranceFrame, isJoinedScript, rest, sweep, UNIT_EXITS, type Accent, type Frame } from '../lib/animation';
-import { captionRows } from '../lib/captions';
+import { captionRows, lockupParts } from '../lib/captions';
 import { keywordIds } from '../lib/keywords';
 import { captionFont } from '../lib/styles';
 import { templateMotion } from '../lib/templates';
@@ -126,14 +126,14 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     s.glow && `0 0 ${s.glowBlur * 2 * k}px ${s.glowColor}`,
   ].filter(Boolean).join(',');
 
-  const word = (i: number) => {
+  const word = (i: number, tier?: LockupTier) => {
     const w = caption.words[i];
     const a = motionFor(i);
     const isKey = keys.has(w.id);
     const startAt = a.timing === 'spoken' ? w.start : caption.start + (a.level === 'character' ? offsets[i] : i) * a.stagger;
     const joined = isJoinedScript(w.text);
     const split = !joined && (a.level === 'character' || a.emphasis === 'Wave' || a.exit === 'Letter Fall');
-    const face = isKey && kw.font ? kw.font : s.fontFamily;
+    const face = tier ? tier.font : isKey && kw.font ? kw.font : s.fontFamily;
     const unit = { i, n, keyword: isKey };
     const override = !!find(w.animationId);
     const wordSweep = (override || !lineSweep) && a.entrance === 'Sweep Bar' ? sweep(a, time, startAt) : null;
@@ -147,12 +147,13 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     let color = s.highlightActive ? (on ? s.activeColor : s.inactiveColor) : s.color;
     const contrast = artwork === 'ransom' && !isKey && i % 2 === 1;
     if (contrast) color = '#ffffff';
-    if (isKey) color = kw.color ?? (w.highlight ? s.activeColor : color);
+    if (tier) color = tier.color ?? color;
+    else if (isKey) color = kw.color ?? (w.highlight ? s.activeColor : color);
     if (a.emphasis === 'Glide Pill' && on && isTarget) color = s.activeColor;
     if (accent.color && accent.fill === undefined && !accent.outline) color = accent.color;
     const depth = frame.extrude ? extrusion(frame.extrude, k, s.strokeWidth ? s.strokeColor : '#00000088') : '';
 
-    const textCase = (isKey && kw.textCase) || s.textCase;
+    const textCase = tier ? tier.textCase ?? s.textCase : (isKey && kw.textCase) || s.textCase;
     const letterNodes = (): ReactNode => glyphs[i].map((ch, j, list) => {
       const idx = offsets[i] + j;
       const at = a.timing === 'spoken' ? w.start + j * a.stagger : caption.start + idx * a.stagger;
@@ -189,24 +190,25 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     return (
       <span key={w.id} data-word={w.id} data-contrast={contrast || undefined} data-key={isKey || undefined} ref={(el) => { if (el) wordRefs.current.set(w.id, el); else wordRefs.current.delete(w.id); }}
         style={{ display: 'inline-block', position: 'relative', whiteSpace: 'pre', flexShrink: 0, clipPath: frame.mask, textTransform: textCase,
-          fontFamily: joined || face !== s.fontFamily ? captionFont(face, w.text) : undefined, fontWeight: isKey ? kw.weight : undefined,
-          letterSpacing: joined ? 'normal' : isKey && kw.letterSpacing !== undefined ? kw.letterSpacing * k : undefined,
+          fontFamily: joined || (!tier && face !== s.fontFamily) ? captionFont(face, w.text) : undefined, fontWeight: isKey && !tier ? kw.weight : undefined,
+          letterSpacing: joined ? 'normal' : !tier && isKey && kw.letterSpacing !== undefined ? kw.letterSpacing * k : undefined,
           lineHeight: joined ? Math.max(1.38, s.lineHeight) : undefined,
           gridRow: numbered && i === 0 ? `1 / span ${lines.length}` : undefined,
-          WebkitTextStroke: isKey && kw.strokeWidth !== undefined ? `${kw.strokeWidth * 2 * k}px ${kw.strokeColor ?? s.strokeColor}` : undefined,
-          fontStyle: (isKey ? kw.italic ?? s.italic : s.italic) ? 'italic' : undefined, fontSize: isKey && kw.scale ? `${kw.scale}em` : undefined,
+          WebkitTextStroke: !tier && isKey && kw.strokeWidth !== undefined ? `${kw.strokeWidth * 2 * k}px ${kw.strokeColor ?? s.strokeColor}` : undefined,
+          fontStyle: !tier && (isKey ? kw.italic ?? s.italic : s.italic) ? 'italic' : undefined, fontSize: !tier && isKey && kw.scale ? `${kw.scale}em` : undefined,
           margin: a.emphasis === 'Keyword Swell' && isKey ? `0 ${0.12 * a.intensity}em`
-            : isKey && kw.plate ? '0 .11em' : undefined,
+            : !tier && isKey && kw.plate ? '0 .11em' : undefined,
           rotate: s.tilt ? `${(i % 2 ? 1 : -1) * s.tilt}deg` : undefined }}>
         {wordSweep?.bar && <span aria-hidden style={{ position: 'absolute', top: '4%', bottom: '4%', left: wordSweep.bar.left + '%', width: wordSweep.bar.width + '%', background: a.accent }} />}
         <span data-motion style={{ display: 'inline-block', position: 'relative', color, textShadow: depth ? [depth, shadows].filter(Boolean).join(',') : undefined, ...css(frame, k), clipPath: wordSweep?.textClip ?? frame.clip }}>
           {accent.box && <span style={{ position: 'absolute', inset: '0 -0.14em', background: accent.box, borderRadius: 8 * k, zIndex: -1 }} />}
-          {isKey && kw.plate && <span style={{ position: 'absolute', inset: '0 -0.14em', background: kw.plate, borderRadius: 6 * k, zIndex: -1 }} />}
+          {!tier && isKey && kw.plate && <span style={{ position: 'absolute', inset: '0 -0.14em', background: kw.plate, borderRadius: 6 * k, zIndex: -1 }} />}
           {a.emphasis === 'Viewfinder' && isTarget && on && <span aria-hidden className="focus-corners"
             style={{ color: a.accent, transform: `scale(${1 + .18 * (1 - ease('back', clamp((time - w.start) / .14, 0, 1)))})` }} />}
           {frame.layers?.map(layer)}
           <span style={frame.ghost ? { visibility: 'hidden' } : accent.outline ? { color: 'transparent', textShadow: 'none', WebkitTextStroke: `${Math.max(1, 2.5 * k)}px ${s.color}` }
-            : isKey && kw.plate ? { textShadow: 'none' } : undefined}>{content}</span>
+            : tier?.fill && !split ? { backgroundImage: tier.fill, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', textShadow: 'none', padding: '0 .04em' }
+            : !tier && isKey && kw.plate ? { textShadow: 'none' } : undefined}>{content}</span>
           {accent.fill !== undefined && accent.fill > 0 && (
             <span aria-hidden style={{ position: 'absolute', inset: 0, color: accent.color, clipPath: `inset(-20% ${(1 - accent.fill) * 100}% -20% -5%)`, textShadow: 'none' }}>{w.text}</span>
           )}
@@ -262,6 +264,38 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     return <>{svg(behind, -1)}{svg(over, 2)}</>;
   };
 
+  /** Lead-in, hero and trailer set as one block, sized and overlapped per tier. */
+  const lockup = () => {
+    const spec = s.lockup!;
+    const parts = lockupParts(caption, keys);
+    // Overlap and tight leading would collide Devanagari and other joined-script marks.
+    const joined = caption.words.some(w => isJoinedScript(w.text));
+    // A trailer tucked under the hero must not run into g, j, p, q or y.
+    const descends = spec.hero.textCase !== 'uppercase' && parts.hero.some(i => /[gjpqy]/.test(caption.words[i].text));
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {(['lead', 'hero', 'tail'] as const).map(role => {
+          const t = spec[role];
+          if (!parts[role].length) return null;
+          const first = role === 'lead' || (role === 'hero' && !parts.lead.length);
+          return (
+            <div key={role} data-tier={role} style={{ display: 'flex', justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[t.align],
+              fontFamily: captionFont(t.font), fontWeight: t.weight, fontStyle: t.italic ? 'italic' : 'normal',
+              fontSize: `calc(${t.size}em * var(${role === 'hero' ? '--hero' : '--side'}, 1))`,
+              letterSpacing: joined ? 'normal' : `${t.tracking}em`, lineHeight: joined ? 1.38 : t.leading ?? .92,
+              marginTop: first ? 0 : `${joined ? 0 : role === 'tail' && (descends || parts.tail.length > 3) ? Math.max(.46, t.overlap ?? 0) : t.overlap ?? 0}em`, position: 'relative', zIndex: role === 'hero' ? 1 : 2,
+              filter: [t.fill && `drop-shadow(0 ${4 * k}px ${10 * k}px ${s.shadowColor})`, t.glow && `drop-shadow(0 0 ${22 * k}px ${t.glow})`].filter(Boolean).join(' ') || undefined }}>
+              <span data-row dir="auto" style={{ display: 'inline-flex', alignItems: 'baseline', justifyContent: 'center', columnGap: '0.22em',
+                flexWrap: role === 'hero' ? 'nowrap' : 'wrap', maxWidth: role === 'hero' ? undefined : '14em' }}>
+                {parts[role].map(i => word(i, t))}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   const translateY = s.anchor === 'top' ? '0' : s.anchor === 'middle' ? '-50%' : '-100%';
   const flexY = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[s.anchor];
   const justify = { left: 'flex-start', center: 'center', right: 'flex-end' }[s.align];
@@ -276,11 +310,24 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const frame = box.parentElement!;
     const content = box.firstElementChild as HTMLElement;
     const fit = () => {
+      // Size the hero word to its share of the box before fitting the whole block.
+      const hero = content.querySelector<HTMLElement>('[data-tier="hero"] > [data-row]');
+      if (hero && s.lockup) {
+        content.style.setProperty('--hero', '1');
+        content.style.setProperty('--side', '1');
+        const grow = box.clientWidth * s.lockup.fit / Math.max(1, hero.offsetWidth);
+        const factor = clamp(grow, .35, s.lockup.maxGrow ?? 2);
+        content.style.setProperty('--hero', String(factor));
+        // Small tiers follow the hero at half strength, so the contrast survives short and long words.
+        content.style.setProperty('--side', String(clamp(Math.sqrt(factor), .8, 1.4)));
+      }
       const height = frame.clientHeight;
       const margin = height * s.safeMargin / 100;
       const anchor = s.anchor === 'top' ? 0 : s.anchor === 'bottom' ? 1 : .5;
+      // Leave the upper half clear for faces on portrait footage, even with tall vowel marks.
+      const available = hero && height > frame.clientWidth ? height * .26 : height - margin * 2;
       const factor = Math.min(1, box.clientWidth / Math.max(1, content.offsetWidth),
-        (height - margin * 2) / Math.max(1, content.offsetHeight));
+        Math.min(available, height - margin * 2) / Math.max(1, content.offsetHeight));
       const occupied = factor * content.offsetHeight;
       const desired = height * top / 100;
       const bounded = clamp(desired, margin + anchor * occupied, height - margin - (1 - anchor) * occupied);
@@ -293,7 +340,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     observer.observe(box);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [s.anchor, s.safeMargin, top, k, fontTick, caption.words, s.fontSize, s.layout]);
+  }, [s.anchor, s.safeMargin, top, k, fontTick, caption.words, s.fontSize, s.layout, s.lockup, keys.size, [...keys].join()]);
 
   return (
     <div ref={positionRef} style={{ position: 'absolute', left: `${left}%`, width: `${width}%`, top: `${top}%`, height: s.height ? `${s.height}%` : undefined,
@@ -332,7 +379,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
         <div ref={textRef} data-numbered={numbered || undefined} style={{ position: 'relative', isolation: 'isolate', opacity: s.opacity, filter: s.blur ? `blur(${s.blur * k}px)` : undefined }}>
           {drawn && marks()}
           {numbered && word(0)}
-          {lines.map((ids, li) => {
+          {s.layout === 'lockup' && s.lockup ? lockup() : lines.map((ids, li) => {
             const sw = lineSweep ? sweep(anim, time, caption.start + li * anim.stagger) : null;
             // Urdu, Arabic and Hebrew read right to left, so the words of a line are laid out that way.
             const rtl = ids.some((i) => /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(caption.words[i].text));
@@ -345,7 +392,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
                   <div dir={rtl ? 'rtl' : undefined} style={balanced
                     ? { textWrap: 'balance', clipPath: sw?.textClip }
                     : { display: 'flex', justifyContent: spread ? 'space-evenly' : rowJustify, alignItems: 'baseline', flexWrap: s.wrap ? 'wrap' : 'nowrap', columnGap: '0.26em', clipPath: sw?.textClip }}>
-                    {balanced ? ids.flatMap((id, i) => i ? [' ', word(id)] : [word(id)]) : ids.map(word)}
+                    {balanced ? ids.flatMap((id, i) => i ? [' ', word(id)] : [word(id)]) : ids.map(id => word(id))}
                   </div>
                   {sw?.bar && <span style={{ position: 'absolute', top: '4%', bottom: '4%', left: `${sw.bar.left}%`, width: `${sw.bar.width}%`, background: anim.accent }} />}
                 </div>

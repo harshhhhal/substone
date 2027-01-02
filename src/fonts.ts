@@ -74,3 +74,8 @@ import '@fontsource/baloo-2/800.css';
 import '@fontsource/montserrat/latin-700.css';
 import '@fontsource/inter/latin-700-italic.css';
 import '@fontsource/poppins/latin-700.css';
+import '@fontsource/inter-tight/latin-700.css';
+import '@fontsource/inter-tight/latin-800.css';
+import '@fontsource/inter-tight/latin-700-italic.css';
+import '@fontsource/jost/latin-500.css';
+import '@fontsource/pinyon-script/latin-400.css';

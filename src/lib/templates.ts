@@ -1,5 +1,5 @@
 /** Ready-made caption looks: typography, colour, keyword treatment, position and motion together. */
-import type { AnimationPreset, CaptionStyle } from '../types';
+import type { AnimationPreset, CaptionStyle, Lockup } from '../types';
 import { BUILT_IN_STYLES } from './styles';
 import { BUILT_IN_ANIMATIONS } from './animation';
 
@@ -674,5 +674,91 @@ export const TEMPLATES: Template[] = [
     letterSpacing: 0.7, lineHeight: 1.28,
   }),
 ];
+
+// ---------------------------------------------------------------------------
+// Tiered lockups: a small lead-in, one huge hero word, a small trailer.
+// Sizes, overlaps and colours are measured from the reference recordings.
+// ---------------------------------------------------------------------------
+type Tier = Lockup['hero'];
+const tier = (font: string, weight: number, size: number, o: Partial<Tier> = {}): Tier =>
+  ({ font, weight, size, tracking: 0, align: 'center', ...o });
+const lockStyle = (lockup: Lockup, o: Partial<CaptionStyle> = {}): Partial<CaptionStyle> => ({
+  layout: 'lockup', lockup, fontFamily: lockup.hero.font, fontWeight: lockup.hero.weight, fontSize: 96,
+  lineHeight: 1, letterSpacing: 0, width: 82, padding: 8, y: 66, anchor: 'middle', autoKeyword: true,
+  strokeWidth: 0, shadowColor: '#00000080', shadowBlur: 22, shadowY: 5, ...o,
+});
+const lock = (name: string, category: TemplateCategory, animationId: string, sample: string, tags: string,
+  lockup: Lockup, o: Partial<CaptionStyle> = {}): Template =>
+  ({ ...t(name, category, animationId, sample, lockStyle(lockup, o)), tags: 'lockup tiered ' + tags });
+
+const grotesk = (size: number, o: Partial<Tier> = {}) => tier('Inter Tight', 800, size, { tracking: -.037, ...o });
+const aside = (size: number, o: Partial<Tier> = {}) => tier('Inter Tight', 700, size, { italic: true, tracking: -.035, ...o });
+
+const LOCKUPS: Template[] = [
+  lock('Staircase', 'Creator', 'word_cut', 'who believed in me', 'creator bold italic', {
+    lead: aside(.52, { align: 'start' }), hero: grotesk(1.6, { leading: .86, overlap: -.06 }),
+    tail: aside(.52, { align: 'end', overlap: -.25 }), fit: .84,
+  }),
+  lock('Butter Hero', 'Creator', 'word_cut', 'every single person', 'yellow tight minimal', {
+    lead: tier('Jost', 500, .5, { align: 'start', tracking: -.04 }),
+    hero: tier('Jost', 500, 1.7, { tracking: -.07, leading: .84, overlap: -.04 }),
+    tail: tier('Jost', 500, .5, { align: 'end', tracking: -.04, overlap: -.1 }), fit: .8,
+  }, { color: '#fdfb98', inactiveColor: '#fdfb98', shadowBlur: 10, shadowY: 2 }),
+  lock('Tight Stack', 'Creator', 'lockup_pop', 'and I lied to my', 'talking head heavy', {
+    lead: grotesk(.6), hero: grotesk(1.6, { leading: .82, overlap: -.05 }),
+    tail: grotesk(.6, { align: 'end', overlap: -.08 }), fit: .74,
+  }),
+  lock('Red Motion', 'Cinematic', 'lockup_pop', 'this is MOTION in action', 'serif condensed red', {
+    lead: tier('Instrument Serif', 400, .62, { italic: true, align: 'start' }),
+    hero: tier('Anton', 400, 1.9, { textCase: 'uppercase', color: '#e5173f', leading: .98, overlap: -.04, tracking: .005 }),
+    tail: tier('Instrument Serif', 400, .62, { italic: true, align: 'end', overlap: -.1 }), fit: .82,
+  }),
+  lock('Spark', 'Editorial', 'lockup_pop', 'find the SPARK in you', 'italic serif yellow', {
+    lead: tier('Instrument Serif', 400, .68, { italic: true, align: 'start' }),
+    hero: tier('Montserrat', 800, 1.3, { textCase: 'uppercase', color: '#ffe14a', tracking: -.02, overlap: -.02 }),
+    tail: tier('Instrument Serif', 400, .68, { italic: true, align: 'end', overlap: -.06 }), fit: .7,
+  }),
+  lock('Magenta Loud', 'Creator', 'lockup_pop', 'people who genuinely think', 'magenta giant', {
+    lead: grotesk(.56), hero: grotesk(1.9, { color: '#e0107a', tracking: -.044, leading: .9, overlap: -.015 }),
+    tail: grotesk(.56, { overlap: -.18 }), fit: .86,
+  }),
+  lock('Marquee Script', 'Handmade', 'lockup_pop', 'hello and WELCOME my friends', 'script over condensed yellow', {
+    lead: tier('Anton', 400, .55, { textCase: 'uppercase', color: '#ffd52e' }),
+    hero: tier('Anton', 400, 1.7, { textCase: 'uppercase', color: '#ffd52e', leading: 1, overlap: .02, glow: '#ffb80066' }),
+    tail: tier('Pinyon Script', 400, .95, { overlap: -.02, leading: 1.1 }), fit: .78,
+  }),
+  lock('Lime Light', 'Playful', 'lockup_settle', 'bring more SUNLIGHT to life', 'lime glow stacked', {
+    lead: tier('Montserrat', 800, .55, { tracking: -.02 }),
+    hero: tier('Montserrat', 800, 1.5, { textCase: 'uppercase', color: '#d9ff52', tracking: -.035, overlap: .02, glow: '#c8ff2e99' }),
+    tail: tier('Montserrat', 800, .55, { tracking: -.02, overlap: .06 }), fit: .68,
+  }),
+  lock('Gold Rush', 'Cinematic', 'lockup_pop', 'make it COUNT today', 'gold gradient serif', {
+    lead: tier('Cormorant Garamond', 700, .6, { textCase: 'uppercase', tracking: .06 }),
+    hero: tier('Bodoni Moda', 700, 1.5, { textCase: 'uppercase', fill: 'linear-gradient(180deg,#fff3c4 8%,#f4c55a 48%,#a8701c 78%,#ffe39a)', overlap: -.02, leading: 1.05 }),
+    tail: tier('Cormorant Garamond', 700, .6, { textCase: 'uppercase', tracking: .06, overlap: -.08 }), fit: .72,
+  }),
+];
+TEMPLATES.push(...LOCKUPS);
+
+// Same ids and motion as before; only the typography changes.
+const UPGRADES: Record<string, Partial<CaptionStyle>> = {
+  tpl_in_my_words: lockStyle({
+    lead: aside(.52, { align: 'start' }), hero: grotesk(1.65, { leading: .9, overlap: -.01 }),
+    tail: aside(.52, { align: 'end', overlap: -.24 }), fit: .8,
+  }),
+  tpl_main_take: lockStyle({
+    lead: tier('Inter Tight', 700, .52, { tracking: -.03, align: 'start' }), hero: grotesk(1.6, { leading: .86, overlap: -.02 }),
+    tail: tier('Inter Tight', 700, .52, { tracking: -.03, align: 'end' }), fit: .82,
+  }),
+  tpl_cherry_drop: lockStyle({
+    lead: tier('Instrument Serif', 400, .7, { italic: true, align: 'start' }),
+    hero: tier('Anton', 400, 1.9, { textCase: 'uppercase', color: '#ff4d68', leading: .98, overlap: -.04 }),
+    tail: tier('Instrument Serif', 400, .7, { italic: true, align: 'end', overlap: -.1 }), fit: .68,
+  }),
+};
+for (const item of TEMPLATES) {
+  const up = UPGRADES[item.id];
+  if (up) item.style = { ...item.style, ...up, keyword: {} };
+}
 
 const editorial = new Map(TEMPLATES.filter(t => t.category === 'Editorial').map(t => [t.id, t.animationId]));

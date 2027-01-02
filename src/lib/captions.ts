@@ -226,9 +226,23 @@ export function breakLines(words: string[], maxChars: number, maxLines: number):
 
 export const activeCaptions = (caps: Caption[], t: number) => caps.filter((c) => t >= c.start && t < c.end);
 
+/** Split a cue around its first run of keywords: lead-in, hero, trailer. */
+export function lockupParts(c: Caption, keys: Set<string>) {
+  const all = c.words.map((_, i) => i);
+  let from = all.findIndex(i => keys.has(c.words[i].id));
+  if (from < 0) from = Math.max(0, all.length - 1);
+  let to = from + 1;
+  while (to < all.length && keys.has(c.words[to].id)) to++;
+  return { lead: all.slice(0, from), hero: all.slice(from, to), tail: all.slice(to) };
+}
+
 /** Group words into rows. Stacked layouts give each keyword a row of its own. */
 export function captionRows(c: Caption, s: CaptionStyle, keys: Set<string>, maxChars: number, time: number): number[][] {
   const all = c.words.map((_, i) => i);
+  if (s.layout === 'lockup') {
+    const { lead, hero, tail } = lockupParts(c, keys);
+    return [lead, hero, tail].filter(row => row.length);
+  }
   if ((s.layout === 'phrase' || s.layout === 'bracket') && s.wrap && keys.size) {
     // Keep adjacent highlights together, even when the user picks a whole phrase.
     const runs: number[][] = [];

@@ -323,6 +323,10 @@ export const BUILT_IN_ANIMATIONS: AnimationPreset[] = [
   p('Rise and Pop', { entrance: 'Rise and Pop', y: 44, duration: .24, scale: .12, easing: 'easeOut' }),
   p('Spoken Fade', { duration: .14, opacity: .4 }),
   p('Spoken Rise', { entrance: 'Slide Up', y: 18, duration: .19, opacity: .35 }),
+  // Lockup motion, timed from the reference recordings.
+  p('Word Cut', { entrance: 'Typewriter', duration: .01 }),
+  p('Lockup Pop', { entrance: 'Rise and Pop', y: 20, scale: .35, duration: .2, easing: 'easeOut' }),
+  p('Lockup Settle', { entrance: 'Slide Up', y: 16, duration: .17, opacity: .2 }),
   p('Mint Tracker', { category: 'Highlights', entrance: 'None', emphasis: 'Highlight Box', accent: '#82f2cd' }),
   p('Impact Slam', { entrance: 'Slam', duration: 0.34, exit: 'Collapse', exitDuration: 0.16 }),
   p('Card Toss', { entrance: 'Toss', duration: 0.45, exit: 'Dissolve Up' }),

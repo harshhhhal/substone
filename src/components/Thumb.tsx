@@ -37,7 +37,7 @@ export const Thumb = memo(function Thumb({ style, anim, text, play, className = 
   }, []);
   const caption = useMemo<Caption>(() => ({ id: 'thumb', start: 0, end: LOOP, words: timeWords(text, 0.1, 1.9), styleId: style.id, animationId: anim.id }), [text, style.id, anim.id]);
   // The renderer fits tall looks to the thumbnail using the same rules as the stage.
-  const subtitle = !!style.layout && !['lines', 'stack'].includes(style.layout);
+  const subtitle = !!style.layout && !['lines', 'stack', 'lockup'].includes(style.layout);
   const k = size.w / (style.artwork ? 680 : 620);
   const y = subtitle ? Math.min(91, Math.max(9, style.y)) : 50;
   return (

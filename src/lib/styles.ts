@@ -9,6 +9,7 @@ export const BUILT_IN_FONTS = ['Montserrat', 'Inter', 'Poppins', 'Anton', 'Bebas
   'Playfair Display', 'Cormorant Garamond', 'Abril Fatface', 'Roboto Condensed', 'Great Vibes', 'Space Mono', 'Lora', 'Open Sans',
   'Raleway', 'Nunito', 'Quicksand', 'Libre Baskerville', 'Barlow Condensed', 'Lilita One', 'Press Start 2P', 'Bodoni Moda',
   'Khand', 'Tiro Devanagari Marathi', 'Kalam', 'Baloo 2',
+  'Inter Tight', 'Jost', 'Pinyon Script',
   'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans Tamil', 'Noto Sans Telugu'];
 export const FONT_FALLBACK = '"Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Telugu","Nirmala UI","Microsoft YaHei","Yu Gothic","Malgun Gothic","Leelawadee UI","Segoe UI",sans-serif';
 
@@ -17,7 +18,7 @@ const devanagari = new Map<string, string>();
 for (const [face, families] of Object.entries({
   'Tiro Devanagari Marathi': ['Instrument Serif', 'Playfair Display', 'Bodoni Moda', 'Cormorant Garamond', 'Abril Fatface', 'Lora', 'Libre Baskerville'],
   Khand: ['Bebas Neue', 'Anton', 'Barlow Condensed', 'Roboto Condensed'],
-  Kalam: ['Great Vibes', 'Caveat', 'Permanent Marker'],
+  Kalam: ['Great Vibes', 'Caveat', 'Permanent Marker', 'Pinyon Script'],
   'Baloo 2': ['Lilita One', 'Quicksand', 'Nunito', 'Archivo Black'],
 })) for (const family of families) devanagari.set(family, face);
 

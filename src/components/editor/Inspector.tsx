@@ -92,6 +92,7 @@ function Design() {
         ['lines', 'Lines'], ['subtitle', 'Balanced subtitles'], ['stack', 'Stacked keywords'],
         ['solo', 'One word at a time'], ['pairs', 'Word pairs'], ['steps', 'Staggered lines'], ['spread', 'Spaced words'],
         ['phrase', 'Grouped highlights'], ['bracket', 'Offset highlights'],
+        ...(s.lockup ? [['lockup', 'Tiered lockup'] as [NonNullable<typeof s.layout>, string]] : []),
       ]} onChange={(layout) => set({ layout })} />
       {num('Word tilt', 'tilt', 0, 10, 0.5)}
       {fonts.map((f) => <div key={f.id} className="flex items-center justify-between"><span className="truncate">{f.family}</span><IconButton icon="trash" size={13} label={`Remove ${f.family}`} onClick={() => void deleteFont(f.id)} /></div>)}
