@@ -5,11 +5,11 @@ import type { AnimationPreset, CaptionStyle, ExportSettings, Project, Transcript
 import { db } from '../lib/db';
 import { uid } from '../lib/util';
 import { BUILT_IN_STYLES, DEFAULT_GROUPING, DEFAULT_TRANSCRIPTION } from '../lib/styles';
-import { BUILT_IN_ANIMATIONS } from '../lib/animation';
+import { BUILT_IN_ANIMATIONS, resolveMotion } from '../lib/animation';
 import { loadMedia } from '../services/media';
 import { sampleCaptions } from '../lib/sample';
 import { withTemplate } from '../lib/apply';
-import { TEMPLATES } from '../lib/templates';
+import { restoreTemplateFavorites, TEMPLATES } from '../lib/templates';
 
 export interface Settings { autosave: boolean; showSafeMargins: boolean; defaultModel: TranscriptionSettings['model']; defaultLanguage: string; defaultDevice: 'cuda' | 'cpu' }
 export interface ProjectSummary { id: string; name: string; updatedAt: number; duration: number; mediaName: string | null; captionCount: number; preview: string }
@@ -82,7 +82,7 @@ export const useApp = create<AppState>((set, get) => ({
     const [styles, animations, fonts, favoriteFonts, settings, favoriteTemplates] = await Promise.all(['styles', 'animations', 'fonts', 'favorites', 'settings', 'favoriteTemplates'].map((k) => db.get('kv', k)));
     const list = (fonts as LocalFont[]) ?? [];
     await Promise.all(list.map((f) => loadFont(f.id, f.family).catch(() => undefined)));
-    set({ favoriteTemplates: Array.isArray(favoriteTemplates) ? favoriteTemplates.filter(id => TEMPLATES.some(t => t.id === id)) : [],
+    set({ favoriteTemplates: Array.isArray(favoriteTemplates) ? restoreTemplateFavorites(favoriteTemplates) : [],
       styles: (styles as CaptionStyle[]) ?? [], animations: (animations as AnimationPreset[]) ?? [], fonts: list, favoriteFonts: (favoriteFonts as string[]) ?? [], settings: { ...SETTINGS, ...(settings as Settings) } });
     await get().refresh();
     set({ ready: true });
@@ -178,4 +178,4 @@ export const useAnimations = (projectPresets?: AnimationPreset[]) => {
   const custom = useApp((s) => s.animations);
   return useMemo(() => [...BUILT_IN_ANIMATIONS, ...(projectPresets ?? []), ...custom], [custom, projectPresets]);
 };
-export const findAnimation = (list: AnimationPreset[], id: string) => list.find((a) => a.id === id) ?? BUILT_IN_ANIMATIONS.find((a) => a.id === 'clean')!;
+export const findAnimation = (list: AnimationPreset[], id: string) => resolveMotion(list, id) ?? BUILT_IN_ANIMATIONS.find((a) => a.id === 'clean')!;

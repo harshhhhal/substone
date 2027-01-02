@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TEMPLATES, TEMPLATE_CATEGORIES } from '../src/lib/templates';
+import { restoreTemplateFavorites, TEMPLATES, TEMPLATE_CATEGORIES } from '../src/lib/templates';
+import { BUILT_IN_ANIMATIONS } from '../src/lib/animation';
 import { BUILT_IN_FONTS } from '../src/lib/styles';
 import { withTemplate } from '../src/lib/apply';
 import { useApp } from '../src/store/app';
@@ -17,6 +18,26 @@ vi.mock('../src/lib/db', () => {
 });
 
 describe('template library', () => {
+  it('redirects retired favorites once, keeping the first occurrence in order', () => {
+    expect(restoreTemplateFavorites([
+      'tpl_cover_line', 'tpl_staircase', 'tpl_cherry_drop', 'tpl_red_motion',
+      'tpl_missing', 'tpl_point_card', 'tpl_in_my_words',
+    ])).toEqual(['tpl_red_motion', 'tpl_in_my_words', 'tpl_tangerine_plus']);
+  });
+
+  it('does not repeat a design under a different name or palette', () => {
+    const signatures = TEMPLATES.map(t => JSON.stringify(t.style, (key, value) =>
+      /^(id|name|fill|glow|.*color)$/i.test(key) ? undefined : value));
+    expect(new Set(signatures).size).toBe(TEMPLATES.length);
+  });
+
+  it('has one motion per combination of animation, timing and emphasis', () => {
+    const signatures = BUILT_IN_ANIMATIONS.map(a => [
+      a.level, a.entrance === 'None' ? '' : a.timing, a.entrance, a.emphasis, a.exit, a.target, a.direction,
+    ].join('|'));
+    expect(new Set(signatures).size).toBe(BUILT_IN_ANIMATIONS.length);
+  });
+
   it('lists every template in one category with fonts available offline', () => {
     expect(new Set(TEMPLATES.map(t => t.category))).toEqual(new Set(TEMPLATE_CATEGORIES));
     for (const { style } of TEMPLATES) {

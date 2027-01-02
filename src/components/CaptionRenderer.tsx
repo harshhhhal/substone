@@ -1,6 +1,6 @@
 import './caption-art.css';
 import { memo, useLayoutEffect, useMemo, useRef, useState, useEffect, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
-import { fitMotion } from '../lib/animation';
+import { fitMotion, resolveMotion } from '../lib/animation';
 import type { AnimationPreset, Caption, CaptionStyle, LockupTier } from '../types';
 import { applyExit, DRAWN, ease, emphasize, entranceFrame, isJoinedScript, rest, sweep, UNIT_EXITS, type Accent, type Frame } from '../lib/animation';
 import { captionPage, captionPageStart, captionRows, lockupParts } from '../lib/captions';
@@ -62,7 +62,7 @@ export const CaptionView = memo(function CaptionView({ caption: source, cueIndex
   // Keep glyph segmentation and layout observers stable between page changes.
   const caption = useMemo(() => captionPage(source, pageLimit, firstWord), [source, pageLimit, firstWord]);
   const treatment = s.treatment;
-  const find = (id?: string) => id ? animations.find(a => a.id === id) : undefined;
+  const find = (id?: string) => id ? resolveMotion(animations, id) : undefined;
   const preset = templateMotion(s, find(caption.animationId) ?? find('clean') ?? animations[0]);
   const keys = keywordIds(caption, s);
   const rows = captionRows(caption, s, keys, maxChars, time);
@@ -101,7 +101,7 @@ export const CaptionView = memo(function CaptionView({ caption: source, cueIndex
     const override = find(w.animationId);
     let a = override ?? anim;
     if (!override && a.builtIn && s.motion?.id === a.id && a.entrance !== 'None'
-      && (treatment === 'travel' || a.id === 'lockup_pop')) {
+      && (treatment === 'travel' || a.id === 'lockup_pop' || (s.lockup && a.id === 'rise_and_pop'))) {
       const hero = keys.has(w.id);
       a = { ...a, entrance: hero ? 'Pop' : 'Slide Up', scale: hero ? a.scale : 1, y: hero ? 0 : a.y };
       if (treatment === 'travel') a = { ...a, duration: hero ? .14 : .15, scale: hero ? .3 : 1, y: hero ? 0 : 14 };

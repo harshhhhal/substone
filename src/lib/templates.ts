@@ -17,7 +17,11 @@ export function templateMotion(style: CaptionStyle, a: AnimationPreset): Animati
   // Only the original built-in receives the template's choreography. Saved legacy
   // styles and user-selected motions still follow their own settings.
   if (style.motion) {
-    if (style.motion.id !== a.id || !a.builtIn || a.entrance === 'None') return a;
+    if (style.motion.id !== a.id || !a.builtIn) return a;
+    if (a.entrance === 'None') {
+      return a.emphasis === 'Highlight Box' && style.motion.accent
+        ? { ...a, timing: 'spoken', accent: style.motion.accent } : a;
+    }
     const { id, ...overrides } = style.motion;
     const tuned: AnimationPreset = { ...a, timing: 'spoken', level: a.level === 'character' ? 'character' : 'word',
       easing: 'easeOut', duration: Math.min(a.duration, .24), ...overrides };
@@ -109,7 +113,6 @@ const lock = (name: string, category: TemplateCategory, animationId: string, sam
 const grotesk = (size: number, o: Partial<Tier> = {}) => tier('Inter Tight', 800, size, { tracking: -.045, ...o });
 const aside = (size: number, o: Partial<Tier> = {}) => tier('Inter Tight', 700, size, { italic: true, tracking: -.035, ...o });
 
-
 const gold = 'linear-gradient(180deg,#fff3c4 8%,#f4c55a 48%,#a8701c 78%,#ffe39a)';
 const caps = 'uppercase' as const;
 const top = { anchor: 'bottom', y: 16 } as const;
@@ -188,11 +191,7 @@ export const TEMPLATES: Template[] = [
   }),
 
   spoken('Tangerine', 'Creator', 'rise_and_pop', 'Save time for detours', 'travel orange white outline reveal', travelCaption),
-  spoken('Tangerine Sky', 'Creator', 'spoken_rise', 'Next stop Singapore', 'travel upper itinerary destination', {
-    ...travelCaption, ...top, align: 'left',
-    keyword: { ...travelCaption.keyword, italic: true, scale: 120 / 64, endingWords: 1 },
-  }),
-  spoken('Tangerine Plus', 'Creator', 'rise_and_pop', '1 Make the trip count', 'travel sunset contrast glass panel', {
+  spoken('Tangerine Plus', 'Creator', 'rise_and_pop', '1 Make the trip count', 'travel numbered list explainer step chapter point card glass', {
     fontFamily: 'Poppins', fontWeight: 600, fontSize: 60, ...card, treatment: 'glass', align: 'left',
     background: true, backgroundColor: '#ffffff', backgroundOpacity: .12, backgroundBlur: 18, backgroundRadius: 21,
   }),
@@ -224,18 +223,6 @@ export const TEMPLATES: Template[] = [
   spoken('Red Letter', 'Editorial', 'typewriter', 'I saved your message.', 'message upper red quote typing', {
     fontFamily: 'Inter', fontWeight: 600, fontSize: 60, ...paper('#d7141f', '#ffffff', 0), ...top, align: 'left', treatment: 'reveal', padding: 24,
   }),
-  spoken('Big Picture', 'Editorial', 'spoken_rise', 'the bigger question', 'condensed upper headline explainer', {
-    ...pair(tier('Roboto Condensed', 700, .45, { textCase: caps, tracking: .06 }),
-      tier('Anton', 400, 2, { textCase: caps, color: '#fff0d6', leading: .95 }), .87, { fontSize: 100 }),
-  }),
-  spoken('Lemon Lines', 'Cinematic', 'clean', 'the face you show', 'butter yellow minimalist dialogue film', {
-    fontFamily: 'Jost', fontWeight: 500, fontSize: 66, color: '#fdfb98', letterSpacing: -2.2, pageWords: 5, align: 'left', width: 76,
-  }),
-  spoken('Off Centre', 'Cinematic', 'spoken_fade', 'we belong here', 'yellow staggered phrase portrait film', {
-    ...pair(tier('Jost', 500, .65, { italic: true }),
-      tier('Jost', 500, 1.8, { leading: .9, tracking: -.055, textCase: caps }), .80,
-      { color: '#fdfb98', align: 'left', x: 43, width: 78 }),
-  }),
 
   spoken('Headroom', 'Creator', 'spoken_fade', 'a little closer', 'vlog warm upper talking head voiceover', {
     fontFamily: 'Inter Tight', fontWeight: 800, fontSize: 96, ...top, autoKeyword: true, pageWords: 3, letterSpacing: -3,
@@ -244,26 +231,18 @@ export const TEMPLATES: Template[] = [
   spoken('Quick Cuts', 'Creator', 'clean', 'make every second count', 'top single word jump cut reaction minimalist', {
     fontFamily: 'Poppins', fontWeight: 800, fontSize: 210, layout: 'solo', alternateColor: '#fdfb98', letterSpacing: -9.45, textCase: caps,
   }),
-  spoken('Cherry Drop', 'Creator', 'spoken_rise', 'time for a reset', 'berry pink bold hook stacked upper left', lockStyle({
-    lead: tier('Instrument Serif', 400, .7, { italic: true, align: 'start' }),
-    hero: tier('Anton', 400, 1.9, { textCase: 'uppercase', color: '#ff4d68', leading: .98, overlap: -.04 }),
-    tail: tier('Instrument Serif', 400, .7, { italic: true, align: 'end', overlap: -.1 }), fit: .68,
-  }, { align: 'left' })),
   spoken('Morning Mirror', 'Creator', 'smooth_fade', 'Get ready today', 'routine pink fashion beauty two lines', {
     fontFamily: 'Pinyon Script', fontWeight: 400, fontSize: 150, layout: 'phrase', autoKeyword: true, treatment: 'script', lineHeight: 1.16,
     keyword: { endingWords: 1, scale: 170 / 150, font: 'Lilita One', weight: 400, color: '#ff92c6' },
   }),
-  spoken('Mint Pass', 'Creator', 'mint_tracker', 'here is the trick', 'tracking green active word highlighter tutorial', {
+  spoken('Mint Pass', 'Creator', 'highlight_box', 'here is the trick', 'tracking green active word highlighter tutorial', {
+    motion: { id: 'highlight_box', accent: '#82f2cd' },
     fontFamily: 'DM Sans', fontWeight: 700, fontSize: 72, highlightActive: true, activeColor: '#000000', lineHeight: 1.35,
   }),
   spoken('Split Sprint', 'Creator', 'spoken_rise', 'one step at once', 'sport shorts pairs orange condensed', {
     fontFamily: 'Barlow Condensed', fontWeight: 800, fontSize: 150, layout: 'pairs', italic: true, textCase: caps, lineHeight: .82, treatment: 'sprint', y: 63, pageWords: 4,
   }),
 
-  spoken('Cover Line', 'Editorial', 'spoken_fade', 'the city remembers us', 'serif headline stacked red feature', {
-    ...pair(tier('Instrument Serif', 400, .75, { italic: true }),
-      tier('Bebas Neue', 400, 2, { leading: .87, color: '#ff6f61', textCase: caps }), .84),
-  }),
   spoken('Side Column', 'Editorial', 'spoken_rise', 'we took a detour', 'upper left interview pairs story', {
     fontFamily: 'Cormorant Garamond', fontWeight: 700, fontSize: 70, layout: 'stack', align: 'left', x: 24, width: 38, autoKeyword: true,
     keyword: { color: '#ffd46b', scale: 150 / 70 }, lineHeight: 1,
@@ -337,11 +316,6 @@ export const TEMPLATES: Template[] = [
     fontFamily: 'Libre Baskerville', fontWeight: 400, fontSize: 56, layout: 'stack', lineHeight: 1.2,
     keyword: { color: '#f4c7a1', scale: 150 / 56, font: 'Bodoni Moda', weight: 700 },
   }),
-  t('Two Voice', 'Editorial', 'swell', 'design is how it works', {
-    ...pair(tier('Inter', 600, .64), tier('Playfair Display', 700, 1.7, { italic: true, leading: 1.14 }), .78,
-      { fontSize: 100 }),
-    motion: { id: 'swell', emphasis: 'None' },
-  }),
   t('Plate', 'Editorial', 'sweep_bar', 'three things nobody tells you', {
     fontFamily: 'Roboto Condensed', fontWeight: 700, fontSize: 70, ...paper('#f2efe8', '#141414', 0), padding: 20, layout: 'subtitle',
     keyword: { color: '#d93a1f', font: 'Anton', weight: 400, scale: 1.5 }, textCase: caps, treatment: 'reveal',
@@ -377,10 +351,6 @@ export const TEMPLATES: Template[] = [
   }),
   t('Afterimage', 'Cinematic', 'echo_trail', 'never look back again', {
     fontFamily: 'Bebas Neue', fontWeight: 400, fontSize: 146, textCase: caps, keyword: { color: '#ff6a3d' }, lineHeight: 1.04, layout: 'pairs',
-  }),
-  t('Signal', 'Cinematic', 'chroma_snap', 'the future is loud', {
-    fontFamily: 'Unbounded', fontWeight: 800, fontSize: 100, ...twoRows, textCase: caps, letterSpacing: -4.5, keyword: { color: '#76ecff' },
-    motion: { id: 'chroma_snap', intensity: 10 / 38 },
   }),
   t('Bubblegum', 'Playful', 'jelly_drop', 'oh wow that is wild', {
     fontFamily: 'Lilita One', fontWeight: 400, fontSize: 130, ...twoRows, strokeWidth: 8, strokeColor: '#4b1d6b', shadowColor: '#ff8fd0',
@@ -426,10 +396,6 @@ export const TEMPLATES: Template[] = [
     fontFamily: 'Montserrat', fontWeight: 800, fontSize: 60, ...paper('#fff5df', '#24402f', 0), ...card, textCase: caps, layout: 'phrase', autoKeyword: true,
     keyword: { font: 'Pinyon Script', weight: 400, textCase: 'none', scale: 2.5, endingWords: 1 },
   }),
-  spoken('Blue Pencil', 'Handmade', 'side_note', 'tried and tested', 'cyan marker check doodle', {
-    fontFamily: 'Permanent Marker', fontWeight: 400, fontSize: 90, layout: 'phrase', lineHeight: 1.43, autoKeyword: true, color: '#8af4ed',
-    keyword: { endingWords: 1, color: '#ffffff', scale: 130 / 90 },
-  }),
   spoken('Matinee', 'Playful', 'marquee', 'one more show', 'retro cinema butter blue', {
     fontFamily: 'Lilita One', fontWeight: 400, fontSize: 140, color: '#ffedbd', finish: 'relief', finishColor: '#10265a', autoKeyword: true,
     keyword: { endingWords: 1, color: '#ffd257' },
@@ -454,9 +420,6 @@ export const TEMPLATES: Template[] = [
   }),
   spoken('Last Call', 'Artistic', 'split_flap', 'next stop home', 'departure tiles flip board airport', {
     fontFamily: 'Space Mono', fontWeight: 700, fontSize: 120, textCase: caps, layout: 'lines', rowPattern: 'tower', lineHeight: 1.04, color: '#ffe6a3', shadow: false, pageWords: 3,
-  }),
-  spoken('Night Scan', 'Artistic', 'dot_matrix', 'enter the void', 'pixel led grid terminal dots', {
-    fontFamily: 'Press Start 2P', fontWeight: 400, fontSize: 80, ...twoRows, color: '#ff7056', lineHeight: 1.52, glow: true, glowColor: '#f5251255', glowBlur: 12,
   }),
   spoken('Loose Type', 'Artistic', 'drop_set', 'fall into place', 'gravity loose letters bounce', {
     fontFamily: 'Archivo Black', fontWeight: 400, fontSize: 130, letterSpacing: 1.3, shadowColor: '#1b111c', shadowBlur: 0, shadowX: 7, shadowY: 9,
@@ -589,11 +552,6 @@ export const TEMPLATES: Template[] = [
     width: 80, padding: 32, fontSize: 80, layout: 'subtitle', autoKeyword: false, letterSpacing: -1.1,
     lineHeight: 1.21,
   }),
-  edition('Point Card', 'Editorial', 'spoken_fade', '1 Make a clear plan', 'number list explainer step chapter burgundy', {
-    artwork: 'point', layout: 'subtitle', align: 'left', width: 82, fontSize: 66,
-    fontFamily: 'Poppins', fontWeight: 600, background: true, backgroundColor: '#510f26', backgroundOpacity: .82,
-    backgroundRadius: 16, padding: 24, autoKeyword: false, shadow: false, letterSpacing: -1.2, lineHeight: 1.2,
-  }),
   edition('Look It Up', 'Retro tech', 'typewriter', 'where to start', 'search bar query tutorial browser', {
     artwork: 'finder', ...paper('#fffdf6', '#211f30', 60), fontFamily: 'Open Sans', fontWeight: 600, fontSize: 64,
     autoKeyword: false, padding: 19, layout: 'subtitle', letterSpacing: -0.7, lineHeight: 1.28, width: 86,
@@ -612,50 +570,61 @@ export const TEMPLATES: Template[] = [
   }),
 ];
 
+const lockupPop = { id: 'rise_and_pop', y: 20, scale: .35, duration: .2 };
 const LOCKUPS: Template[] = [
-  lock('Staircase', 'Creator', 'word_cut', 'who believed in me', 'creator bold italic', {
-    lead: aside(.52, { align: 'start' }), hero: grotesk(1.6, { leading: .86, overlap: -.06 }),
-    tail: aside(.52, { align: 'end', overlap: -.25 }), fit: .84,
-  }),
-  lock('Butter Hero', 'Creator', 'word_cut', 'every single person', 'yellow tight minimal', {
-    lead: tier('Jost', 500, .57, { align: 'start', tracking: -.04 }),
-    hero: tier('Jost', 500, 1.7, { tracking: -.07, leading: .84, overlap: -.04 }),
-    tail: tier('Jost', 500, .57, { align: 'end', tracking: -.04, overlap: -.1 }), fit: .8, maxGrow: 2.2,
-  }, { color: '#fdfb98', inactiveColor: '#fdfb98', shadowBlur: 10, shadowY: 2 }),
-  lock('Tight Stack', 'Creator', 'lockup_pop', 'and I lied to my', 'talking head heavy', {
+  lock('Tight Stack', 'Creator', lockupPop.id, 'and I lied to my', 'talking head heavy', {
     lead: grotesk(.64, { align: 'start' }), hero: grotesk(1.65, { leading: .84, overlap: -.025 }),
     tail: grotesk(.64, { align: 'end', overlap: -.08 }), fit: .74,
-  }, { treatment: 'compact' }),
-  lock('Red Motion', 'Cinematic', 'lockup_pop', 'this is MOTION in action', 'serif condensed red', {
+  }, { treatment: 'compact', motion: lockupPop }),
+  lock('Red Motion', 'Cinematic', lockupPop.id, 'this is MOTION in action', 'serif condensed red', {
     lead: tier('Instrument Serif', 400, .62, { italic: true, align: 'center' }),
     hero: tier('Anton', 400, 1.9, { textCase: 'uppercase', color: '#e5173f', leading: 1, overlap: 0, tracking: .005 }),
     tail: tier('Instrument Serif', 400, .62, { italic: true, align: 'center', overlap: -.1 }), fit: .82,
-  }),
-  lock('Spark', 'Editorial', 'lockup_pop', 'find the SPARK in you', 'italic serif yellow', {
+  }, { motion: lockupPop }),
+  lock('Spark', 'Editorial', lockupPop.id, 'find the SPARK in you', 'italic serif yellow', {
     lead: tier('Instrument Serif', 400, .68, { italic: true, align: 'start' }),
     hero: tier('Montserrat', 800, 1.3, { textCase: 'uppercase', color: '#ffe14a', tracking: -.02, overlap: -.02 }),
     tail: tier('Instrument Serif', 400, .68, { italic: true, align: 'end', overlap: -.06 }), fit: .7,
-  }),
-  lock('Magenta Loud', 'Creator', 'lockup_pop', 'people who genuinely think', 'magenta giant', {
-    lead: grotesk(.56), hero: grotesk(1.9, { color: '#e0107a', tracking: -.045, leading: .94, overlap: .025 }),
-    tail: grotesk(.56, { overlap: -.18 }), fit: .86,
-  }),
-  lock('Marquee Script', 'Handmade', 'lockup_pop', 'hello and WELCOME my friends', 'script over condensed yellow', {
+  }, { motion: lockupPop }),
+  lock('Marquee Script', 'Handmade', lockupPop.id, 'hello and WELCOME my friends', 'script over condensed yellow', {
     lead: tier('Anton', 400, .55, { textCase: 'uppercase', color: '#ffd52e' }),
     hero: tier('Anton', 400, 1.7, { textCase: 'uppercase', color: '#ffd52e', leading: 1, overlap: .02, glow: '#ffb80066' }),
     tail: tier('Pinyon Script', 400, .95, { overlap: -.02, leading: 1.1 }), fit: .78,
-  }),
-  lock('Lime Light', 'Playful', 'lockup_settle', 'bring more SUNLIGHT to life', 'lime glow stacked', {
+  }, { motion: lockupPop }),
+  lock('Lime Light', 'Playful', 'spoken_rise', 'bring more SUNLIGHT to life', 'lime glow stacked', {
     lead: tier('Montserrat', 800, .55, { tracking: -.02 }),
     hero: tier('Montserrat', 800, 1.5, { textCase: 'uppercase', color: '#d9ff52', tracking: -.035, overlap: .02, glow: '#c8ff2e99' }),
     tail: tier('Montserrat', 800, .55, { tracking: -.02, overlap: .06 }), fit: .81,
-  }),
-  lock('Gold Rush', 'Cinematic', 'lockup_pop', 'make it COUNT today', 'gold gradient serif', {
-    lead: tier('Cormorant Garamond', 700, .6, { textCase: 'uppercase', tracking: .06 }),
-    hero: tier('Bodoni Moda', 700, 1.5, { textCase: 'uppercase', fill: gold, overlap: -.02, leading: 1.05 }),
-    tail: tier('Cormorant Garamond', 700, .6, { textCase: 'uppercase', tracking: .06, overlap: -.08 }), fit: .72,
-  }),
+  }, { motion: { id: 'spoken_rise', y: 16, opacity: .2, duration: .17 } }),
 ];
 TEMPLATES.push(...LOCKUPS);
 
+// Old projects store the full style. Only library favorites should follow a replacement.
+const replacements = new Map([
+  ['tpl_tangerine_sky', 'tpl_tangerine'],
+  ['tpl_big_picture', 'tpl_headliner'],
+  ['tpl_lemon_lines', 'tpl_festival_yellow'],
+  ['tpl_off_centre', 'tpl_spark'],
+  ['tpl_cherry_drop', 'tpl_red_motion'],
+  ['tpl_cover_line', 'tpl_red_motion'],
+  ['tpl_two_voice', 'tpl_the_byline'],
+  ['tpl_signal', 'tpl_interference'],
+  ['tpl_blue_pencil', 'tpl_annotate'],
+  ['tpl_night_scan', 'tpl_arcade'],
+  ['tpl_point_card', 'tpl_tangerine_plus'],
+  ['tpl_staircase', 'tpl_in_my_words'],
+  ['tpl_butter_hero', 'tpl_in_my_words'],
+  ['tpl_magenta_loud', 'tpl_main_take'],
+  ['tpl_gold_rush', 'tpl_title_card'],
+]);
+
+export function restoreTemplateFavorites(ids: string[]): string[] {
+  const current = ids.map(id => replacements.get(id) ?? id);
+  return [...new Set(current.filter(id => TEMPLATES.some(t => t.id === id)))];
+}
+
+// Projects from before style.motion use the template ID to choose speech timing.
 const editorial = new Map(TEMPLATES.filter(t => t.category === 'Editorial').map(t => [t.id, t.animationId]));
+editorial.set('tpl_big_picture', 'spoken_rise');
+editorial.set('tpl_cover_line', 'spoken_fade');
+editorial.set('tpl_two_voice', 'swell');

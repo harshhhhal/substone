@@ -92,7 +92,7 @@ export type CaptionArtwork =
 export interface CaptionStyle {
   /** Optional presentation settings. Omitted by projects saved before the redesign. */
   motion?: Pick<AnimationPreset, 'id'> & Partial<Pick<AnimationPreset,
-    'level' | 'duration' | 'stagger' | 'target' | 'emphasis' | 'accent' | 'intensity' | 'entrance'>>;
+    'level' | 'duration' | 'stagger' | 'target' | 'emphasis' | 'accent' | 'intensity' | 'entrance' | 'y' | 'scale' | 'opacity'>>;
   pageWords?: number;
   rowPattern?: 'balanced' | 'tower';
   fullWidth?: boolean;

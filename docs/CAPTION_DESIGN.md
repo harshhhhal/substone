@@ -1,6 +1,36 @@
 # Caption typography and motion
 
-The library has 125 looks and 75 motion presets. A template sets the type, placement and motion together. Applying a motion by itself preserves the user's typography. Existing projects retain their saved styles. Reapply a template to get the revised lettering.
+The library has 110 built-in looks and 72 motion presets. A template sets the type, placement and motion together. Applying a motion by itself preserves the user's typography. Existing projects retain their saved styles. Reapply a template to get the revised lettering.
+
+## Library consolidation
+
+Comparing the same phrases across the catalogue revealed repeated designs with small differences in colour, size, alignment or timing. We consolidated 15 templates and three motions. The library keeps separate designs when they use different layouts or reading patterns, such as the centred tiers of Main Take and the inline trailer of Tight Stack.
+
+Favorites follow the retained template. A saved project still renders its stored style, including any changes the user made. Custom presets are separate from the built-in counts.
+
+| Retired templates | Retained template |
+| --- | --- |
+| Tangerine Sky | Tangerine |
+| Big Picture | Headliner |
+| Lemon Lines | Festival Yellow |
+| Off Centre | Spark |
+| Cherry Drop, Cover Line | Red Motion |
+| Two Voice | The Byline |
+| Signal | Interference |
+| Blue Pencil | Annotate |
+| Night Scan | Arcade |
+| Point Card | Tangerine Plus |
+| Staircase, Butter Hero | In My Words |
+| Magenta Loud | Main Take |
+| Gold Rush | Title Card |
+
+| Retired motion | Retained motion |
+| --- | --- |
+| Lockup Pop | Rise and Pop |
+| Lockup Settle | Spoken Rise |
+| Mint Tracker | Highlight Box |
+
+Existing captions and individual words retain their old motion settings. Templates that used those motions now specify their original timing, scale or colour on the style.
 
 ## Working with the templates
 
@@ -8,18 +38,18 @@ The Lockup panel in the inspector changes the lead, hero and trailer faces and c
 
 Lockups show up to five words at a time. The renderer groups long cues for display, preserving stored text, native readings, word IDs, edits and timestamps. Travel captions allow six words and the dialogue presets keep the whole cue. Scrubbing and export select the same words from the media clock. Solo captions hold one word through a pause. Quick Cuts uses cue order to alternate colours.
 
-Each template keeps its motion ID except Proof Sheet and Look It Up, which use typewriter. Template-specific timing is attached to the new style. Standalone presets and user motion overrides keep their settings. Speech-driven plates follow the bounds of words that have started. Numbered cards reserve the numeral column only when the cue starts with a list number.
+Template-specific timing is attached to the new style. Standalone presets and user motion overrides keep their settings. Speech-driven plates follow the bounds of words that have started. Numbered cards reserve the numeral column only when the cue starts with a list number.
 
 ## Visual direction
 
 | Reference | What to look for in Substone |
 | --- | --- |
-| Font pairing, around 0:34 and 1:18 | Print Edition uses Lora with a larger italic Playfair Display accent. The Byline pairs spaced Raleway semibold capitals with gold Cormorant Garamond italics. Big Picture contrasts Roboto Condensed with Anton. |
+| Font pairing, around 0:34 and 1:18 | Print Edition uses Lora with a larger italic Playfair Display accent. The Byline pairs spaced Raleway semibold capitals with gold Cormorant Garamond italics. |
 | Text styles, around 0:16 | Morning Mirror puts a handwritten phrase over heavy pink capitals. Soft Serve uses a much smaller italic lead-in over a blue, rounded noun. Green Pencil puts one sloping serif word on a lime marker stroke. |
 | Creator reels and VEED | A short phrase, one point of emphasis and room for a face. Tangerine uses orange capitals with a thin cream edge. Headroom puts a single pink label above the subject. |
 | Jittr and the two Pinterest typography recordings | Chorus keeps four outline echoes around one solid word. Snap Type closes the gaps between letters and settles. Boardwalk bends the baseline and Matinee builds raised cream and cobalt lettering. |
 | React Bits and Text effects | In Frame follows the spoken word with corners and shallow blur. Last Call splits each tile at its hinge. Interference uses a repeatable scan-band displacement. |
-| Premiere Gal and Unique fonts | Wide Release uses gold corners and widely spaced tall letters. Night Scan uses a pixel grid. Front Page pairs a short newspaper headline with a smaller serif lead-in. |
+| Premiere Gal and Unique fonts | Wide Release uses gold corners and widely spaced tall letters. Arcade uses pixel lettering. Front Page pairs a short newspaper headline with a smaller serif lead-in. |
 
 ## Font choices
 
@@ -64,7 +94,9 @@ Hindi and Marathi use the following partners. Joined scripts keep whole words to
 
 Compare the first visible frame, landing and final hold. Try a long pause followed by a short word. Check portrait and landscape frames with the same phrase in multiple styles, then repeat with **मेरी हिंदी कहानी** and **माझी मराठी गोष्ट**. Compare the preview with offline output from `render-frames.mjs`. Keep the IDs and motion assignments of existing templates stable.
 
-## Portrait review
+## Portrait review before consolidation
+
+These measurements cover the original 125 renders, including the retired templates listed above.
 
 All 116 names in the older brief matched the existing catalogue. The merge added nine more. The table compares the older figures with the merged build and the revised render. All 125 IDs match the merged build. The median peak type size rose from 85 px to 130 px. Median caption width changed from 47.4% to 67.2%.
 

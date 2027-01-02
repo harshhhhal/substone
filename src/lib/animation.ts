@@ -325,9 +325,6 @@ export const BUILT_IN_ANIMATIONS: AnimationPreset[] = [
   p('Spoken Rise', { entrance: 'Slide Up', y: 18, duration: .19, opacity: .35 }),
   // Lockup motion, timed from the reference recordings.
   p('Word Cut', { entrance: 'Typewriter', duration: .01 }),
-  p('Lockup Pop', { entrance: 'Rise and Pop', y: 20, scale: .35, duration: .2, easing: 'easeOut' }),
-  p('Lockup Settle', { entrance: 'Slide Up', y: 16, duration: .17, opacity: .2 }),
-  p('Mint Tracker', { category: 'Highlights', entrance: 'None', emphasis: 'Highlight Box', accent: '#82f2cd' }),
   p('Impact Slam', { entrance: 'Slam', duration: 0.34, exit: 'Collapse', exitDuration: 0.16 }),
   p('Card Toss', { entrance: 'Toss', duration: 0.45, exit: 'Dissolve Up' }),
   p('Jelly Drop', { entrance: 'Jelly', duration: 0.6 }),
@@ -405,3 +402,14 @@ export const BUILT_IN_ANIMATIONS: AnimationPreset[] = [
   p('Press Run', { entrance: 'Mask Rise', emphasis: 'Underline', accent: '#ff473b', duration: .22 }),
   p('Side Note', { ...hand, timing: 'spoken', entrance: 'Toss', emphasis: 'Scribble Circle', target: 'keyword', accent: '#45e6fb', duration: .32 }),
 ];
+
+// Saved captions and individual words can still reference the original settings.
+const legacyMotions = [
+  p('Lockup Pop', { entrance: 'Rise and Pop', y: 20, scale: .35, duration: .2, easing: 'easeOut' }),
+  p('Lockup Settle', { entrance: 'Slide Up', y: 16, duration: .17, opacity: .2 }),
+  p('Mint Tracker', { category: 'Highlights', entrance: 'None', emphasis: 'Highlight Box', accent: '#82f2cd' }),
+];
+
+export function resolveMotion(presets: AnimationPreset[], id: string) {
+  return presets.find(a => a.id === id) ?? legacyMotions.find(a => a.id === id);
+}

@@ -2,17 +2,17 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { CaptionView } from '../src/components/CaptionRenderer';
-import { BUILT_IN_ANIMATIONS } from '../src/lib/animation';
+import { BUILT_IN_ANIMATIONS, resolveMotion } from '../src/lib/animation';
 import { captionPage, captionPageStart, captionRows, timeWords } from '../src/lib/captions';
-import { TEMPLATES, templateMotion } from '../src/lib/templates';
+import { TEMPLATES, templateMotion, type Template } from '../src/lib/templates';
 
 const look = (name: string) => TEMPLATES.find(t => t.name === name)!;
 const cue = (text: string) => ({
   id: 'cue', start: 0, end: 4, words: timeWords(text, .2, 3.8), styleId: 's', animationId: 'clean',
 });
 
-function render(name: string, text: string, time: number, cueIndex = 0) {
-  const { style, animationId } = look(name);
+function render(source: string | Pick<Template, 'style' | 'animationId'>, text: string, time: number, cueIndex = 0) {
+  const { style, animationId } = typeof source === 'string' ? look(source) : source;
   return renderToStaticMarkup(createElement(CaptionView, {
     caption: { ...cue(text), animationId }, style, animations: BUILT_IN_ANIMATIONS,
     k: 1, maxChars: 32, time, cueIndex,
@@ -46,11 +46,37 @@ describe('speech groups', () => {
 
 describe('template artwork and motion', () => {
   it('reserves a number column only for a real list number and draws it once', () => {
-    for (const name of ['Point Card', 'Tangerine Plus']) {
-      const html = render(name, '12. Make a plan', 3.9);
+    // Older projects store the numbered artwork directly on the style.
+    const savedCard = {
+      animationId: 'spoken_fade',
+      style: { ...look('Tangerine Plus').style, id: 'tpl_point_card', name: 'Point Card',
+        treatment: undefined, artwork: 'point' as const, motion: { id: 'spoken_fade' },
+        backgroundColor: '#510f26', backgroundOpacity: .82, backgroundBlur: 0, fontSize: 66 },
+    };
+    for (const source of [savedCard, 'Tangerine Plus']) {
+      const html = render(source, '12. Make a plan', 3.9);
       expect(html).toContain('data-numbered');
       expect(html.match(/>12\.</g)).toHaveLength(1);
-      expect(render(name, 'Make a plan', 3.9)).not.toContain('data-numbered');
+      expect(render(source, 'Make a plan', 3.9)).not.toContain('data-numbered');
+    }
+  });
+
+  it('keeps the original motion settings for saved projects and the retained templates', () => {
+    for (const [oldId, name, currentId] of [
+      ['lockup_pop', 'Red Motion', 'rise_and_pop'],
+      ['lockup_settle', 'Lime Light', 'spoken_rise'],
+      ['mint_tracker', 'Mint Pass', 'highlight_box'],
+    ]) {
+      expect(BUILT_IN_ANIMATIONS.some(a => a.id === oldId)).toBe(false);
+      const original = resolveMotion(BUILT_IN_ANIMATIONS, oldId)!;
+      const t = look(name);
+      expect(t.animationId).toBe(currentId);
+      const active = templateMotion(t.style, resolveMotion(BUILT_IN_ANIMATIONS, currentId)!);
+      expect(active).toMatchObject({
+        entrance: original.entrance, timing: original.timing, emphasis: original.emphasis,
+        y: original.y, scale: original.scale, duration: original.duration, opacity: original.opacity,
+        accent: original.accent,
+      });
     }
   });
 
