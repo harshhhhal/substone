@@ -80,6 +80,21 @@ function Design() {
       </div>
     </div>
 
+    {s.layout === 'lockup' && s.lockup && <Disclosure title="Lockup">
+      {(['lead', 'hero', 'tail'] as const).map(role => {
+        const spec = s.lockup!;
+        const tier = spec[role];
+        const update = (patch: Partial<typeof tier>) => set({ lockup: { ...spec, [role]: { ...tier, ...patch } } });
+        const name = { lead: 'Lead', hero: 'Hero', tail: 'Trailer' }[role];
+        return <div key={role} className="space-y-2">
+          <Select label={name + ' face'} value={tier.font} options={ordered.map(f => [f, f])}
+            onChange={font => update({ font })} />
+          <Color label={name + ' colour'} value={tier.color ?? s.color} onChange={color => update({ color, fill: undefined })} />
+        </div>;
+      })}
+      <Slider label="Hero width" min={.3} max={1} step={.01} value={s.lockup.fit}
+        onChange={fit => set({ lockup: { ...s.lockup!, fit } })} />
+    </Disclosure>}
     <Disclosure title="Typography">
       <Select label="Weight" value={s.fontWeight} onChange={(v) => set({ fontWeight: v })} options={[[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]} />
       {num('Letter spacing', 'letterSpacing', -5, 30, 0.5)}{num('Line spacing', 'lineHeight', 0.8, 2.4, 0.05)}{num('Maximum lines', 'maxLines', 1, 5)}

@@ -76,7 +76,7 @@ export function MediaPreview({ project, output, subtitles = false }: { project: 
           {!overlay && !output && canPlay && !project.media?.width && <AudioLines size={50} />}
           {subtitles && <div className="subtitle-sample">{activeCaptions(project.captions, time).map(c => <p key={c.id} dir="auto">{captionText(c)}</p>)}</div>}
           {scale > 0 && (overlay || output?.burnIn) && activeCaptions(project.captions, time).map(c =>
-            <CaptionView key={c.id} caption={c} style={styleOf(project.styles, c)} animations={animations}
+            <CaptionView key={c.id} caption={c} cueIndex={project.captions.indexOf(c)} style={styleOf(project.styles, c)} animations={animations}
               time={time} k={scale * Math.min(w, h) / 1080} maxChars={project.grouping.maxChars} />)}
         </div>
         {canPlay && loading && <span className="preview-loading" role="status"><Spinner />Loading preview</span>}

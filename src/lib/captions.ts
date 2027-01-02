@@ -226,6 +226,26 @@ export function breakLines(words: string[], maxChars: number, maxLines: number):
 
 export const activeCaptions = (caps: Caption[], t: number) => caps.filter((c) => t >= c.start && t < c.end);
 
+function pageSize(count: number, limit?: number) {
+  return !limit || limit < 1 || count <= limit ? count : Math.ceil(count / Math.ceil(count / limit));
+}
+
+export function captionPageStart(c: Caption, limit: number | undefined, time: number): number {
+  const size = pageSize(c.words.length, limit);
+  if (size === c.words.length) return 0;
+  const next = c.words.findIndex(w => w.start > time);
+  const current = next < 0 ? c.words.length - 1 : Math.max(0, next - 1);
+  return Math.floor(current / size) * size;
+}
+
+// Display short groups without modifying the stored cue, its word IDs or timing.
+export function captionPage(c: Caption, limit: number | undefined, from: number): Caption {
+  const size = pageSize(c.words.length, limit);
+  if (size === c.words.length) return c;
+  return { ...c, words: c.words.slice(from, from + size),
+    start: from ? c.words[from].start : c.start, end: c.words[from + size]?.start ?? c.end };
+}
+
 /** Split a cue around its first run of keywords: lead-in, hero, trailer. */
 export function lockupParts(c: Caption, keys: Set<string>) {
   const all = c.words.map((_, i) => i);
@@ -239,6 +259,11 @@ export function lockupParts(c: Caption, keys: Set<string>) {
 /** Group words into rows. Stacked layouts give each keyword a row of its own. */
 export function captionRows(c: Caption, s: CaptionStyle, keys: Set<string>, maxChars: number, time: number): number[][] {
   const all = c.words.map((_, i) => i);
+  if (s.wrap && s.layout === 'lines' && s.rowPattern && all.length > 1) {
+    if (s.rowPattern === 'tower') return all.map(i => [i]);
+    const mid = Math.ceil(all.length / 2);
+    return [all.slice(0, mid), all.slice(mid)];
+  }
   if (s.layout === 'lockup') {
     const { lead, hero, tail } = lockupParts(c, keys);
     return [lead, hero, tail].filter(row => row.length);

@@ -90,6 +90,19 @@ export type CaptionArtwork =
   | 'equalizer' | 'vinyl' | 'wristband' | 'orbit';
 
 export interface CaptionStyle {
+  /** Optional presentation settings. Omitted by projects saved before the redesign. */
+  motion?: Pick<AnimationPreset, 'id'> & Partial<Pick<AnimationPreset,
+    'level' | 'duration' | 'stagger' | 'target' | 'emphasis' | 'accent' | 'intensity' | 'entrance'>>;
+  pageWords?: number;
+  rowPattern?: 'balanced' | 'tower';
+  fullWidth?: boolean;
+  alternateColor?: string;
+  activePlate?: string;
+  textFill?: string;
+  depth?: number;
+  treatment?: 'news' | 'quote' | 'ornament' | 'side-rules' | 'travel' | 'glass' | 'solo-fit'
+    | 'reveal' | 'script' | 'sprint' | 'proof' | 'focus' | 'corners' | 'trail' | 'strips'
+    | 'cursor' | 'blocks' | 'underline' | 'neon' | 'viewfinder' | 'rotate' | 'double' | 'arch' | 'echo' | 'compact';
   artwork?: CaptionArtwork;
   hideArtwork?: boolean;
   id: string;

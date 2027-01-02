@@ -56,7 +56,7 @@ export interface Frame {
 }
 export const rest = (): Frame => ({ opacity: 1, x: 0, y: 0, scale: 1, sx: 1, sy: 1, rotate: 0, flip: 0, blur: 0 });
 
-export interface Unit { i: number; n: number; keyword?: boolean }
+export interface Unit { i: number; n: number; keyword?: boolean; fullEntrance?: boolean }
 const ONE: Unit = { i: 0, n: 1 };
 const vec = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] } as const;
 const GLYPHS = 'ABCDEFGHKMNPRSTVXZ0123456789#%&$';
@@ -83,7 +83,7 @@ export function entranceFrame(a: AnimationPreset, t: number, startAt: number, un
   // Spoken words must be legible on the first frame of speech. Skip the
   // invisible wind-up, keeping the landing and follow-through on the beat.
   const spoken = a.level === 'word' && a.timing === 'spoken';
-  const onset = spoken ? (a.entrance === 'Slam' ? 0.5 : 0.25) : 0;
+  const onset = spoken && !unit.fullEntrance ? (a.entrance === 'Slam' ? 0.5 : 0.25) : 0;
   const raw = clamp(since / dur + onset, 0, 1);
   if (a.entrance === 'Typewriter') return { ...f, opacity: since >= 0 ? 1 : 0 };
   if (a.entrance === 'Cursor Type') return { ...f, opacity: since >= 0 ? 1 : 0, cursor: since >= 0 && since < Math.max(a.stagger, 0.05) };

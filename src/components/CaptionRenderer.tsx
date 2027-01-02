@@ -3,7 +3,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, useEffect, type CSSPr
 import { fitMotion } from '../lib/animation';
 import type { AnimationPreset, Caption, CaptionStyle, LockupTier } from '../types';
 import { applyExit, DRAWN, ease, emphasize, entranceFrame, isJoinedScript, rest, sweep, UNIT_EXITS, type Accent, type Frame } from '../lib/animation';
-import { captionRows, lockupParts } from '../lib/captions';
+import { captionPage, captionPageStart, captionRows, lockupParts } from '../lib/captions';
 import { keywordIds } from '../lib/keywords';
 import { captionFont } from '../lib/styles';
 import { templateMotion } from '../lib/templates';
@@ -49,13 +49,19 @@ export interface RenderProps {
   /** CSS pixels per composition pixel at 1080p. */
   k: number;
   maxChars: number;
+  cueIndex?: number;
   selected?: boolean;
   onPointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
 }
 
 const segmenter = new Intl.Segmenter();
 
-export const CaptionView = memo(function CaptionView({ caption, style: s, animations, time, k, maxChars, selected, onPointerDown }: RenderProps) {
+export const CaptionView = memo(function CaptionView({ caption: source, cueIndex = 0, style: s, animations, time, k, maxChars, selected, onPointerDown }: RenderProps) {
+  const pageLimit = s.layout === 'solo' ? undefined : s.pageWords;
+  const firstWord = captionPageStart(source, pageLimit, time);
+  // Keep glyph segmentation and layout observers stable between page changes.
+  const caption = useMemo(() => captionPage(source, pageLimit, firstWord), [source, pageLimit, firstWord]);
+  const treatment = s.treatment;
   const find = (id?: string) => id ? animations.find(a => a.id === id) : undefined;
   const preset = templateMotion(s, find(caption.animationId) ?? find('clean') ?? animations[0]);
   const keys = keywordIds(caption, s);
@@ -64,10 +70,13 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
   const spread = s.layout === 'spread';
   const n = caption.words.length;
   const kw = s.keyword ?? {};
-  const artwork = s.hideArtwork ? undefined : s.artwork;
+  const artwork = s.hideArtwork ? undefined : treatment === 'glass' ? 'point' : s.artwork;
   // Use a real list number when supplied, keeping its timing and word controls.
   const numbered = artwork === 'point' && s.layout === 'subtitle' && n > 1 && /^\d{1,2}[.)]?$/.test(caption.words[0].text);
-  const lines = numbered ? rows.map(row => row.filter(i => i !== 0)).filter(row => row.length) : rows;
+  const lines = numbered && s.motion && n >= 3
+    ? [caption.words.slice(1, Math.ceil(n / 2)).map((_, i) => i + 1),
+       caption.words.slice(Math.ceil(n / 2)).map((_, i) => i + Math.ceil(n / 2))]
+    : numbered ? rows.map(row => row.filter(i => i !== 0)).filter(row => row.length) : rows;
   const { glyphs, offsets, count } = useMemo(() => {
     let count = 0;
     const offsets: number[] = [];
@@ -90,7 +99,13 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
   const motionFor = (i: number) => {
     const w = caption.words[i];
     const override = find(w.animationId);
-    const a = override ?? anim;
+    let a = override ?? anim;
+    if (!override && a.builtIn && s.motion?.id === a.id && a.entrance !== 'None'
+      && (treatment === 'travel' || a.id === 'lockup_pop')) {
+      const hero = keys.has(w.id);
+      a = { ...a, entrance: hero ? 'Pop' : 'Slide Up', scale: hero ? a.scale : 1, y: hero ? 0 : a.y };
+      if (treatment === 'travel') a = { ...a, duration: hero ? .14 : .15, scale: hero ? .3 : 1, y: hero ? 0 : 14 };
+    }
     if (!override && a.timing !== 'spoken') return a;
     const spoken = a.timing === 'spoken';
     const length = spoken ? Math.min(caption.end, w.end) - w.start : duration;
@@ -110,7 +125,15 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
   useLayoutEffect(() => {
     if (!layoutKey) return;
     const next: Record<string, Box> = {};
-    wordRefs.current.forEach((el, id) => { if (el.isConnected) next[id] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; });
+    wordRefs.current.forEach((el, id) => {
+      if (!el.isConnected) return;
+      let x = 0, y = 0;
+      for (let p: HTMLElement | null = el; p && p !== textRef.current; p = p.offsetParent as HTMLElement | null) {
+        x += p.offsetLeft;
+        y += p.offsetTop;
+      }
+      next[id] = { x, y, w: el.offsetWidth, h: el.offsetHeight };
+    });
     setBoxes(next);
   }, [layoutKey]);
 
@@ -118,7 +141,7 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
   const block = UNIT_EXITS.includes(anim.exit) ? blockFrame : applyExit(blockMotion, blockFrame, time, caption.end);
   const ink = s.finishColor ?? '#ffd84d';
   const shadows = [
-    s.finish === 'relief' && extrusion(9, k, ink),
+    s.finish === 'relief' && extrusion(s.depth ?? 9, k, ink),
     s.finish === 'press' && `-.045em 0 0 ${ink}, .045em .02em 0 ${s.strokeColor}`,
     s.finish === 'speed' && [-3, -6, -9, -12].map(x => `${x * k}px ${-x * k}px 0 ${ink}`).join(','),
     s.shadow && `${s.shadowX * k}px ${s.shadowY * k}px ${s.shadowBlur * k}px ${s.shadowColor}`,
@@ -134,8 +157,9 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const joined = isJoinedScript(w.text);
     const split = !joined && (a.level === 'character' || a.emphasis === 'Wave' || a.exit === 'Letter Fall');
     const face = tier ? tier.font : isKey && kw.font ? kw.font : s.fontFamily;
-    const unit = { i, n, keyword: isKey };
     const override = !!find(w.animationId);
+    const unit = { i, n, keyword: isKey, fullEntrance: !override && a.builtIn && s.motion?.id === a.id
+      && (treatment === 'travel' || a.entrance === 'Chroma Snap' || a.entrance === 'Whip Pan' || a.entrance === 'Tape Tear') };
     const wordSweep = (override || !lineSweep) && a.entrance === 'Sweep Bar' ? sweep(a, time, startAt) : null;
     let frame = a.level === 'word' || (a.level === 'character' && !split) || (override && a.level === 'caption')
       ? entranceFrame(a, time, startAt, unit) : rest();
@@ -143,16 +167,29 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const isTarget = a.target === 'keyword' ? isKey : true;
     const accent: Accent = emphasize(a, frame, time, w.start, w.end, isTarget && !(betweenWords && a.emphasis === 'Viewfinder'));
     const on = time >= w.start && time < w.end;
+    const terminal = artwork === 'terminal' && s.motion && a.entrance === 'Cursor Type';
+    const typing = a.entrance === 'Typewriter' && (treatment === 'proof' || treatment === 'cursor' || (artwork === 'finder' && s.motion));
+    const caret = (terminal || typing) && time >= startAt && time < (caption.words[i + 1]?.start ?? caption.end);
+    if (treatment === 'focus' && !isKey) frame.opacity *= .4;
+    if (treatment === 'viewfinder' && !on && a.emphasis === 'Viewfinder') frame.opacity *= .45 / .74;
+    const fill = tier?.fill ?? s.textFill;
+    const plate = (s.highlightActive && on && s.activePlate) || (!tier && isKey && kw.plate);
+    const alternate = s.alternateColor && cueIndex % 2 ? s.alternateColor : s.color;
 
-    let color = s.highlightActive ? (on ? s.activeColor : s.inactiveColor) : s.color;
+    let color = s.highlightActive ? (on ? s.activeColor : s.inactiveColor) : alternate;
     const contrast = artwork === 'ransom' && !isKey && i % 2 === 1;
     if (contrast) color = '#ffffff';
-    if (tier) color = tier.color ?? color;
+    if (tier && !(s.highlightActive && on)) color = tier.color ?? color;
     else if (isKey) color = kw.color ?? (w.highlight ? s.activeColor : color);
     if (a.emphasis === 'Glide Pill' && on && isTarget) color = s.activeColor;
     if (accent.color && accent.fill === undefined && !accent.outline) color = accent.color;
     const depth = frame.extrude ? extrusion(frame.extrude, k, s.strokeWidth ? s.strokeColor : '#00000088') : '';
 
+    if (treatment === 'echo' && !override && s.motion?.id === a.id) {
+      frame.layers = [-2, -1, 1, 2].map(row => ({
+        x: 0, y: row * s.fontSize * (joined ? 1.24 : Math.abs(row) === 1 ? .69 : .53), opacity: Math.abs(row) === 2 ? .35 : .85, outline: a.accent,
+      }));
+    }
     const textCase = tier ? tier.textCase ?? s.textCase : (isKey && kw.textCase) || s.textCase;
     const letterNodes = (): ReactNode => glyphs[i].map((ch, j, list) => {
       const idx = offsets[i] + j;
@@ -161,9 +198,16 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
       let lf = a.level === 'character' ? entranceFrame(a, time, at, u) : rest();
       if (UNIT_EXITS.includes(a.exit)) lf = applyExit(a, lf, time, caption.end, u);
       if (a.emphasis === 'Wave' && on && isTarget) {
-        const env = Math.sin(Math.PI * clamp((time - w.start) / Math.max(0.1, w.end - w.start), 0, 1));
+        const span = !override && s.motion?.id === a.id ? a.duration : Math.max(0.1, w.end - w.start);
+        const env = Math.sin(Math.PI * clamp((time - w.start) / span, 0, 1));
         lf.y += Math.sin((time - w.start) * 14 - j * 0.8) * 16 * a.intensity * env;
       }
+      if (treatment === 'arch' && count > 1) {
+        const x = idx / (count - 1) * 2 - 1;
+        lf.y += (x * x - .5) * s.fontSize * .35;
+        lf.rotate += x * 11;
+      }
+      if (terminal || caret) lf.cursor = !!caret && time >= at && (j === list.length - 1 || time < at + a.stagger);
       if (a.entrance === 'Split Flap') return (
         <span key={j} className="split-flap" style={css(lf, k)}>
           <span style={{ visibility: 'hidden' }}>{ch}</span>
@@ -176,14 +220,14 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
           <span style={{ display: 'inline-block', position: 'relative', ...css(lf, k) }}>
             {lf.glyph ? <><span style={{ visibility: 'hidden' }}>{ch}</span><span style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center' }}>{lf.glyph}</span></> : ch}
           </span>
-          {lf.cursor && <span style={{ position: 'absolute', left: '105%', top: '12%', height: '76%', width: 0.1 * s.fontSize * k, background: a.accent }} />}
+          {lf.cursor && <span style={{ position: 'absolute', left: '105%', top: '12%', height: '76%', width: (terminal ? .46 : .1) * s.fontSize * k, background: caret ? 'currentColor' : a.accent }} />}
         </span>
       );
     });
 
     const content: ReactNode = split ? letterNodes() : (frame.glyph && !joined ? w.text.replace(/./g, frame.glyph) : w.text);
     const layer = (l: NonNullable<Frame['layers']>[number], j: number) => (
-      <span key={j} aria-hidden style={{ position: 'absolute', inset: 0, textAlign: 'center', opacity: l.opacity, clipPath: l.clip, transform: `translate(${l.x * k}px,${l.y * k}px)`, zIndex: l.front ? 1 : -1,
+      <span key={j} aria-hidden style={{ position: 'absolute', inset: 0, textAlign: 'center', opacity: l.opacity, clipPath: l.clip, transform: `translate(${l.x * k}px,${l.y * k}px) scaleY(${treatment === 'echo' && !joined ? .34 : 1})`, zIndex: l.front ? 1 : -1,
         color: l.outline ? 'transparent' : l.color ?? color, WebkitTextStroke: l.outline ? `${Math.max(1, 2.5 * k)}px ${l.outline}` : undefined, textShadow: 'none', mixBlendMode: l.color && !l.front ? 'screen' : undefined }}>{w.text}</span>
     );
 
@@ -200,15 +244,16 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
             : !tier && isKey && kw.plate ? '0 .11em' : undefined,
           rotate: s.tilt ? `${(i % 2 ? 1 : -1) * s.tilt}deg` : undefined }}>
         {wordSweep?.bar && <span aria-hidden style={{ position: 'absolute', top: '4%', bottom: '4%', left: wordSweep.bar.left + '%', width: wordSweep.bar.width + '%', background: a.accent }} />}
-        <span data-motion style={{ display: 'inline-block', position: 'relative', color, textShadow: depth ? [depth, shadows].filter(Boolean).join(',') : undefined, ...css(frame, k), clipPath: wordSweep?.textClip ?? frame.clip }}>
+        <span data-motion data-pending={split && a.entrance !== 'None' && time < startAt || undefined} style={{ display: 'inline-block', position: 'relative', color, textShadow: depth ? [depth, shadows].filter(Boolean).join(',') : undefined, ...css(frame, k), clipPath: wordSweep?.textClip ?? frame.clip }}>
+          {caret && !split && <span style={{ position: 'absolute', left: '102%', top: '12%', height: '76%', width: terminal ? '.46em' : '.08em', background: 'currentColor' }} />}
           {accent.box && <span style={{ position: 'absolute', inset: '0 -0.14em', background: accent.box, borderRadius: 8 * k, zIndex: -1 }} />}
-          {!tier && isKey && kw.plate && <span style={{ position: 'absolute', inset: '0 -0.14em', background: kw.plate, borderRadius: 6 * k, zIndex: -1 }} />}
+          {plate && <span style={{ position: 'absolute', inset: '0 -0.12em', background: plate, borderRadius: treatment === 'rotate' ? '.35em' : 6 * k, zIndex: -1 }} />}
           {a.emphasis === 'Viewfinder' && isTarget && on && <span aria-hidden className="focus-corners"
             style={{ color: a.accent, transform: `scale(${1 + .18 * (1 - ease('back', clamp((time - w.start) / .14, 0, 1)))})` }} />}
           {frame.layers?.map(layer)}
           <span style={frame.ghost ? { visibility: 'hidden' } : accent.outline ? { color: 'transparent', textShadow: 'none', WebkitTextStroke: `${Math.max(1, 2.5 * k)}px ${s.color}` }
-            : tier?.fill && !split ? { backgroundImage: tier.fill, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', textShadow: 'none', padding: '0 .04em' }
-            : !tier && isKey && kw.plate ? { textShadow: 'none' } : undefined}>{content}</span>
+            : fill && !split ? { backgroundImage: fill, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', textShadow: 'none', padding: '0 .04em' }
+            : plate ? { textShadow: 'none' } : undefined}>{content}</span>
           {accent.fill !== undefined && accent.fill > 0 && (
             <span aria-hidden style={{ position: 'absolute', inset: 0, color: accent.color, clipPath: `inset(-20% ${(1 - accent.fill) * 100}% -20% -5%)`, textShadow: 'none' }}>{w.text}</span>
           )}
@@ -233,18 +278,24 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
       if (a.target === 'keyword' && !keys.has(w.id)) return;
       if (a.emphasis === 'Glide Pill') { pillIndex = i; return; }
       if (a.target !== 'keyword' && time >= w.end) return;
-      const startAt = Math.max(w.start, a.timing === 'stagger' ? caption.start + i * a.stagger + a.duration * 0.5 : w.start);
+      const startAt = Math.max(w.start + (treatment === 'underline' ? a.duration : 0), a.timing === 'stagger' ? caption.start + i * a.stagger + a.duration * 0.5 : w.start);
       const p = ease('easeInOut', clamp((time - startAt) / Math.max(0.05, a.duration), 0, 1));
       if (!p) return;
       const fade = a.exit === 'None' ? clamp((caption.end - time) / 0.12, 0, 1) : clamp((caption.end - time) / a.exitDuration, 0, 1);
       const { x, y, w: bw, h } = box;
-      const stroke = Math.max(1.5, 0.085 * em * a.intensity);
+      const stroke = treatment === 'underline' ? 14 * k : Math.max(1.5, 0.085 * em * a.intensity);
       if (a.emphasis === 'Marker') {
         behind.push(<path key={w.id} data-mark="marker" opacity={fade} fill={a.accent} d={`M${x - em * 0.14},${y + h * 0.16} L${x - em * 0.14 + (bw + em * 0.28) * p},${y + h * 0.08} L${x - em * 0.18 + (bw + em * 0.28) * p},${y + h * 0.9} L${x - em * 0.1},${y + h * 0.96} Z`} />);
       } else {
         const d = a.emphasis === 'Scribble Circle'
           ? `M${x + bw * 0.12},${y + h * 0.3} C${x + bw * 0.45},${y - h * 0.16} ${x + bw * 1.1},${y} ${x + bw * 1.04},${y + h * 0.55} C${x + bw},${y + h * 1.14} ${x - bw * 0.1},${y + h * 1.12} ${x - bw * 0.07},${y + h * 0.6} C${x - bw * 0.05},${y + h * 0.18} ${x + bw * 0.4},${y - h * 0.04} ${x + bw * 0.82},${y + h * 0.1}`
           : `M${x},${y + h * 0.96} Q${x + bw * 0.5},${y + h * 0.86} ${x + bw},${y + h * 0.93} Q${x + bw * 0.6},${y + h * 0.99} ${x + bw * 0.18},${y + h * 1.1} Q${x + bw * 0.55},${y + h * 1.04} ${x + bw * 0.86},${y + h * 1.1}`;
+        if (s.motion && a.emphasis === 'Scribble Circle') {
+          over.push(<ellipse key={w.id} data-mark="circle" cx={x + bw / 2} cy={y + h / 2}
+            rx={bw * .59} ry={h / 2 + 12 * k} fill="none" stroke={a.accent} strokeWidth={stroke}
+            pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} opacity={fade} />);
+          return;
+        }
         over.push(<path key={w.id} data-mark="scribble" opacity={fade} d={d} fill="none" stroke={a.accent} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 2" strokeDashoffset={1 - p} />);
       }
     });
@@ -272,14 +323,16 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     const joined = caption.words.some(w => isJoinedScript(w.text));
     // A trailer tucked under the hero must not run into g, j, p, q or y.
     const descends = spec.hero.textCase !== 'uppercase' && parts.hero.some(i => /[gjpqy]/.test(caption.words[i].text));
+    const compact = treatment === 'compact' && !joined && parts.tail.length > 0 && parts.tail.length <= 2;
     return (
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div style={compact ? { display: 'grid', gridTemplateColumns: 'auto auto', alignItems: 'center', columnGap: '.16em' }
+        : { display: 'flex', flexDirection: 'column' }}>
         {(['lead', 'hero', 'tail'] as const).map(role => {
           const t = spec[role];
           if (!parts[role].length) return null;
           const first = role === 'lead' || (role === 'hero' && !parts.lead.length);
           return (
-            <div key={role} data-tier={role} style={{ display: 'flex', justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[t.align],
+            <div key={role} data-tier={role} style={{ gridColumn: compact && role === 'lead' ? '1 / -1' : undefined, display: 'flex', justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[t.align],
               fontFamily: captionFont(t.font), fontWeight: t.weight, fontStyle: t.italic ? 'italic' : 'normal',
               fontSize: `calc(${t.size}em * var(${role === 'hero' ? '--hero' : '--side'}, 1))`,
               letterSpacing: joined ? 'normal' : `${t.tracking}em`, lineHeight: joined ? 1.38 : t.leading ?? .92,
@@ -325,8 +378,11 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
       const margin = height * s.safeMargin / 100;
       const anchor = s.anchor === 'top' ? 0 : s.anchor === 'bottom' ? 1 : .5;
       // Leave the upper half clear for faces on portrait footage, even with tall vowel marks.
-      const available = hero && height > frame.clientWidth ? height * .26 : height - margin * 2;
-      const factor = Math.min(1, box.clientWidth / Math.max(1, content.offsetWidth),
+      const portrait = height > frame.clientWidth;
+      const available = portrait && s.motion ? height * (top <= 20 ? .11 : treatment === 'sprint' ? .158 : .207)
+        : portrait && hero ? height * .26 : height - margin * 2;
+      const solo = treatment === 'solo-fit' && s.layout === 'solo';
+      const factor = Math.min(solo ? 1.5 : 1, box.clientWidth * (solo ? .83 : 1) / Math.max(1, content.offsetWidth),
         Math.min(available, height - margin * 2) / Math.max(1, content.offsetHeight));
       const occupied = factor * content.offsetHeight;
       const desired = height * top / 100;
@@ -340,9 +396,46 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
     observer.observe(box);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [s.anchor, s.safeMargin, top, k, fontTick, caption.words, s.fontSize, s.layout, s.lockup, keys.size, [...keys].join()]);
+  }, [s.anchor, s.safeMargin, top, k, fontTick, caption.words, s.fontSize, s.layout, s.lockup, treatment, s.motion, [...keys].join(), lines.flat().join()]);
 
-  return (
+  // The slab grows to the union of started words. Measure the unmoving word
+  // wrappers so a pop, sweep or type-on never resizes the remaining text.
+  const reveal = s.background && treatment === 'reveal' && anim.timing === 'spoken' && anim.entrance !== 'None';
+  const started = reveal ? caption.words.filter(w => time >= w.start).map(w => w.id).join() : '';
+  useLayoutEffect(() => {
+    if (!reveal) return;
+    const node = textRef.current!;
+    const plate = node.parentElement!.querySelector<HTMLElement>('[data-slab]')!;
+    const update = () => {
+      const content = node.getBoundingClientRect();
+      const scale = content.width / Math.max(1, node.offsetWidth);
+      const bounds = caption.words.filter(w => time >= w.start)
+        .map(w => wordRefs.current.get(w.id)?.getBoundingClientRect()).filter(b => !!b);
+      if (!bounds.length || !scale) {
+        plate.style.visibility = 'hidden';
+        return;
+      }
+      plate.style.visibility = 'inherit';
+      const left = Math.min(...bounds.map(b => b.left));
+      const top = Math.min(...bounds.map(b => b.top));
+      plate.style.left = (left - content.left) / scale + 'px';
+      plate.style.top = (top - content.top) / scale + 'px';
+      plate.style.width = (Math.max(...bounds.map(b => b.right)) - left) / scale + 2 * s.padding * k + 'px';
+      plate.style.height = (Math.max(...bounds.map(b => b.bottom)) - top) / scale + 2 * s.padding * k + 'px';
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [started, reveal, caption.words, fontTick, k, s]);
+
+  const waiting = s.motion && anim.entrance !== 'None' && time < caption.words[0]?.start;
+  return (<>
+    {artwork === 'tape' && s.motion && !waiting && (
+      <div aria-hidden className="caption-viewfinder" style={{ fontSize: 48 * k, opacity: s.opacity * block.opacity }}>
+        <span style={{ opacity: Math.floor(elapsed * 2) % 2 ? .35 : 1 }}>●</span> REC
+      </div>
+    )}
     <div ref={positionRef} style={{ position: 'absolute', left: `${left}%`, width: `${width}%`, top: `${top}%`, height: s.height ? `${s.height}%` : undefined,
       transformOrigin: `${s.align} ${s.anchor === 'middle' ? 'center' : s.anchor}`,
       transform: `translateY(calc(${translateY} + var(--shift, 0px))) scale(var(--fit, 1))`,
@@ -350,6 +443,9 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
       <div
         data-caption={caption.id}
         data-art={artwork}
+        data-design={s.motion ? 'current' : undefined}
+        data-treatment={treatment}
+        data-joined={caption.words.some(w => isJoinedScript(w.text)) || undefined}
         data-finish={s.finish}
         onPointerDown={onPointerDown}
         style={{
@@ -358,19 +454,23 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
             '--blink': Math.floor(elapsed * 2) % 2 ? 0.42 : 1,
             '--meter': `${Math.ceil(progress * 10) * 10}%`,
           } : {}),
-          ...css(block, k), pointerEvents: onPointerDown ? 'auto' : 'none', cursor: onPointerDown ? 'move' : undefined, isolation: 'isolate',
-          flexShrink: 0, minWidth: 'min-content', maxWidth: '100%', width: spread ? '100%' : undefined, padding: s.padding * k, textAlign: s.align,
+          ...css(block, k),
+          visibility: waiting ? 'hidden' : undefined,
+          pointerEvents: onPointerDown ? 'auto' : 'none', cursor: onPointerDown ? 'move' : undefined, isolation: 'isolate',
+          flexShrink: 0, minWidth: 'min-content', maxWidth: '100%', width: spread || s.fullWidth ? '100%' : undefined, padding: s.padding * k, textAlign: s.align,
           fontFamily: captionFont(s.fontFamily), fontWeight: s.fontWeight, fontSize: s.fontSize * k, letterSpacing: s.letterSpacing * k, lineHeight: s.lineHeight,
           borderBlock: s.finish === 'rules' ? `.032em solid ${ink}` : undefined,
-          borderInlineStart: s.finish === 'margin' ? `.095em solid ${ink}` : undefined,
-          boxShadow: s.finish === 'plinth' ? `.08em .1em 0 ${ink}` : undefined,
+          borderInlineStart: s.finish === 'margin' ? `${treatment === 'news' ? 12 * k + 'px' : '.095em'} solid ${ink}` : undefined,
+          boxShadow: s.finish === 'plinth' ? `${s.motion ? 6 * k + 'px ' + 6 * k + 'px' : '.08em .1em'} 0 ${ink}` : undefined,
           textTransform: s.textCase, textShadow: shadows || undefined,
           WebkitTextStroke: s.strokeWidth ? `${s.strokeWidth * 2 * k}px ${s.strokeColor}` : undefined, paintOrder: 'stroke fill',
-          background: s.background ? rgba(s.backgroundColor, s.backgroundOpacity) : undefined, borderRadius: s.backgroundRadius * k,
+          [s.motion ? 'backgroundColor' : 'background']: s.background && !reveal ? rgba(s.backgroundColor, s.backgroundOpacity) : undefined, borderRadius: s.backgroundRadius * k,
           backdropFilter: s.background && s.backgroundBlur ? `blur(${s.backgroundBlur * k}px)` : undefined,
           outline: selected ? '1px solid rgba(255,255,255,.35)' : undefined,
         }}
       >
+        {reveal && <span data-slab aria-hidden style={{ position: 'absolute', background: rgba(s.backgroundColor, s.backgroundOpacity),
+          borderRadius: s.backgroundRadius * k, zIndex: -1 }} />}
         {artwork === 'equalizer' && <span aria-hidden className="soundcheck-bars">
           {Array.from({ length: 21 }, (_, i) => (
             <i key={i} style={{ height: (22 + 72 * Math.abs(Math.sin(i * 1.68 + elapsed * 6) * Math.cos(i * .2 - elapsed * 4))) + '%' }} />
@@ -385,13 +485,15 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
             const rtl = ids.some((i) => /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(caption.words[i].text));
             const rowJustify = rtl && s.align !== 'center' ? (s.align === 'left' ? 'flex-end' : 'flex-start') : justify;
             return (
-              <div key={li} style={{ display: 'flex', justifyContent: (s.layout === 'steps' || s.layout === 'bracket') && lines.length > 1
+              <div key={li} data-line={li} style={{
+                visibility: (treatment === 'blocks' || treatment === 'strips') && anim.entrance !== 'None' && time < caption.words[ids[0]].start ? 'hidden' : undefined,
+                display: 'flex', justifyContent: (s.layout === 'steps' || s.layout === 'bracket') && lines.length > 1
                 ? (li === 0 ? 'flex-start' : li === lines.length - 1 ? 'flex-end' : 'center') : justify }}>
-                <div style={{ position: drawn ? undefined : 'relative', minWidth: 0, width: spread ? '100%' : undefined }}>
+                <div data-strip style={{ position: drawn ? undefined : 'relative', minWidth: 0, width: spread ? '100%' : undefined }}>
                   {/* Allow the browser to balance actual glyph widths when a cue wraps on a narrow frame. */}
                   <div dir={rtl ? 'rtl' : undefined} style={balanced
                     ? { textWrap: 'balance', clipPath: sw?.textClip }
-                    : { display: 'flex', justifyContent: spread ? 'space-evenly' : rowJustify, alignItems: 'baseline', flexWrap: s.wrap ? 'wrap' : 'nowrap', columnGap: '0.26em', clipPath: sw?.textClip }}>
+                    : { display: 'flex', justifyContent: spread ? 'space-evenly' : rowJustify, alignItems: 'baseline', flexWrap: s.wrap && !s.rowPattern ? 'wrap' : 'nowrap', columnGap: '0.26em', clipPath: sw?.textClip }}>
                     {balanced ? ids.flatMap((id, i) => i ? [' ', word(id)] : [word(id)]) : ids.map(id => word(id))}
                   </div>
                   {sw?.bar && <span style={{ position: 'absolute', top: '4%', bottom: '4%', left: `${sw.bar.left}%`, width: `${sw.bar.width}%`, background: anim.accent }} />}
@@ -402,5 +504,5 @@ export const CaptionView = memo(function CaptionView({ caption, style: s, animat
         </div>
       </div>
     </div>
-  );
+  </>);
 });

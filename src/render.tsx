@@ -16,7 +16,7 @@ export function prepare({ project, animations }: { project: Project; animations:
   return async (time: number) => {
     const visible = activeCaptions(project.captions, time);
     const draw = () => flushSync(() => root.render(visible.map(c =>
-      <CaptionView key={c.id} caption={c} style={styleOf(styles, c)} animations={presets}
+      <CaptionView key={c.id} caption={c} cueIndex={project.captions.indexOf(c)} style={styleOf(styles, c)} animations={presets}
         time={time} k={k} maxChars={project.grouping?.maxChars ?? 32} />
     )));
     draw();

@@ -134,7 +134,7 @@ export function Stage() {
             {(!mediaUrl || audioOnly) && <div className="checker absolute inset-0 flex items-start justify-center p-3 text-[11px] text-mute">{audioOnly ? 'Audio only' : 'No video'}</div>}
             {!original && settings.showSafeMargins && <div className="pointer-events-none absolute border border-dashed border-pick/50" style={{ inset: `${margin}%` }} />}
             {!original && visible.map((c) => (
-              <CaptionView key={`${c.id}:${c.styleId}:${c.animationId}`} caption={c} style={styleOf(shown.styles, c)} animations={animations} time={time} k={k} maxChars={shown.grouping.maxChars} selected={selected.includes(c.id) && !playing} onPointerDown={drag(c.id)} />
+              <CaptionView key={`${c.id}:${c.styleId}:${c.animationId}`} caption={c} cueIndex={shown.captions.indexOf(c)} style={styleOf(shown.styles, c)} animations={animations} time={time} k={k} maxChars={shown.grouping.maxChars} selected={selected.includes(c.id) && !playing} onPointerDown={drag(c.id)} />
             ))}
           </div>
         </div>

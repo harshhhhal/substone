@@ -79,3 +79,7 @@ import '@fontsource/inter-tight/latin-800.css';
 import '@fontsource/inter-tight/latin-700-italic.css';
 import '@fontsource/jost/latin-500.css';
 import '@fontsource/pinyon-script/latin-400.css';
+import '@fontsource/poppins/latin-800-italic.css';
+import '@fontsource/jost/latin-500-italic.css';
+import '@fontsource/lora/latin-600.css';
+import '@fontsource/libre-baskerville/latin-700.css';
